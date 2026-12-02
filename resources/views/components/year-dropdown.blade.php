@@ -4,6 +4,7 @@
 'label' => 'Pilih tahun',
 'availableYears' => null,
 'broadcast' => false,
+'initialYear' => null,
 ])
 
 @php
@@ -82,7 +83,10 @@ $available = $availableYears === null
         </svg>
 
         {{-- Selected Year --}}
-        <span class="si-year-text" x-text="{{ $model }}"></span>
+        {{-- Selected Year --}}
+        <span class="si-year-text" x-text="{{ $model }}">
+            {{ $initialYear ?? $options->first() ?? '—' }}
+        </span>
 
         {{-- Chevron Icon --}}
         <svg class="si-year-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"

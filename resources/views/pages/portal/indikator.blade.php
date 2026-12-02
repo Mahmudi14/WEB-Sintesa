@@ -31,7 +31,8 @@ $searchIndex = array_map(fn ($item) => strtolower($item['name'].' '.$item['short
                 aria-label="Cari indikator">
         </label>
         <div class="si-global-control">
-            <x-year-dropdown model="globalYear" :years="$years" label="Tahun seluruh indikator" :broadcast="true" />
+            <x-year-dropdown model="globalYear" :years="$years" :initial-year="$latestYear"
+                label="Tahun seluruh indikator" :broadcast="true" />
             <button type="button" class="si-sync" x-on:click="$dispatch('indicator-year', globalYear)"
                 title="Samakan tahun semua card" aria-label="Samakan tahun semua card">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
@@ -65,7 +66,8 @@ $searchIndex = array_map(fn ($item) => strtolower($item['name'].' '.$item['short
             <div class="si-card-controls">
                 <span>{{ $indicator['period'] === 'Tahunan' ? 'Periode tahunan' : 'Periode '.$indicator['period']
                     }}</span>
-                <x-year-dropdown model="globalYear" :years="$years" label="Tahun seluruh indikator" :broadcast="true" />
+                <x-year-dropdown model="globalYear" :years="$years" :initial-year="$latestYear"
+                    label="Tahun seluruh indikator" :broadcast="true" />
             </div>
 
             @foreach ($indicator['values'] as $year => $rows)
