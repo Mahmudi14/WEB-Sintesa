@@ -29,7 +29,7 @@
         </main>
         <x-footer />
     </div>
-    @livewireScripts
+    @livewireScriptConfig
     @stack('scripts')
 </body>
 

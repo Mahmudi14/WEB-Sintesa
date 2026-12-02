@@ -17,6 +17,7 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
+        "echarts": "^6.1.0",
         "lucide": "^1.85.0",
         "lucide-static": "^1.85.0"
     }

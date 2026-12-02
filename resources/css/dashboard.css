@@ -1,0 +1,622 @@
+/* =========================================
+   SINTESA - DASHBOARD
+========================================= */
+
+.db-page {
+    --db-primary: #061e29;
+    --db-secondary: #1d546d;
+    --db-accent: #5f9598;
+    --db-background: #f3f4f4;
+    --db-border: #e1e8e9;
+    --db-muted: #64777d;
+
+    width: 100%;
+    min-width: 0;
+    color: var(--db-primary);
+}
+
+.db-page [hidden] {
+    display: none !important;
+}
+
+/* PAGE HEADING */
+
+.db-heading {
+    margin-bottom: 28px;
+}
+
+.db-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 10px;
+
+    color: var(--db-secondary);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.db-eyebrow span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--db-accent);
+}
+
+.db-heading h1 {
+    margin: 0;
+
+    color: var(--db-primary);
+    font-size: clamp(30px, 3vw, 42px);
+    font-weight: 750;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+}
+
+.db-heading p {
+    margin: 10px 0 0;
+
+    color: var(--db-muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* =========================================
+   FILTER TOOLBAR
+========================================= */
+
+.db-toolbar {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    width: 100%;
+    padding: 18px;
+
+    background: #ffffff;
+    border: 1px solid var(--db-border);
+    border-radius: 16px;
+}
+
+.db-filter {
+    flex: 1 1 150px;
+    min-width: 0;
+}
+
+.db-filter-chart {
+    flex: 2 1 240px;
+}
+
+.db-filter-year,
+.db-filter-from,
+.db-filter-to {
+    flex: 1 1 100px;
+}
+
+.db-filter > label {
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: var(--db-muted);
+    font-size: 12px;
+    font-weight: 550;
+}
+
+/* =========================================
+   CUSTOM DROPDOWN
+========================================= */
+
+.db-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+.db-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+
+    background: #f7f9f9;
+    border: 1px solid #dce5e6;
+    border-radius: 10px;
+
+    color: var(--db-primary);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.db-select span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.db-select svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+
+    color: var(--db-secondary);
+    transition: transform 0.2s ease;
+}
+
+.db-select:hover {
+    background: #edf3f3;
+    border-color: #9bbabb;
+}
+
+.db-select[aria-expanded="true"] {
+    background: #ffffff;
+    border-color: var(--db-accent);
+    box-shadow: 0 0 0 3px rgba(95, 149, 152, 0.12);
+}
+
+.db-select[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.db-dropdown-menu {
+    position: absolute;
+    z-index: 25;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+
+    min-width: 100%;
+    max-height: 300px;
+    padding: 6px;
+
+    overflow-y: auto;
+
+    background: #ffffff;
+    border: 1px solid var(--db-border);
+    border-radius: 12px;
+
+    box-shadow: 0 15px 35px rgba(6, 30, 41, 0.12);
+
+    animation: db-dropdown-in 0.18s ease;
+}
+
+.db-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+
+    color: var(--db-primary);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.db-option:hover {
+    background: #f3f7f7;
+}
+
+.db-option[aria-pressed="true"] {
+    color: var(--db-secondary);
+    background: #e7efef;
+    font-weight: 650;
+}
+
+.db-option-check {
+    flex-shrink: 0;
+    color: var(--db-secondary);
+    font-weight: 700;
+}
+
+.db-select:focus-visible,
+.db-option:focus-visible,
+.db-icon-button:focus-visible,
+.db-table-button:focus-visible {
+    outline: 2px solid var(--db-secondary);
+    outline-offset: 3px;
+}
+
+@keyframes db-dropdown-in {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   WORKSPACE INFORMATION
+========================================= */
+
+.db-workspace-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    margin: 20px 0 12px;
+
+    color: var(--db-muted);
+    font-size: 12px;
+}
+
+.db-workspace-info > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.db-workspace-info strong {
+    color: var(--db-primary);
+}
+
+.db-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--db-accent);
+}
+
+/* =========================================
+   MAIN CHART CARD
+========================================= */
+
+.db-card {
+    position: relative;
+    min-width: 0;
+
+    background: #ffffff;
+    border: 1px solid var(--db-border);
+    border-radius: 20px;
+
+    box-shadow: 0 3px 12px rgba(6, 30, 41, 0.025);
+}
+
+.db-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+
+    padding: 25px 26px;
+    border-bottom: 1px solid #edf1f1;
+}
+
+.db-chart-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.db-chart-category {
+    margin-bottom: 9px;
+
+    color: var(--db-secondary);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.db-chart-heading h2 {
+    margin: 0;
+
+    color: var(--db-primary);
+    font-size: clamp(18px, 2vw, 23px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.4;
+}
+
+.db-chart-heading p {
+    margin: 7px 0 0;
+
+    color: var(--db-muted);
+    font-size: 12px;
+}
+
+/* CHART ACTIONS */
+
+.db-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.db-icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    background: #ffffff;
+    border: 1px solid var(--db-border);
+    border-radius: 10px;
+
+    color: var(--db-secondary);
+    cursor: pointer;
+
+    transition: all 0.18s ease;
+}
+
+.db-icon-button:hover {
+    background: #edf3f3;
+    border-color: #b7cdce;
+    transform: translateY(-1px);
+}
+
+.db-icon-button svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* CHART CANVAS */
+
+.db-chart-body {
+    padding: 24px;
+    min-width: 0;
+}
+
+.db-chart {
+    width: 100%;
+    height: 500px;
+    min-width: 0;
+}
+
+.db-chart-empty {
+    padding: 60px 20px;
+
+    color: var(--db-muted);
+    text-align: center;
+    font-size: 14px;
+}
+
+/* CHART FOOTER */
+
+.db-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    padding: 18px 26px;
+    border-top: 1px solid #edf1f1;
+}
+
+.db-chart-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    color: var(--db-muted);
+    font-size: 12px;
+}
+
+.db-meta-divider {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #aabcbf;
+}
+
+.db-table-button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 10px 14px;
+
+    color: var(--db-secondary);
+    background: #edf3f3;
+    border: 0;
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.db-table-button:hover {
+    background: #ddeaea;
+}
+
+.db-table-button svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* =========================================
+   DATA TABLE
+========================================= */
+
+.db-table-panel {
+    padding: 20px 26px;
+    overflow-x: auto;
+    border-top: 1px solid var(--db-border);
+}
+
+.db-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.db-table th,
+.db-table td {
+    padding: 13px 16px;
+    text-align: right;
+    border-bottom: 1px solid #edf1f1;
+}
+
+.db-table th:first-child,
+.db-table td:first-child {
+    text-align: left;
+}
+
+.db-table th {
+    color: var(--db-secondary);
+    background: #edf3f3;
+    font-weight: 650;
+}
+
+.db-table td {
+    color: var(--db-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.db-table tbody tr:hover {
+    background: #f7fafa;
+}
+
+/* =========================================
+   FULLSCREEN
+========================================= */
+
+.db-card:fullscreen {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+
+    border: 0;
+    border-radius: 0;
+    background: #ffffff;
+}
+
+.db-card:fullscreen .db-chart {
+    height: calc(100vh - 210px);
+    min-height: 260px;
+}
+
+/* EMPTY STATE */
+
+.db-empty {
+    display: grid;
+    place-content: center;
+
+    min-height: 320px;
+    padding: 30px;
+
+    background: #ffffff;
+    border: 1px dashed var(--db-border);
+    border-radius: 16px;
+
+    text-align: center;
+}
+
+.db-empty h2 {
+    font-size: 19px;
+    font-weight: 650;
+}
+
+.db-empty p {
+    margin-top: 8px;
+    color: var(--db-muted);
+    font-size: 13px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+    .db-filter {
+        flex-basis: 35%;
+    }
+
+    .db-filter-chart {
+        flex-basis: 50%;
+    }
+
+    .db-filter-year,
+    .db-filter-from,
+    .db-filter-to {
+        flex-basis: 120px;
+    }
+
+    .db-chart {
+        height: 450px;
+    }
+}
+
+@media (max-width: 640px) {
+    .db-toolbar {
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .db-filter,
+    .db-filter-chart {
+        flex: 1 1 100%;
+    }
+
+    .db-filter-from,
+    .db-filter-to {
+        flex: 1 1 40%;
+    }
+
+    .db-card-header {
+        flex-direction: column;
+        gap: 16px;
+        padding: 18px;
+    }
+
+    .db-chart-body {
+        padding: 10px;
+    }
+
+    .db-chart {
+        height: 390px;
+    }
+
+    .db-card-footer,
+    .db-table-panel {
+        padding: 15px 18px;
+    }
+
+    .db-workspace-info > span {
+        display: none;
+    }
+
+    .db-icon-button {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .db-dropdown-menu {
+        animation: none;
+    }
+
+    .db-page button,
+    .db-page button svg {
+        transition: none;
+    }
+}

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Portal\DashboardController;
+use App\Http\Controllers\Portal\IndicatorController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -11,13 +13,11 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'pages.portal.beranda')
     ->name('beranda');
 
-Route::view('/indikator', 'pages.portal.placeholder', [
-    'title' => 'Indikator',
-])->name('indikator');
+Route::get('/indikator', [IndicatorController::class, 'index'])
+    ->name('indikator');
 
-Route::view('/dashboard', 'pages.portal.placeholder', [
-    'title' => 'Dashboard',
-])->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->name('dashboard');
 
 Route::view('/kalender', 'pages.portal.placeholder', [
     'title' => 'Kalender',
