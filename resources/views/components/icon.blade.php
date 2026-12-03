@@ -1,61 +1,23 @@
 @props(['name'])
-
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" {{ $attributes->merge(['class' => 'h-5 w-5
-    shrink-0']) }}
-    >
+<svg {{ $attributes->merge(['viewBox'=>'0 0 24 24','fill'=>'none','stroke'=>'currentColor','stroke-width'=>'1.7','stroke-linecap'=>'round','stroke-linejoin'=>'round','aria-hidden'=>'true']) }}>
     @switch($name)
-
-    @case('home')
-    <path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-    <path d="M9 21v-8h6v8" />
-    @break
-
-    @case('indicator')
-    <path d="M3 3v18h18" />
-    <path d="M8 16v-3" />
-    <path d="M13 16V8" />
-    <path d="M18 16V5" />
-    @break
-
-    @case('dashboard')
-    <rect x="3" y="3" width="7" height="9" rx="1" />
-    <rect x="14" y="3" width="7" height="5" rx="1" />
-    <rect x="14" y="12" width="7" height="9" rx="1" />
-    <rect x="3" y="16" width="7" height="5" rx="1" />
-    @break
-
-    @case('calendar')
-    <rect x="3" y="5" width="18" height="16" rx="2" />
-    <path d="M16 3v4M8 3v4M3 10h18" />
-    @break
-
-    @case('phenomenon')
-    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-    <path d="M14 2v6h6M8 13h8M8 17h8" />
-    @break
-
-    @case('folder')
-    <path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-    @break
-
-    @case('panel')
-    <rect x="3" y="3" width="18" height="18" rx="2" />
-    <path d="M9 3v18" />
-    @break
-
-    @case('login')
-    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-    <path d="m10 17 5-5-5-5M15 12H3" />
-    @break
-
-    @case('close')
-    <path d="m18 6-12 12M6 6l12 12" />
-    @break
-
-    @case('chevron-right')
-    <path d="m9 18 6-6-6-6" />
-    @break
-
+        @case('home') <path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/> @break
+        @case('indicator') <path d="M4 19V5m0 14h16M8 15v-4m4 4V8m4 7V5"/> @break
+        @case('dashboard') <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="11" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="18" width="7" height="3" rx="1"/> @break
+        @case('calendar') <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/> @break
+        @case('phenomenon') <path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6"/> @break
+        @case('folder') <path d="M3 6h7l2 2h9v12H3z"/> @break
+        @case('login') <path d="M14 4h6v16h-6M3 12h13m-5-5 5 5-5 5"/> @break
+        @case('panel') <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/> @break
+        @case('close') <path d="m6 6 12 12M18 6 6 18"/> @break
+        @case('chevron-right') <path d="m9 6 6 6-6 6"/> @break
+        @case('chevron-down') <path d="m6 9 6 6 6-6"/> @break
+        @case('check') <path d="m5 12 4 4 10-10"/> @break
+        @case('search') <circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/> @break
+        @case('refresh') <path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/> @break
+        @case('maximize') <path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/> @break
+        @case('download') <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/> @break
+        @case('table') <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 4v16"/> @break
+        @default <circle cx="12" cy="12" r="8"/>
     @endswitch
 </svg>

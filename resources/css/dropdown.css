@@ -1,0 +1,17 @@
+.st-dropdown{position:relative;min-width:0;width:100%;color:#061e29}
+.st-dropdown-compact{width:144px;max-width:100%;flex:0 0 auto}
+.st-dropdown[data-open=true]{z-index:30}
+.st-trigger{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:11px 13px;border:1px solid #d5e1e3;border-radius:10px;background:#f7fafa;color:#1d546d;text-align:left;transition:background .18s,border .18s,box-shadow .18s}
+.st-value{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#061e29;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+.st-trigger svg{width:17px;height:17px;flex:0 0 17px}
+.st-trigger:hover{background:#edf4f4;border-color:#92b1b3}
+.st-dropdown[data-open=true] .st-trigger{background:white;border-color:#5f9598;box-shadow:0 0 0 3px #5f959820}
+.st-chevron{transition:transform .18s}.st-dropdown[data-open=true] .st-chevron{transform:rotate(180deg)}
+.st-menu{position:absolute;z-index:31;top:calc(100% + 8px);left:0;right:0;min-width:100%;max-height:310px;overflow:auto;padding:6px;background:white;border:1px solid #dce6e7;border-radius:12px;box-shadow:0 12px 32px #061e2920;animation:st-in .14s ease}
+.st-dropdown-compact .st-menu{left:auto;min-width:168px}
+.st-caption{margin:0;padding:8px 10px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#586e76}
+.st-option{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:10px 12px;border:0;border-radius:8px;background:transparent;text-align:left;color:#061e29;font-size:14px;overflow-wrap:anywhere}
+.st-option+ .st-option{margin-top:3px}.st-option:hover{background:#f3f7f7}.st-option[aria-pressed=true]{background:#e6efef;color:#1d546d;font-weight:650}
+.st-option small{display:block;font-size:10px;color:#586e76;font-weight:400}.st-check{width:16px;height:16px;flex:0 0 16px;visibility:hidden}.st-option[aria-pressed=true] .st-check{visibility:visible}
+@keyframes st-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.st-menu{animation:none}.st-trigger,.st-chevron{transition:none}}

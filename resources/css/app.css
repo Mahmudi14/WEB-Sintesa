@@ -1,48 +1,10 @@
-@import "tailwindcss";
-@import "./sintesa.css";
-@import "./indikator.css";
-@import "./dashboard.css";
-
+@import 'tailwindcss';
+@import './sintesa.css';
+@import './dropdown.css';
+@import './indikator.css';
+@import './dashboard.css';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
-
-@theme {
-    --color-sintesa-primary: #061e29;
-    --color-sintesa-secondary: #1d546d;
-    --color-sintesa-accent: #5f9598;
-    --color-sintesa-background: #f3f4f4;
-    --color-sintesa-surface: #ffffff;
-
-    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-}
-
-[x-cloak] {
-    display: none !important;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-body {
-    font-family: var(--font-sans);
-}
-
-::selection {
-    background: #5f9598;
-    color: #ffffff;
-}
-
-::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-}
-
-::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #cbd5d8;
-    border-radius: 10px;
-}
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@theme { --font-sans: Inter, ui-sans-serif, system-ui, sans-serif; }

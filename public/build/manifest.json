@@ -27,8 +27,14 @@
     "file": "assets/instrument-sans-600-normal-B9e8oLYv.woff",
     "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
   },
+  "node_modules/echarts/index.js": {
+    "file": "assets/echarts--cJsZnZW.js",
+    "name": "echarts",
+    "src": "node_modules/echarts/index.js",
+    "isDynamicEntry": true
+  },
   "resources/css/app.css": {
-    "file": "assets/app-C-RGV7ER.css",
+    "file": "assets/app-CIogKqrD.css",
     "name": "app",
     "names": [
       "app.css"
@@ -37,18 +43,12 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-DjU22qOj.js",
+    "file": "assets/app-DiHQ4VRm.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "dynamicImports": [
-      "resources/js/dashboard.js"
+      "node_modules/echarts/index.js"
     ]
-  },
-  "resources/js/dashboard.js": {
-    "file": "assets/dashboard-CxYg8tKx.js",
-    "name": "dashboard",
-    "src": "resources/js/dashboard.js",
-    "isDynamicEntry": true
   }
 }

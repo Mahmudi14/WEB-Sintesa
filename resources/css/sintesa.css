@@ -788,3 +788,836 @@
         scroll-behavior: auto !important;
     }
 }
+/* Prevent horizontal overflow on narrow screens; keep dropdowns under the sticky topbar. */
+.sd-main {
+    isolation: isolate;
+}
+.sd-topbar-left {
+    flex: 1;
+    min-width: 0;
+}
+.sd-breadcrumb {
+    min-width: 0;
+}
+.sd-breadcrumb strong {
+    min-width: 0;
+}
+.sd-topbar-right {
+    flex-shrink: 0;
+}
+.sd-module-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+@media (max-width: 420px) {
+    .sd-date {
+        display: none;
+    }
+    .sd-main {
+        padding-inline: 12px;
+    }
+    .sd-topbar {
+        padding-inline: 12px;
+    }
+    .sd-welcome {
+        min-width: 0;
+    }
+    .sd-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sd-kpi {
+        min-width: 0;
+    }
+    .sd-kpi-value {
+        overflow-wrap: anywhere;
+    }
+}
+
+/* =========================================
+   SIDEBAR FOOTER
+========================================= */
+
+.sd-sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    margin-top: auto;
+    padding: 18px 16px 20px;
+
+    flex-shrink: 0;
+}
+
+/* =========================================
+   ADMIN ACCESS BUTTON
+========================================= */
+
+.sd-admin-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    width: 100%;
+    min-height: 46px;
+    padding: 12px;
+
+    background: rgba(29, 84, 109, 0.45);
+
+    border: 1px solid rgba(95, 149, 152, 0.25);
+    border-radius: 10px;
+
+    color: #e1eeee;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    text-decoration: none;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.sd-admin-link:hover {
+    background: #1d546d;
+
+    border-color: rgba(95, 149, 152, 0.65);
+
+    color: #ffffff;
+}
+
+.sd-admin-link:focus-visible {
+    outline: 2px solid #5f9598;
+    outline-offset: 3px;
+}
+
+.sd-admin-icon {
+    width: 19px;
+    height: 19px;
+
+    flex-shrink: 0;
+
+    color: #a7c9cb;
+}
+
+.sd-admin-link > span {
+    flex: 1;
+    white-space: nowrap;
+}
+
+.sd-admin-arrow {
+    width: 15px;
+    height: 15px;
+
+    flex-shrink: 0;
+
+    color: #8eb6b9;
+
+    transition: transform 0.2s ease;
+}
+
+.sd-admin-link:hover .sd-admin-arrow {
+    transform: translate(2px, -2px);
+}
+
+/* =========================================
+   INSTITUTION IDENTITY
+========================================= */
+
+.sd-institution {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    min-width: 0;
+
+    padding-top: 18px;
+
+    border-top: 1px solid rgba(243, 244, 244, 0.09);
+}
+
+.sd-institution-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+
+    flex: 0 0 38px;
+
+    background: rgba(95, 149, 152, 0.1);
+
+    border: 1px solid rgba(95, 149, 152, 0.16);
+    border-radius: 10px;
+
+    color: #9abdbf;
+}
+
+.sd-institution-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.sd-institution-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    flex: 1;
+    min-width: 0;
+}
+
+.sd-institution-copy strong {
+    color: #d5e3e8;
+
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.sd-institution-copy small {
+    color: #829faa;
+
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.4;
+
+    letter-spacing: 0.025em;
+}
+
+/* =========================================
+   COLLAPSED SIDEBAR
+========================================= */
+
+@media (min-width: 900px) {
+    .sd-body[data-collapsed="true"] .sd-sidebar-bottom {
+        align-items: center;
+
+        padding: 16px 10px 20px;
+    }
+
+    .sd-body[data-collapsed="true"] .sd-admin-link {
+        justify-content: center;
+
+        width: 44px;
+        height: 44px;
+
+        padding: 0;
+    }
+
+    .sd-body[data-collapsed="true"] .sd-institution {
+        justify-content: center;
+
+        width: 100%;
+
+        padding-top: 16px;
+    }
+
+    .sd-body[data-collapsed="true"] .sd-institution-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .sd-body[data-collapsed="true"] .sd-institution-copy,
+    .sd-body[data-collapsed="true"] .sd-admin-arrow,
+    .sd-body[data-collapsed="true"] .sd-admin-link > span {
+        display: none;
+    }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .sd-admin-link,
+    .sd-admin-arrow {
+        transition: none;
+    }
+}
+
+/* =========================================
+   SIDEBAR FOOTER - FINAL
+========================================= */
+
+.sd-sidebar .sd-sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+
+    margin-top: auto;
+    padding: 16px 0 8px;
+
+    flex-shrink: 0;
+}
+
+/* Institution Identity */
+
+.sd-sidebar .sd-institution {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 11px;
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 18px 4px 4px;
+
+    background: transparent;
+
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0;
+
+    white-space: normal;
+}
+
+/* Institution Icon */
+
+.sd-sidebar .sd-institution-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    flex: 0 0 36px;
+
+    background: rgba(95, 149, 152, 0.1);
+    border: 1px solid rgba(95, 149, 152, 0.18);
+    border-radius: 9px;
+
+    color: #a7c9cb;
+}
+
+.sd-sidebar .sd-institution-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Institution Text */
+
+.sd-sidebar .sd-institution-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+
+    flex: 1;
+    min-width: 0;
+
+    text-align: left;
+}
+
+.sd-sidebar .sd-institution-copy strong {
+    display: block;
+
+    margin: 0;
+
+    color: #dce7eb;
+
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.sd-sidebar .sd-institution-copy small {
+    display: block;
+
+    margin: 0;
+
+    color: #91adb7;
+
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+/* =========================================
+   COLLAPSED SIDEBAR
+========================================= */
+
+@media (min-width: 900px) {
+    .sd-body[data-collapsed="true"] .sd-sidebar .sd-sidebar-bottom {
+        align-items: center;
+        padding: 16px 0 8px;
+    }
+
+    .sd-body[data-collapsed="true"] .sd-sidebar .sd-institution {
+        justify-content: center;
+        padding: 16px 0 4px;
+    }
+
+    .sd-body[data-collapsed="true"] .sd-sidebar .sd-institution-copy {
+        display: none;
+    }
+
+    .sd-body[data-collapsed="true"] .sd-sidebar .sd-admin-link {
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+    }
+}
+/* =========================================
+   SIDEBAR - BPS LOGO
+========================================= */
+
+.sd-sidebar .sd-institution-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.sd-sidebar .sd-institution-icon img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+    object-position: center;
+}
+
+.sd-sidebar .sd-institution {
+    gap: 12px;
+}
+
+.sd-sidebar .sd-institution-copy strong {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.sd-sidebar .sd-institution-copy small {
+    font-size: 11px;
+    color: #91adb7;
+}
+/* =========================================
+   SIDEBAR - BPS LOGO
+========================================= */
+
+.sd-sidebar .sd-institution-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+
+    padding: 7px;
+
+    background: #f3f4f4;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+
+    overflow: hidden;
+}
+
+.sd-sidebar .sd-institution-icon img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+    object-position: center;
+
+    border-radius: 6px;
+}
+
+/* Collapsed sidebar */
+
+@media (min-width: 900px) {
+    .sd-body[data-collapsed="true"] .sd-sidebar .sd-institution-icon {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+
+        padding: 6px;
+        border-radius: 11px;
+    }
+}
+/* BPS Logo */
+
+.sd-sidebar .sd-institution-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+
+    padding: 6px;
+
+    background: #ffffff;
+    border: none;
+    border-radius: 12px;
+
+    overflow: hidden;
+    box-shadow: none;
+}
+
+.sd-sidebar .sd-institution-icon img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+    object-position: center;
+
+    border-radius: 0;
+}
+
+/* =========================================
+   SINTESA - RESPONSIVE SIDEBAR BRAND
+========================================= */
+
+.sd-sidebar .sd-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 76px;
+    padding: 16px 8px;
+}
+
+.sd-sidebar .sd-brand {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 0;
+    padding: 0;
+
+    text-decoration: none;
+}
+
+/* =========================================
+   EXPANDED LOGO
+========================================= */
+
+.sd-sidebar .sd-logo-full {
+    display: block;
+
+    width: 100%;
+    max-width: 220px;
+    height: 56px;
+
+    object-fit: contain;
+    object-position: left center;
+}
+
+/* =========================================
+   COLLAPSED LOGO
+========================================= */
+
+.sd-sidebar .sd-logo-icon {
+    display: none;
+
+    width: 48px;
+    height: 48px;
+
+    flex-shrink: 0;
+
+    object-fit: contain;
+    object-position: center;
+}
+
+/* =========================================
+   COLLAPSED SIDEBAR - DESKTOP
+========================================= */
+
+@media (min-width: 900px) {
+    .sd-body[data-collapsed="true"] .sd-sidebar .sd-brand-row {
+        justify-content: center;
+        padding: 16px 0;
+    }
+
+    .sd-body[data-collapsed="true"] .sd-sidebar .sd-brand {
+        justify-content: center;
+    }
+
+    .sd-body[data-collapsed="true"] .sd-sidebar .sd-logo-full {
+        display: none;
+    }
+
+    .sd-body[data-collapsed="true"] .sd-sidebar .sd-logo-icon {
+        display: block;
+    }
+}
+
+/* =========================================
+   MOBILE SIDEBAR
+========================================= */
+
+@media (max-width: 899px) {
+    .sd-sidebar .sd-brand-row {
+        gap: 12px;
+        padding: 12px 4px;
+    }
+
+    .sd-sidebar .sd-brand {
+        flex: 1;
+    }
+
+    .sd-sidebar .sd-logo-full {
+        display: block;
+
+        max-width: 200px;
+        height: 52px;
+    }
+
+    .sd-sidebar .sd-logo-icon {
+        display: none;
+    }
+
+    .sd-sidebar .sd-mobile-close {
+        flex-shrink: 0;
+    }
+}
+
+/* =========================================
+   SINTESA - SIDEBAR BRAND
+========================================= */
+
+.sd-sidebar .sd-brand-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 76px;
+    padding: 12px 6px;
+}
+
+.sd-sidebar .sd-brand {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    text-decoration: none;
+}
+
+/* =========================================
+   BRAND LOGO
+========================================= */
+
+.sd-sidebar .sd-brand-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+
+    padding: 3px;
+
+    background: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 13px;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+    overflow: hidden;
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
+}
+
+.sd-sidebar .sd-brand-logo img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+    object-position: center;
+
+    filter: none;
+}
+
+.sd-sidebar .sd-brand:hover .sd-brand-logo {
+    transform: translateY(-1px);
+}
+
+/* =========================================
+   BRAND TYPOGRAPHY
+========================================= */
+
+.sd-sidebar .sd-brand-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 5px;
+
+    flex: 1;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    text-align: left;
+}
+
+.sd-sidebar .sd-brand-copy strong {
+    display: block;
+
+    margin: 0;
+
+    color: #ffffff;
+
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.045em;
+
+    white-space: nowrap;
+}
+
+.sd-sidebar .sd-brand-copy strong span {
+    color: #5f9598;
+}
+
+.sd-sidebar .sd-brand-copy small {
+    display: block;
+
+    margin: 0;
+
+    color: #acc3cc;
+
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: 0.015em;
+
+    text-transform: none;
+    white-space: normal;
+}
+
+/* =========================================
+   COLLAPSED SIDEBAR - DESKTOP
+========================================= */
+
+@media (min-width: 900px) {
+    .sd-body[data-collapsed="true"] .sd-sidebar .sd-brand-row {
+        justify-content: center;
+
+        padding: 12px 0;
+    }
+
+    .sd-body[data-collapsed="true"] .sd-sidebar .sd-brand {
+        justify-content: center;
+
+        width: 100%;
+        gap: 0;
+    }
+
+    .sd-body[data-collapsed="true"] .sd-sidebar .sd-brand-logo {
+        width: 46px;
+        height: 46px;
+        flex: 0 0 46px;
+
+        padding: 3px;
+
+        border-radius: 12px;
+    }
+
+    .sd-body[data-collapsed="true"] .sd-sidebar .sd-brand-copy {
+        display: none;
+    }
+}
+
+/* =========================================
+   MOBILE SIDEBAR
+========================================= */
+
+@media (max-width: 899px) {
+    .sd-sidebar .sd-brand-row {
+        gap: 10px;
+        padding: 12px 4px;
+    }
+
+    .sd-sidebar .sd-brand {
+        flex: 1;
+        gap: 10px;
+    }
+
+    .sd-sidebar .sd-brand-logo {
+        width: 48px;
+        height: 48px;
+        flex: 0 0 48px;
+    }
+
+    .sd-sidebar .sd-brand-copy {
+        display: flex;
+    }
+
+    .sd-sidebar .sd-brand-copy strong {
+        font-size: 24px;
+    }
+
+    .sd-sidebar .sd-brand-copy small {
+        font-size: 10px;
+    }
+
+    .sd-sidebar .sd-mobile-close {
+        flex-shrink: 0;
+    }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+.sd-sidebar .sd-brand:focus-visible {
+    outline: 2px solid #5f9598;
+    outline-offset: 5px;
+    border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sd-sidebar .sd-brand-logo {
+        transition: none;
+    }
+
+    .sd-sidebar .sd-brand:hover .sd-brand-logo {
+        transform: none;
+    }
+}
