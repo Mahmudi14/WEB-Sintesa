@@ -1621,3 +1621,132 @@
         transform: none;
     }
 }
+/* =========================================
+   COMPACT SIDEBAR BRAND
+========================================= */
+
+.sd-sidebar {
+    padding-top: 16px;
+}
+
+.sd-sidebar .sd-brand-row {
+    min-height: unset;
+    height: auto;
+
+    margin: 0;
+    padding: 8px 6px;
+}
+
+.sd-sidebar .sd-brand {
+    margin: 0;
+    padding: 0;
+}
+
+/* Jarak garis pemisah setelah logo */
+
+.sd-sidebar .sd-sidebar-divider {
+    flex-shrink: 0;
+    margin: 16px 4px 12px;
+}
+
+/* Jarak menu navigasi */
+
+.sd-sidebar .sd-navigation {
+    margin-top: 0;
+    padding-top: 0;
+}
+
+/* Sidebar collapsed */
+
+@media (min-width: 900px) {
+    .sd-body[data-collapsed="true"] .sd-sidebar .sd-brand-row {
+        min-height: unset;
+        padding: 8px 0;
+    }
+
+    .sd-body[data-collapsed="true"] .sd-sidebar .sd-sidebar-divider {
+        margin: 16px 0 12px;
+    }
+}
+/* =========================================
+   SINTESA - GLOBAL CUSTOM SCROLLBAR
+========================================= */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+/* Scrollbar Track */
+
+::-webkit-scrollbar-track {
+    background: #f3f4f4;
+}
+
+/* Scrollbar Thumb */
+
+::-webkit-scrollbar-thumb {
+    background: #5f9598;
+    border: 2px solid #f3f4f4;
+    border-radius: 20px;
+}
+
+/* Hover */
+
+::-webkit-scrollbar-thumb:hover {
+    background: #1d546d;
+}
+
+/* Active / Dragging */
+
+::-webkit-scrollbar-thumb:active {
+    background: #061e29;
+}
+
+/* Scrollbar Corner */
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* Firefox */
+
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #5f9598 #f3f4f4;
+    }
+}
+/* =========================================
+   SINTESA - SIDEBAR SCROLLBAR
+========================================= */
+
+.sd-sidebar::-webkit-scrollbar,
+.sd-sidebar *::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sd-sidebar::-webkit-scrollbar-track,
+.sd-sidebar *::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sd-sidebar::-webkit-scrollbar-thumb,
+.sd-sidebar *::-webkit-scrollbar-thumb {
+    background: rgba(95, 149, 152, 0.35);
+    border: none;
+    border-radius: 20px;
+}
+
+.sd-sidebar::-webkit-scrollbar-thumb:hover,
+.sd-sidebar *::-webkit-scrollbar-thumb:hover {
+    background: #5f9598;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    .sd-sidebar,
+    .sd-sidebar * {
+        scrollbar-width: thin;
+        scrollbar-color: #5f9598 transparent;
+    }
+}

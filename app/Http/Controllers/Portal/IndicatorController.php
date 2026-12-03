@@ -11,10 +11,29 @@ class IndicatorController extends Controller
     {
         $data = config('sintesa_indicators');
 
+        $palette = config('sintesa.chart_colors');
+
+        $indicators = collect($data['indicators'])
+            ->map(function ($indicator) use ($palette) {
+
+                $indicator['series'] = collect($indicator['series'])
+                    ->values()
+                    ->map(function ($series, $index) use ($palette) {
+
+                        $series['color'] = $palette[$index % count($palette)];
+
+                        return $series;
+                    })
+                    ->all();
+
+                return $indicator;
+            })
+            ->all();
+
         return view('pages.portal.indikator', [
-            'indicators' => $data['indicators'],
-            'regions' => $data['regions'],
-            'years' => $data['years'],
+            'indicators' => $indicators,
+            'regions'    => $data['regions'],
+            'years'      => $data['years'],
             'latestYear' => max($data['years']),
         ]);
     }

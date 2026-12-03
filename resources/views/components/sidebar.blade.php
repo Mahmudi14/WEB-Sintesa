@@ -11,8 +11,6 @@ $menus = [
 
 <aside class="sd-sidebar" id="portal-sidebar" aria-label="Navigasi SINTESA" x-bind:inert="!desktop && !mobileOpen">
 
-
-
     {{-- =====================================
     SINTESA BRAND
     ====================================== --}}
@@ -20,12 +18,9 @@ $menus = [
     <div class="sd-brand-row">
 
         <a class="sd-brand" href="{{ route('beranda') }}" aria-label="SINTESA — Beranda">
-
             {{-- Logo SINTESA --}}
             <span class="sd-brand-logo">
-
                 <img src="{{ asset('images/logo-sintesa.png') }}" alt="" width="52" height="52">
-
             </span>
 
             {{-- Brand Identity --}}
