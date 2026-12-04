@@ -1,0 +1,534 @@
+/* =========================================
+   SINTESA - UI FEEDBACK SYSTEM
+========================================= */
+
+.su-root {
+    --su-primary: #061e29;
+    --su-secondary: #1d546d;
+    --su-accent: #5f9598;
+    --su-muted: #687d86;
+    --su-border: #e1e7e9;
+
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.su-root *,
+.su-root *::before,
+.su-root *::after {
+    box-sizing: border-box;
+}
+
+.su-root [x-cloak] {
+    display: none !important;
+}
+
+.su-root svg {
+    display: block;
+    flex-shrink: 0;
+}
+
+.su-root button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.su-root button:focus-visible {
+    outline: 2px solid var(--su-accent);
+    outline-offset: 3px;
+}
+
+/* =========================================
+   TOAST CONTAINER
+========================================= */
+
+.su-toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: min(360px, calc(100vw - 40px));
+    max-height: calc(100dvh - 40px);
+
+    overflow-y: auto;
+    pointer-events: none;
+}
+
+/* =========================================
+   TOAST NOTIFICATION
+========================================= */
+
+.su-toast {
+    --su-state: #2563eb;
+    --su-state-bg: #eaf1fe;
+
+    flex-shrink: 0;
+
+    background: #ffffff;
+    border: 1px solid var(--su-border);
+    border-radius: 11px;
+
+    box-shadow:
+        0 4px 8px rgba(6, 30, 41, 0.04),
+        0 10px 30px rgba(6, 30, 41, 0.08);
+
+    overflow: hidden;
+    pointer-events: auto;
+
+    animation: su-toast-in 0.22s ease both;
+}
+
+.su-toast[data-type="success"] {
+    --su-state: #059669;
+    --su-state-bg: #e7f6ef;
+}
+
+.su-toast[data-type="error"] {
+    --su-state: #dc2626;
+    --su-state-bg: #fef2f2;
+}
+
+.su-toast[data-type="warning"] {
+    --su-state: #d97706;
+    --su-state-bg: #fff5e5;
+}
+
+.su-toast[data-type="info"] {
+    --su-state: #2563eb;
+    --su-state-bg: #eaf1fe;
+}
+
+.su-toast-body {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 62px;
+    padding: 12px 14px;
+}
+
+.su-toast-icon {
+    display: grid;
+    place-items: center;
+
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+
+    color: var(--su-state);
+    background: var(--su-state-bg);
+
+    border-radius: 50%;
+}
+
+.su-toast-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.su-toast-message {
+    flex: 1;
+    min-width: 0;
+
+    margin: 0;
+
+    color: var(--su-primary);
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+/* Toast progress bar */
+
+.su-progress {
+    width: 100%;
+    height: 3px;
+
+    background: #edf1f1;
+}
+
+.su-progress-fill {
+    width: 100%;
+    height: 100%;
+
+    background: var(--su-state);
+
+    transform-origin: left center;
+
+    animation-name: su-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+
+.su-toast[data-paused="true"] .su-progress-fill {
+    animation-play-state: paused;
+}
+
+/* =========================================
+   CLOSE BUTTON
+========================================= */
+
+.su-close {
+    display: grid;
+    place-items: center;
+
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+
+    padding: 0;
+
+    color: #94a3ab;
+    background: transparent;
+
+    border: none;
+    border-radius: 6px;
+
+    transition:
+        color 0.15s ease,
+        background 0.15s ease;
+}
+
+.su-close svg {
+    width: 16px;
+    height: 16px;
+}
+
+.su-close:hover {
+    color: var(--su-primary);
+    background: #edf2f3;
+}
+
+/* =========================================
+   CONFIRMATION DIALOG
+========================================= */
+
+.su-dialog {
+    position: fixed;
+    inset: 0;
+
+    width: min(360px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+
+    margin: auto;
+    padding: 0;
+
+    color: var(--su-primary);
+    background: #ffffff;
+
+    border: 1px solid #e1e7e9;
+    border-radius: 14px;
+
+    box-shadow: 0 20px 70px rgba(6, 30, 41, 0.2);
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.su-dialog:not([open]) {
+    display: none;
+}
+
+.su-dialog[open] {
+    animation: su-modal-in 0.18s ease both;
+}
+
+.su-dialog::backdrop {
+    background: rgba(6, 30, 41, 0.42);
+    backdrop-filter: blur(2px);
+}
+
+/* =========================================
+   MODAL CONTENT
+========================================= */
+
+.su-modal {
+    --su-action: #1d546d;
+    --su-action-hover: #061e29;
+
+    --su-icon-color: #d97706;
+    --su-icon-bg: #fff5e5;
+
+    position: relative;
+
+    padding: 24px;
+}
+
+/* Logout */
+
+.su-modal[data-type="logout"] {
+    --su-icon-color: #1d546d;
+    --su-icon-bg: #eaf2f3;
+}
+
+/* Delete / Destructive */
+
+.su-modal[data-type="danger"] {
+    --su-action: #dc2626;
+    --su-action-hover: #b91c1c;
+
+    --su-icon-color: #dc2626;
+    --su-icon-bg: #fef2f2;
+}
+
+/* Information */
+
+.su-modal[data-type="info"] {
+    --su-icon-color: #1d546d;
+    --su-icon-bg: #eaf2f3;
+}
+
+.su-modal-close {
+    position: absolute;
+    top: 17px;
+    right: 17px;
+}
+
+.su-modal-icon {
+    display: grid;
+    place-items: center;
+
+    width: 48px;
+    height: 48px;
+
+    margin-bottom: 16px;
+
+    background: var(--su-icon-bg);
+    color: var(--su-icon-color);
+
+    border-radius: 12px;
+}
+
+.su-modal-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.su-modal h2 {
+    margin: 0;
+
+    color: var(--su-primary);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.35;
+
+    letter-spacing: -0.025em;
+}
+
+.su-modal > p {
+    margin: 8px 0 0;
+
+    color: var(--su-muted);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.7;
+
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   MODAL ACTIONS
+========================================= */
+
+.su-modal-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+
+    margin-top: 24px;
+}
+
+.su-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 42px;
+
+    padding: 10px 12px;
+
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        transform 0.15s ease;
+}
+
+.su-button:active {
+    transform: scale(0.97);
+}
+
+/* Cancel */
+
+.su-button-secondary {
+    color: #435b65;
+    background: #ffffff;
+
+    border-color: #dce5e7;
+}
+
+.su-button-secondary:hover {
+    background: #f3f4f4;
+    border-color: #c8d4d8;
+}
+
+/* Confirm */
+
+.su-button-primary {
+    color: #ffffff;
+    background: var(--su-action);
+
+    border-color: var(--su-action);
+}
+
+.su-button-primary:hover {
+    background: var(--su-action-hover);
+    border-color: var(--su-action-hover);
+}
+
+/* =========================================
+   LOADING OVERLAY
+========================================= */
+
+.su-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 30px 24px;
+
+    text-align: center;
+}
+
+.su-spinner {
+    width: 44px;
+    height: 44px;
+
+    margin-bottom: 18px;
+
+    border: 3px solid #e4eded;
+    border-top-color: var(--su-secondary);
+    border-radius: 50%;
+
+    animation: su-spin 0.75s linear infinite;
+}
+
+.su-loading h2 {
+    margin: 0;
+
+    color: var(--su-primary);
+    font-size: 16px;
+    font-weight: 650;
+}
+
+.su-loading p {
+    margin: 7px 0 0;
+
+    color: var(--su-muted);
+    font-size: 12px;
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes su-toast-in {
+    from {
+        opacity: 0;
+        transform: translateX(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes su-modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(5px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes su-progress {
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes su-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+    .su-toast-container {
+        top: 12px;
+        right: 12px;
+
+        width: calc(100vw - 24px);
+        max-height: calc(100dvh - 24px);
+    }
+
+    .su-modal {
+        padding: 22px;
+    }
+
+    .su-modal-actions {
+        gap: 8px;
+    }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .su-toast,
+    .su-dialog[open],
+    .su-spinner {
+        animation: none;
+    }
+
+    .su-button,
+    .su-close {
+        transition: none;
+    }
+
+    .su-progress {
+        display: none;
+    }
+
+    .su-button:active {
+        transform: none;
+    }
+}

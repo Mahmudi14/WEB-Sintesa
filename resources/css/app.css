@@ -1,10 +1,16 @@
-@import 'tailwindcss';
-@import './sintesa.css';
-@import './dropdown.css';
-@import './indikator.css';
-@import './dashboard.css';
+@import "tailwindcss";
+@import "./sintesa.css";
+@import "./dropdown.css";
+@import "./indikator.css";
+@import "./dashboard.css";
+@import "./auth.css";
+@import "./admin.css";
+@import "./ui-feedback.css";
+@import "./admin-indicators.css";
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
-@theme { --font-sans: Inter, ui-sans-serif, system-ui, sans-serif; }
+@theme {
+    --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+}

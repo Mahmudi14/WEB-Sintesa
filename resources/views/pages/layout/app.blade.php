@@ -28,6 +28,8 @@
         </main>
         <x-footer />
     </div>
+
+    <x-ui.feedback />
     @livewireScriptConfig
     @stack('scripts')
 </body>

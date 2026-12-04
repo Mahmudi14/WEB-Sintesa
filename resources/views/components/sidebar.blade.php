@@ -96,7 +96,7 @@ $menus = [
     <div class="sd-sidebar-bottom">
 
         {{-- ADMIN ACCESS --}}
-        @auth
+        @can('access-admin')
 
         @if (Route::has('admin.dashboard'))
 
@@ -129,7 +129,7 @@ $menus = [
 
         @endif
 
-        @endauth
+        @endcan
 
 
         {{-- INSTITUTION IDENTITY --}}

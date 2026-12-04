@@ -1,0 +1,1121 @@
+/* =========================================
+   SINTESA - AUTHENTICATION
+========================================= */
+
+.sa-body {
+    margin: 0;
+    min-height: 100vh;
+    background: #ffffff;
+    color: #061e29;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+}
+
+.sa-body *,
+.sa-body *::before,
+.sa-body *::after {
+    box-sizing: border-box;
+}
+
+.sa-body [x-cloak] {
+    display: none !important;
+}
+
+.sa-body :focus-visible {
+    outline: 2px solid #5f9598;
+    outline-offset: 4px;
+}
+
+.sa-body svg {
+    display: block;
+    flex-shrink: 0;
+}
+
+.sa-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* =========================================
+   LEFT BRAND PANEL
+========================================= */
+
+.sa-brand-panel {
+    position: relative;
+    isolation: isolate;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+
+    padding: clamp(32px, 5vw, 80px);
+
+    color: #ffffff;
+
+    background:
+        radial-gradient(ellipse at 100% 80%, #1d546d 0%, transparent 55%),
+        linear-gradient(145deg, #061e29, #0c303f);
+
+    overflow: hidden;
+}
+
+.sa-brand-decoration {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+
+    background-image:
+        linear-gradient(#ffffff05 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff05 1px, transparent 1px);
+
+    background-size: 48px 48px;
+}
+
+.sa-brand-panel::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+
+    width: 650px;
+    height: 650px;
+
+    right: -360px;
+    bottom: -180px;
+
+    border: 1px solid #ffffff12;
+    border-radius: 50%;
+
+    box-shadow:
+        0 0 0 60px #ffffff03,
+        0 0 0 120px #ffffff03;
+
+    pointer-events: none;
+}
+
+/* Brand Identity */
+
+.sa-brand {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 14px;
+
+    text-decoration: none;
+}
+
+.sa-brand-logo {
+    display: grid;
+    place-items: center;
+
+    width: 62px;
+    height: 62px;
+    flex: 0 0 62px;
+
+    padding: 5px;
+
+    background: #ffffff;
+    border-radius: 15px;
+}
+
+.sa-brand-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.sa-brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sa-brand-copy strong {
+    color: #ffffff;
+
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+
+.sa-brand-copy strong span {
+    color: #91c0c0;
+}
+
+.sa-brand-copy small {
+    color: #b5cdd5;
+
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* Brand Content */
+
+.sa-brand-content {
+    width: 100%;
+    max-width: 540px;
+}
+
+.sa-kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin: 0 0 20px;
+
+    color: #a7cccc;
+
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.sa-kicker span {
+    width: 22px;
+    height: 2px;
+    background: #91c0c0;
+    border-radius: 2px;
+}
+
+.sa-brand-content h1 {
+    margin: 0;
+
+    color: #ffffff;
+
+    font-size: clamp(36px, 4.2vw, 62px);
+    font-weight: 750;
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+}
+
+.sa-brand-content h1 span {
+    color: #a7cccc;
+}
+
+.sa-description {
+    max-width: 460px;
+    margin: 22px 0 0;
+
+    color: #b5cdd5;
+
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.sa-visual {
+    max-width: 440px;
+    margin-top: 40px;
+    color: #a7cccc;
+}
+
+.sa-visual svg {
+    width: 100%;
+    height: auto;
+}
+
+/* Institution */
+
+.sa-institution {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding-top: 22px;
+
+    border-top: 1px solid #ffffff18;
+}
+
+.sa-institution-logo {
+    display: grid;
+    place-items: center;
+
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+
+    padding: 4px;
+    background: #ffffff;
+    border-radius: 11px;
+}
+
+.sa-institution-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.sa-institution strong,
+.sa-institution small {
+    display: block;
+}
+
+.sa-institution strong {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.sa-institution small {
+    margin-top: 4px;
+
+    color: #acc3cc;
+    font-size: 11px;
+}
+
+/* =========================================
+   RIGHT FORM PANEL
+========================================= */
+
+.sa-form-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    padding: 44px clamp(24px, 5vw, 80px) 24px;
+
+    background: #ffffff;
+}
+
+.sa-form-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    flex: 1;
+
+    width: 100%;
+    max-width: 420px;
+}
+
+.sa-back {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 8px;
+
+    margin-bottom: 36px;
+
+    color: #60757d;
+    font-size: 12px;
+    font-weight: 550;
+    text-decoration: none;
+
+    transition: color 0.18s ease;
+}
+
+.sa-back:hover {
+    color: #1d546d;
+}
+
+.sa-back svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Form Heading */
+
+.sa-form-heading {
+    margin-bottom: 30px;
+}
+
+.sa-heading-icon {
+    display: grid;
+    place-items: center;
+
+    width: 52px;
+    height: 52px;
+
+    margin-bottom: 20px;
+
+    background: #edf4f4;
+    border: 1px solid #e0ebeb;
+    border-radius: 14px;
+
+    color: #1d546d;
+}
+
+.sa-heading-icon svg {
+    width: 25px;
+    height: 25px;
+}
+
+.sa-form-heading h2 {
+    margin: 0;
+
+    color: #061e29;
+
+    font-size: 34px;
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -0.045em;
+}
+
+.sa-form-heading h2 span {
+    color: #5f9598;
+}
+
+.sa-form-heading p {
+    margin: 9px 0 0;
+
+    color: #60757d;
+
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+/* =========================================
+   LOGIN FORM
+========================================= */
+
+.sa-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.sa-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sa-field > label {
+    color: #253e49;
+
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.sa-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    height: 51px;
+    padding: 0 14px;
+
+    background: #fafcfc;
+
+    border: 1px solid #dce5e7;
+    border-radius: 10px;
+
+    transition:
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        background 0.18s ease;
+}
+
+.sa-input-wrap > svg {
+    width: 19px;
+    height: 19px;
+    color: #78929c;
+}
+
+.sa-input-wrap:focus-within {
+    background: #ffffff;
+    border-color: #5f9598;
+
+    box-shadow: 0 0 0 3px #5f95981a;
+}
+
+.sa-input-wrap input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+
+    padding: 0;
+
+    color: #061e29;
+    background: transparent;
+    border: none;
+    outline: none;
+
+    font: inherit;
+    font-size: 13px;
+}
+
+.sa-input-wrap input:focus-visible {
+    outline: none;
+}
+
+.sa-input-wrap input::placeholder {
+    color: #87989f;
+}
+
+.sa-input-wrap.is-invalid {
+    border-color: #dc7373;
+}
+
+/* Show / Hide Password */
+
+.sa-password-toggle {
+    display: grid;
+    place-items: center;
+
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+
+    padding: 0;
+
+    color: #78929c;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+
+    cursor: pointer;
+}
+
+.sa-password-toggle:hover {
+    background: #edf4f4;
+    color: #1d546d;
+}
+
+.sa-password-toggle svg {
+    width: 19px;
+    height: 19px;
+}
+
+/* Remember Me */
+
+.sa-form-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sa-remember {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    color: #60757d;
+    font-size: 12px;
+
+    cursor: pointer;
+}
+
+.sa-remember input {
+    width: 16px;
+    height: 16px;
+
+    accent-color: #1d546d;
+    cursor: pointer;
+}
+
+/* Submit */
+
+.sa-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    width: 100%;
+    height: 51px;
+
+    padding: 0 18px;
+
+    color: #ffffff;
+    background: #1d546d;
+
+    border: 1px solid #1d546d;
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 650;
+
+    cursor: pointer;
+
+    box-shadow: 0 4px 12px #1d546d20;
+
+    transition:
+        background 0.18s ease,
+        transform 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+.sa-submit svg {
+    width: 18px;
+    height: 18px;
+}
+
+.sa-submit:hover {
+    background: #164559;
+    box-shadow: 0 6px 16px #1d546d30;
+    transform: translateY(-1px);
+}
+
+.sa-submit:active {
+    background: #061e29;
+    box-shadow: none;
+    transform: translateY(1px) scale(0.99);
+}
+
+/* =========================================
+   VALIDATION ALERT
+========================================= */
+
+.sa-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    margin-bottom: 24px;
+    padding: 14px;
+
+    color: #991b1b;
+    background: #fef2f2;
+
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.sa-alert svg {
+    width: 19px;
+    height: 19px;
+}
+
+.sa-alert strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.sa-alert p {
+    margin: 2px 0;
+}
+
+/* Security Information */
+
+.sa-security {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    margin-top: 24px;
+
+    color: #78909a;
+    font-size: 11px;
+}
+
+.sa-security svg {
+    width: 15px;
+    height: 15px;
+}
+
+.sa-footer {
+    padding-top: 32px;
+
+    color: #78909a;
+
+    font-size: 11px;
+    text-align: center;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+    .sa-layout {
+        grid-template-columns: 0.85fr 1fr;
+    }
+
+    .sa-brand-panel {
+        padding: 32px;
+    }
+
+    .sa-brand-content h1 {
+        font-size: 38px;
+    }
+
+    .sa-form-panel {
+        padding: 32px;
+    }
+}
+
+@media (max-width: 680px) {
+    .sa-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+    }
+
+    .sa-brand-panel {
+        padding: 22px 24px;
+        gap: 0;
+    }
+
+    .sa-brand-logo {
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
+        border-radius: 12px;
+    }
+
+    .sa-brand-copy strong {
+        font-size: 26px;
+    }
+
+    .sa-brand-copy small {
+        font-size: 10px;
+    }
+
+    .sa-brand-content,
+    .sa-institution {
+        display: none;
+    }
+
+    .sa-form-panel {
+        padding: 28px 24px 20px;
+        justify-content: flex-start;
+    }
+
+    .sa-form-container {
+        justify-content: flex-start;
+    }
+
+    .sa-back {
+        margin-bottom: 28px;
+    }
+
+    .sa-form-heading h2 {
+        font-size: 30px;
+    }
+
+    .sa-input-wrap input {
+        font-size: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sa-body *,
+    .sa-body *::before,
+    .sa-body *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* =========================================
+   SINTESA - COMPACT LOGIN REFINEMENT
+========================================= */
+
+.sa-layout {
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* =========================================
+   BRAND PANEL
+========================================= */
+
+.sa-brand-panel {
+    gap: 24px;
+    padding: clamp(24px, 3.5vw, 56px);
+}
+
+.sa-brand-logo {
+    width: 54px;
+    height: 54px;
+    flex-basis: 54px;
+
+    border-radius: 13px;
+}
+
+.sa-brand-copy strong {
+    font-size: 28px;
+}
+
+.sa-brand-content {
+    max-width: 560px;
+}
+
+.sa-kicker {
+    margin-bottom: 14px;
+}
+
+.sa-brand-content h1 {
+    font-size: clamp(30px, 3.5vw, 50px);
+    line-height: 1.12;
+}
+
+.sa-description {
+    margin-top: 16px;
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+/* Compact chart illustration */
+
+.sa-visual {
+    max-width: 400px;
+    margin-top: 24px;
+}
+
+.sa-visual svg {
+    width: 100%;
+    height: auto;
+    max-height: 140px;
+}
+
+/* Institution footer */
+
+.sa-institution {
+    padding-top: 16px;
+    gap: 12px;
+}
+
+.sa-institution-logo {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+}
+
+/* =========================================
+   FORM PANEL
+========================================= */
+
+.sa-form-panel {
+    padding: 24px clamp(24px, 4vw, 64px);
+}
+
+.sa-form-container {
+    max-width: 400px;
+}
+
+.sa-back {
+    margin-bottom: 24px;
+}
+
+.sa-form-heading {
+    margin-bottom: 22px;
+}
+
+.sa-heading-icon {
+    width: 44px;
+    height: 44px;
+
+    margin-bottom: 14px;
+    border-radius: 12px;
+}
+
+.sa-heading-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+.sa-form-heading h2 {
+    font-size: 30px;
+    line-height: 1.2;
+}
+
+.sa-form-heading p {
+    margin-top: 7px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.sa-form {
+    gap: 16px;
+}
+
+.sa-field {
+    gap: 7px;
+}
+
+/* =========================================
+   EMAIL & PASSWORD INPUT
+========================================= */
+
+.sa-input-wrap {
+    --input-bg: #f8fafa;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    height: 48px;
+
+    padding: 0 14px;
+
+    background: var(--input-bg);
+    border: 1px solid #dce5e7;
+    border-radius: 10px;
+
+    overflow: hidden;
+}
+
+.sa-input-wrap > svg {
+    width: 18px;
+    height: 18px;
+
+    flex: 0 0 18px;
+    color: #78929c;
+}
+
+.sa-input-wrap input {
+    display: block;
+
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+    color: #061e29;
+
+    border: none;
+    border-radius: 0;
+
+    outline: none;
+    box-shadow: none;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 450;
+    line-height: normal;
+
+    appearance: none;
+}
+
+.sa-input-wrap input::placeholder {
+    color: #8a9ba2;
+    font-weight: 400;
+}
+
+/* Input focus */
+
+.sa-input-wrap:focus-within {
+    --input-bg: #ffffff;
+
+    background: var(--input-bg);
+    border-color: #5f9598;
+
+    box-shadow: 0 0 0 3px #5f95981a;
+}
+
+.sa-input-wrap:focus-within > svg {
+    color: #1d546d;
+}
+
+.sa-input-wrap input:focus,
+.sa-input-wrap input:focus-visible {
+    outline: none;
+    border: none;
+    box-shadow: none;
+}
+
+/* =========================================
+   FIX BROWSER AUTOFILL
+========================================= */
+
+.sa-input-wrap input:-webkit-autofill,
+.sa-input-wrap input:-webkit-autofill:hover,
+.sa-input-wrap input:-webkit-autofill:focus,
+.sa-input-wrap input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px var(--input-bg) inset !important;
+
+    box-shadow: 0 0 0 1000px var(--input-bg) inset !important;
+
+    -webkit-text-fill-color: #061e29 !important;
+
+    caret-color: #061e29;
+}
+
+.sa-input-wrap input:autofill {
+    box-shadow: 0 0 0 1000px var(--input-bg) inset !important;
+
+    color: #061e29;
+}
+
+/* Invalid input */
+
+.sa-input-wrap.is-invalid {
+    border-color: #dc7373;
+}
+
+/* =========================================
+   PASSWORD VISIBILITY BUTTON
+========================================= */
+
+.sa-password-toggle {
+    display: grid;
+    place-items: center;
+
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+    color: #78929c;
+
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.sa-password-toggle svg {
+    width: 18px;
+    height: 18px;
+}
+
+.sa-password-toggle:hover {
+    background: #e8f0f0;
+    color: #1d546d;
+}
+
+.sa-password-toggle:focus-visible {
+    outline-offset: -2px;
+}
+
+/* =========================================
+   FORM BUTTON & FOOTER
+========================================= */
+
+.sa-submit {
+    height: 48px;
+    border-radius: 10px;
+}
+
+.sa-security {
+    margin-top: 16px;
+}
+
+.sa-footer {
+    padding-top: 18px;
+}
+
+.sa-alert {
+    margin-bottom: 16px;
+    padding: 10px 12px;
+}
+
+/* =========================================
+   COMPACT DESKTOP / LAPTOP
+========================================= */
+
+@media (min-width: 681px) and (max-height: 760px) {
+    .sa-brand-panel {
+        padding: 24px clamp(24px, 3vw, 48px);
+        gap: 20px;
+    }
+
+    .sa-brand-content h1 {
+        font-size: clamp(30px, 3.2vw, 44px);
+    }
+
+    .sa-description {
+        margin-top: 12px;
+    }
+
+    .sa-visual {
+        max-width: 360px;
+        margin-top: 20px;
+    }
+
+    .sa-visual svg {
+        max-height: 115px;
+    }
+
+    .sa-form-panel {
+        padding-top: 18px;
+        padding-bottom: 18px;
+    }
+
+    .sa-back {
+        margin-bottom: 18px;
+    }
+
+    .sa-form-heading {
+        margin-bottom: 18px;
+    }
+
+    .sa-heading-icon {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 12px;
+    }
+
+    .sa-form-heading h2 {
+        font-size: 28px;
+    }
+
+    .sa-form {
+        gap: 14px;
+    }
+
+    .sa-security {
+        margin-top: 14px;
+    }
+
+    .sa-footer {
+        padding-top: 14px;
+    }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 680px) {
+    .sa-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+    }
+
+    .sa-brand-panel {
+        padding: 18px 24px;
+        gap: 0;
+    }
+
+    .sa-brand-logo {
+        width: 46px;
+        height: 46px;
+        flex-basis: 46px;
+    }
+
+    .sa-brand-copy strong {
+        font-size: 25px;
+    }
+
+    .sa-form-panel {
+        padding: 24px;
+    }
+
+    .sa-form-container {
+        max-width: 420px;
+    }
+
+    .sa-input-wrap input {
+        font-size: 16px;
+    }
+
+    .sa-form-heading h2 {
+        font-size: 28px;
+    }
+
+    .sa-footer {
+        padding-top: 24px;
+    }
+}
