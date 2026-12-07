@@ -1192,41 +1192,77 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-
     gap: 12px;
 }
 
 .ai-metadata {
+    width: 100%;
     min-width: 0;
+    margin-top: 6px;
 }
+
+/* Metadata Row */
 
 .ai-metadata > div {
     display: grid;
-    grid-template-columns: minmax(110px, 30%) minmax(0, 1fr);
+    grid-template-columns: clamp(140px, 22%, 220px) minmax(0, 1fr);
+    align-items: start;
 
-    gap: 15px;
-
-    padding: 13px 0;
+    gap: 20px;
+    padding: 12px 0;
 
     border-bottom: 1px solid #e9eeee;
 }
+
+.ai-metadata > div:last-child {
+    border-bottom: 0;
+}
+
+/* Metadata Label */
 
 .ai-metadata > div > span {
     color: var(--ai-muted);
 
     font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
 }
 
+/* Metadata Value */
+
 .ai-metadata strong {
+    display: block;
     min-width: 0;
+
+    margin: 0;
+    padding: 0;
 
     color: var(--ai-navy);
 
+    font-size: 13px;
     font-weight: 550;
     line-height: 1.6;
 
+    text-align: left;
+    white-space: normal;
     overflow-wrap: anywhere;
-    white-space: pre-wrap;
+}
+
+/* Long Description */
+
+.ai-metadata-description {
+    white-space: pre-line !important;
+}
+
+/* Spreadsheet */
+
+.ai-metadata .ai-db-url {
+    min-width: 0;
+    align-items: center;
+}
+
+.ai-metadata .ai-db-url strong {
+    white-space: normal;
 }
 
 /* ==================================================
@@ -2089,4 +2125,54 @@
     .ai-template-year .ai-select {
         width: 110px;
     }
+}
+.ai-bar-label {
+    display: flex;
+    align-items: center;
+
+    grid-column: 1 / -1;
+
+    gap: 5px;
+
+    min-width: 0;
+
+    color: var(--ai-muted);
+
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+}
+
+.ai-bar-label .ai-series-dot {
+    margin-right: 0;
+}
+.ai-preview-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-bottom: 15px;
+}
+
+.ai-preview-heading h3 {
+    flex: 1;
+
+    min-width: 0;
+
+    margin: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.ai-preview-heading .ai-btn {
+    min-height: 32px;
+
+    padding: 6px 12px;
+
+    font-size: 11px;
 }

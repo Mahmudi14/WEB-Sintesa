@@ -380,13 +380,16 @@
 }
 .si-bars {
     display: grid;
-    gap: 2px;
+    gap: 6px;
     min-width: 0;
 }
 .si-bar-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 42px;
-    gap: 8px;
+
+    column-gap: 8px;
+    row-gap: 3px;
+
     align-items: center;
     min-height: 13px;
 }
@@ -1362,5 +1365,499 @@
     .si-page .si-database-empty {
         min-height: 200px;
         padding: 24px 16px;
+    }
+}
+
+/* ==================================================
+   REGIONAL CHART - SERIES LABEL
+================================================== */
+
+.si-bar-label {
+    display: flex;
+    align-items: center;
+
+    grid-column: 1 / -1;
+
+    gap: 5px;
+
+    min-width: 0;
+
+    color: #526a74;
+
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+}
+
+.si-bar-label i {
+    width: 7px;
+    height: 7px;
+
+    flex: 0 0 7px;
+
+    background: var(--series-color);
+    border-radius: 2px;
+}
+
+/* ==================================================
+   INDICATOR - EXPANDED CHART DIALOG
+================================================== */
+
+/* Chart Controls */
+
+.si-chart-controls {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+}
+
+.si-expand-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 32px;
+    height: 32px;
+
+    padding: 0;
+
+    color: #1d546d;
+
+    background: #ffffff;
+
+    border: 1px solid #cbd9de;
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.si-expand-button svg {
+    width: 15px;
+    height: 15px;
+}
+
+.si-expand-button:not(:disabled):hover {
+    background: #edf4f4;
+    border-color: #5f9598;
+}
+
+.si-expand-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ==================================================
+   DIALOG CONTAINER
+================================================== */
+
+.si-chart-dialog {
+    position: fixed;
+
+    inset: 0;
+
+    width: min(940px, calc(100% - 32px));
+    max-width: none;
+
+    max-height: calc(100dvh - 32px);
+
+    margin: auto;
+    padding: 0;
+
+    color: #061e29;
+    background: #ffffff;
+
+    border: 1px solid #e1e7e9;
+    border-radius: 14px;
+
+    box-shadow: 0 20px 80px rgba(6, 30, 41, 0.25);
+
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    text-align: left;
+
+    font-size: 13px;
+}
+
+.si-chart-dialog:not([open]) {
+    display: none;
+}
+
+.si-chart-dialog[open] {
+    display: block;
+}
+
+.si-chart-dialog::backdrop {
+    background: rgba(6, 30, 41, 0.65);
+
+    backdrop-filter: blur(3px);
+}
+
+/* ==================================================
+   DIALOG HEADER
+================================================== */
+
+.si-dialog-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 16px;
+
+    padding: 22px 25px;
+
+    background: #ffffff;
+    border-bottom: 1px solid #e1e7e9;
+}
+
+.si-dialog-header > div {
+    min-width: 0;
+}
+
+.si-dialog-kicker {
+    margin: 0 0 6px;
+
+    color: #5f9598;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.si-dialog-header h2 {
+    margin: 0;
+
+    color: #061e29;
+
+    font-size: clamp(18px, 2.3vw, 25px);
+    font-weight: 750;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+}
+
+.si-dialog-subtitle {
+    margin: 5px 0 0;
+
+    color: #687d86;
+
+    font-size: 12px;
+}
+
+.si-dialog-close {
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 34px;
+    height: 34px;
+
+    padding: 0;
+
+    color: #687d86;
+
+    background: #f3f4f4;
+
+    border: 1px solid #e1e7e9;
+    border-radius: 8px;
+
+    cursor: pointer;
+}
+
+.si-dialog-close:hover {
+    color: #061e29;
+    background: #e5eeee;
+}
+
+.si-dialog-close svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* ==================================================
+   DIALOG BODY
+================================================== */
+
+.si-dialog-body {
+    padding: 20px 25px;
+
+    background: #f8fafa;
+}
+
+.si-dialog-information {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin-bottom: 16px;
+
+    color: #526a74;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.si-dialog-regions {
+    display: grid;
+    gap: 12px;
+}
+
+.si-dialog-region {
+    min-width: 0;
+
+    padding: 15px 17px;
+
+    background: #ffffff;
+
+    border: 1px solid #e1e7e9;
+    border-radius: 9px;
+}
+
+.si-dialog-region.is-province {
+    background: #edf4f4;
+    border-color: #cddfe0;
+}
+
+.si-dialog-region h3 {
+    margin: 0 0 12px;
+
+    color: #061e29;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.si-dialog-series {
+    display: grid;
+    gap: 10px;
+}
+
+/* ==================================================
+   EXPANDED BAR CHART
+================================================== */
+
+.si-dialog-bar-row {
+    display: grid;
+
+    grid-template-columns:
+        minmax(100px, 150px)
+        minmax(0, 1fr)
+        minmax(90px, auto);
+
+    align-items: center;
+
+    gap: 12px;
+
+    min-height: 22px;
+}
+
+.si-dialog-series-name {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    min-width: 0;
+
+    color: #435b65;
+
+    font-size: 12px;
+    font-weight: 550;
+
+    overflow-wrap: anywhere;
+}
+
+.si-dialog-series-name i {
+    flex: 0 0 8px;
+
+    width: 8px;
+    height: 8px;
+
+    background: var(--series-color);
+
+    border-radius: 2px;
+}
+
+.si-dialog-track {
+    height: 13px;
+
+    background: #e5ebec;
+
+    border-radius: 4px;
+
+    overflow: hidden;
+}
+
+.si-dialog-fill {
+    height: 100%;
+
+    background: var(--series-color);
+
+    border-radius: 4px;
+}
+
+.si-dialog-value {
+    min-width: 0;
+
+    color: #061e29;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.si-dialog-value small {
+    color: #687d86;
+
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.si-dialog-note {
+    margin: 15px 0 0;
+
+    color: #687d86;
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* ==================================================
+   DIALOG FOOTER
+================================================== */
+
+.si-dialog-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    padding: 15px 25px;
+
+    background: #ffffff;
+
+    border-top: 1px solid #e1e7e9;
+}
+
+.si-dialog-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 36px;
+
+    padding: 8px 17px;
+
+    color: #ffffff;
+
+    font: inherit;
+    font-weight: 600;
+
+    background: #1d546d;
+
+    border: 1px solid #1d546d;
+    border-radius: 7px;
+
+    cursor: pointer;
+}
+
+.si-dialog-button:hover {
+    background: #061e29;
+    border-color: #061e29;
+}
+
+.si-chart-dialog button:focus-visible {
+    outline: 2px solid #5f9598;
+    outline-offset: 3px;
+}
+
+/* ==================================================
+   RESPONSIVE
+================================================== */
+
+@media (max-width: 600px) {
+    .si-chart-dialog {
+        width: calc(100% - 20px);
+
+        max-height: calc(100dvh - 20px);
+
+        border-radius: 11px;
+    }
+
+    .si-dialog-header,
+    .si-dialog-body {
+        padding: 16px;
+    }
+
+    .si-dialog-region {
+        padding: 12px;
+    }
+
+    .si-dialog-bar-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+
+        column-gap: 8px;
+        row-gap: 5px;
+    }
+
+    .si-dialog-series-name {
+        grid-column: 1;
+        grid-row: 1;
+
+        font-size: 11px;
+    }
+
+    .si-dialog-value {
+        grid-column: 2;
+        grid-row: 1;
+
+        font-size: 12px;
+    }
+
+    .si-dialog-track {
+        grid-column: 1 / -1;
+        grid-row: 2;
+
+        height: 10px;
+    }
+
+    .si-dialog-footer {
+        padding: 12px 16px;
+    }
+
+    .si-dialog-button {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .si-expand-button {
+        transition: none;
     }
 }

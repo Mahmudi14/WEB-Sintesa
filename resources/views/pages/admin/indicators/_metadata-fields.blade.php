@@ -153,33 +153,6 @@ $record?->unit,
     </label>
 
 
-    {{-- PERIOD --}}
-
-    <label class="ai-field ai-span">
-
-        <span>Periode *</span>
-
-        <input type="text" name="period" maxlength="50" value="{{ old(
-                'period',
-                $record?->period ?? 'Tahunan'
-            ) }}" placeholder="Tahunan, Maret, Agustus, dan lainnya" required>
-
-        <small class="ai-field-hint">
-            Jenis periode pengukuran indikator.
-            Tahun data dikelola melalui file Excel.
-        </small>
-
-        @error('period')
-
-        <small class="text-red-600">
-            {{ $message }}
-        </small>
-
-        @enderror
-
-    </label>
-
-
     {{-- SPREADSHEET URL --}}
 
     <label class="ai-field ai-span">

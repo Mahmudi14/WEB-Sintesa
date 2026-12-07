@@ -4,10 +4,7 @@
 
 @section('content')
 
-<section class="ai-page ai-create-page" x-data="{
-        fileName: '',
-        templateYear: {{ now()->year }}
-    }">
+<section class="ai-page ai-create-page" x-data="{ fileName: '' }">
 
 
     {{-- =========================================
@@ -116,9 +113,10 @@
             </div>
 
 
-            {{-- =================================
+
+            {{-- =========================================
             TEMPLATE DOWNLOAD
-            ================================== --}}
+            ========================================= --}}
 
             <div class="ai-template-box">
 
@@ -135,48 +133,20 @@
                         <strong>Template Excel</strong>
 
                         <p>
-                            Template berisi wilayah,
-                            tahun, dan kolom seri data.
+                            Unduh template, sesuaikan tahun dan nama seri,
+                            kemudian isi data statistik.
                         </p>
 
                     </div>
 
                 </div>
 
-
                 <div class="ai-template-actions">
 
-                    <label class="ai-template-year">
-
-                        <span>Tahun</span>
-
-                        <input class="ai-select" type="number" min="1900" max="2100" x-model.number="templateYear"
-                            aria-label="Tahun template Excel">
-
-                    </label>
-
                     <a class="ai-btn ai-outline" href="{{ route(
-                            'admin.indicators.create.template',
-                            ['year' => now()->year]
-                        ) }}" data-template-url="{{ route(
-                            'admin.indicators.create.template'
-                        ) }}" x-bind:href="
-                            $el.dataset.templateUrl
-                            + '?year='
-                            + encodeURIComponent(templateYear)
-                        " x-on:click="
-                            if (
-                                !Number.isInteger(templateYear)
-                                || templateYear < 1900
-                                || templateYear > 2100
-                            ) {
-                                $event.preventDefault();
-
-                                $store.ui.warning(
-                                    'Masukkan tahun antara 1900 dan 2100.'
-                                );
-                            }
-                        ">
+                'admin.indicators.create.template',
+                ['year' => now()->year]
+            ) }}">
 
                         <x-icon name="download" />
 
@@ -187,6 +157,7 @@
                 </div>
 
             </div>
+
 
 
             {{-- =================================

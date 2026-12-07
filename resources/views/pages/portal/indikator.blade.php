@@ -238,18 +238,30 @@ $indicators
 
             {{-- Year Control --}}
 
+
+            {{-- YEAR & CHART CONTROL --}}
+
             <div class="si-card-controls">
 
-                <span>
-                    {{ $indicator['period'] === 'Tahunan'
-                    ? 'Periode tahunan'
-                    : 'Periode '.$indicator['period'] }}
-                </span>
+                <span>Tahun Data</span>
 
-                <x-stat-dropdown options="cardOptions" value="selectedYear" select="setYear"
-                    :label="'Tahun '.$indicator['name']" :initial="$cardLatest" :calendar="true" :compact="true" />
+                <div class="si-chart-controls">
+
+                    <x-stat-dropdown options="cardOptions" value="selectedYear" select="setYear"
+                        :label="'Tahun '.$indicator['name']" :initial="$cardLatest" :calendar="true" :compact="true" />
+
+                    <button type="button" class="si-expand-button" title="Perbesar grafik"
+                        aria-label="Perbesar grafik indikator" x-bind:disabled="!hasData"
+                        x-on:click="$refs.chartDialog.showModal()">
+
+                        <x-icon name="maximize" />
+
+                    </button>
+
+                </div>
 
             </div>
+
 
 
             {{-- =============================
@@ -363,8 +375,12 @@ $indicators
                             <div class="si-bar-row"
                                 title="{{ $region }} · {{ $series['name'] }}: {{ $format($value) }} {{ $indicator['unit'] }}">
 
-                                <span class="si-sr-only">
-                                    {{ $series['name'] }}:
+                                <span class="si-bar-label">
+
+                                    <i style="--series-color: {{ $series['color'] }}"></i>
+
+                                    {{ $series['name'] }}
+
                                 </span>
 
                                 <div class="si-track" aria-hidden="true">
@@ -467,24 +483,17 @@ $indicators
                 <div class="si-footnote">
 
                     <span>
-
                         Satuan:
                         {{ $indicator['unit'] === '%'
                         ? 'Persen (%)'
                         : $indicator['unit'] }}
-
                     </span>
 
                     <span>
-
-                        {{ $indicator['period'] !== 'Tahunan'
-                        ? $indicator['period'].' '
-                        : '' }}
-
+                        Tahun
                         <span x-text="selectedYear">
                             {{ $cardLatest }}
                         </span>
-
                     </span>
 
                 </div>
@@ -547,6 +556,14 @@ $indicators
                 </div>
 
             </footer>
+
+
+            {{-- EXPANDED CHART DIALOG --}}
+
+            <x-indicator-chart-dialog :dialog-id="'si-chart-dialog-'.$indicator['id']" :chart-title="$indicator['name']"
+                :unit="$indicator['unit']" :series="$indicator['series']" :regions="$regions"
+                :values="$indicator['values']" :scale="$indicator['scale']" :format-value="$format" :sync-year="true" />
+
 
         </article>
 

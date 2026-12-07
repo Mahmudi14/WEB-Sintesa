@@ -57,7 +57,6 @@ class IndicatorController extends Controller
             'unit' => 'required|string|max:50',
             'source' => 'required|string|max:255',
             'description' => 'nullable|string|max:10000',
-            'period' => 'required|string|max:50',
             'spreadsheet_url' => 'nullable|string|max:2048|url:https',
         ]);
 
@@ -79,6 +78,7 @@ class IndicatorController extends Controller
         return array_merge([
             'description' => null,
             'spreadsheet_url' => null,
+            'period' => $indicator?->period ?? 'Tahunan',
         ], $data);
     }
 
@@ -525,14 +525,10 @@ class IndicatorController extends Controller
 
             if (
                 Data::years($table) &&
-                (
-                    $table->unit !== $data['unit'] ||
-                    $table->period !== $data['period']
-                )
+                $table->unit !== $data['unit']
             ) {
-
                 Data::fail(
-                    'Satuan dan jenis periode tidak boleh diubah setelah data dimasukkan. Buat tabel baru jika definisinya berubah.'
+                    'Satuan tidak boleh diubah setelah data dimasukkan. Buat tabel baru jika definisinya berubah.'
                 );
             }
 

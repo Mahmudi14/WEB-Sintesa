@@ -898,7 +898,10 @@ rsort($yearOptions);
             </div>
 
 
-            {{-- METADATA READ MODE --}}
+
+            {{-- =========================================
+            METADATA READ MODE
+            ========================================== --}}
 
             <div class="ai-metadata" x-show="!metadataEditing">
 
@@ -908,28 +911,23 @@ rsort($yearOptions);
                 'category' => 'Kategori',
                 'unit' => 'Satuan',
                 'source' => 'Sumber Data',
-                'period' => 'Periode',
                 'description' => 'Deskripsi / Definisi',
                 ] as $key => $label)
+
+                @php
+                $value = $indicator->$key;
+
+                if ($key === 'unit' && $value === '%') {
+                $value = 'Persen (%)';
+                }
+                @endphp
 
                 <div>
 
                     <span>{{ $label }}</span>
 
-                    <strong>
-
-                        @if ($key === 'unit' &&
-                        $indicator->unit === '%')
-
-                        Persen (%)
-
-                        @else
-
-                        {{ $indicator->$key ?: '—' }}
-
-                        @endif
-
-                    </strong>
+                    <strong @class([ 'ai-metadata-description'=> $key === 'description',
+                        ])>{{ $value ?? '—' }}</strong>
 
                 </div>
 
@@ -942,14 +940,7 @@ rsort($yearOptions);
 
                     <span>Seri Data</span>
 
-                    <strong>
-
-                        {{ implode(
-                        ', ',
-                        array_column($series, 'name')
-                        ) ?: 'Belum ada seri' }}
-
-                    </strong>
+                    <strong>{{ implode(', ', array_column($series, 'name')) ?: 'Belum ada seri' }}</strong>
 
                 </div>
 
@@ -962,13 +953,7 @@ rsort($yearOptions);
 
                     <div class="ai-db-url">
 
-                        <strong>
-
-                            {{ $hasSpreadsheet
-                            ? $spreadsheetUrl
-                            : 'Belum tersedia' }}
-
-                        </strong>
+                        <strong>{{ $hasSpreadsheet ? $spreadsheetUrl : 'Belum tersedia' }}</strong>
 
                         @if ($hasSpreadsheet)
 
@@ -990,6 +975,7 @@ rsort($yearOptions);
             </div>
 
 
+
             {{-- METADATA EDIT MODE --}}
 
             <form method="POST" action="{{ route(
@@ -1006,9 +992,8 @@ rsort($yearOptions);
 
                 <div class="ai-inline-note">
 
-                    Satuan dan jenis periode tidak
-                    dapat diubah setelah data
-                    statistik dimasukkan.
+                    Satuan tidak dapat diubah setelah
+                    data statistik dimasukkan.
 
                 </div>
 
@@ -1193,7 +1178,19 @@ rsort($yearOptions);
 
                 </p>
 
-                <h3>{{ $indicator->name }}</h3>
+                <div class="ai-preview-heading">
+
+                    <h3>{{ $indicator->name }}</h3>
+
+                    <button type="button" class="ai-btn ai-outline" x-on:click="$refs.chartDialog.showModal()">
+
+                        <x-icon name="maximize" />
+
+                        Perbesar Grafik
+
+                    </button>
+
+                </div>
 
 
                 @foreach ($regions as $region)
@@ -1284,6 +1281,14 @@ rsort($yearOptions);
                         @endphp
 
                         <div class="ai-bar-line" title="{{ $item->name }}: {{ $format($value) }}">
+                            <div class="ai-bar-label">
+
+                                <i class="ai-series-dot" style="--ai-series: {{ $item->color }}">
+                                </i>
+
+                                {{ $item->name }}
+
+                            </div>
 
                             <div class="ai-bar-track">
 
@@ -1346,6 +1351,41 @@ rsort($yearOptions);
                     @endif
 
                 </footer>
+
+
+                {{-- PREPARE ADMIN CHART DATA --}}
+
+                @php
+
+                $previewSeries = array_map(
+                fn ($item) => [
+                'name' => $item->name,
+                'color' => $item->color,
+                ],
+                $series
+                );
+
+                $previewRegions = array_map(
+                fn ($region) => $region->name,
+                $regions
+                );
+
+                $previewRows = array_map(
+                fn ($region) => array_map(
+                fn ($item) => $cells[$region->id][$item->id] ?? null,
+                $series
+                ),
+                $regions
+                );
+
+                @endphp
+
+
+                {{-- EXPANDED ADMIN CHART --}}
+
+                <x-indicator-chart-dialog :dialog-id="'ai-chart-dialog-'.$indicator->id" :chart-title="$indicator->name"
+                    :unit="$indicator->unit" :series="$previewSeries" :regions="$previewRegions"
+                    :values="[$year => $previewRows]" :scale="$chartMax" :format-value="$format" />
 
             </article>
 
