@@ -72,11 +72,15 @@ $editMetadata = $errors->any()
 
 $yearOptions = array_values(
 array_unique(
-array_merge($years, [$year])
+array_map('intval', $years)
 )
 );
 
-rsort($yearOptions);
+if (!$yearOptions) {
+$yearOptions = [$year];
+}
+
+rsort($yearOptions, SORT_NUMERIC);
 
 @endphp
 
@@ -231,10 +235,11 @@ rsort($yearOptions);
 
             <div class="ai-toolbar ai-detail-toolbar">
 
+
                 <form class="ai-period" method="GET" action="{{ route(
-                            'admin.indicators.show',
-                            $indicator
-                        ) }}">
+        'admin.indicators.show',
+        $indicator
+    ) }}">
 
                     <input type="hidden" name="tab" value="data">
 
@@ -242,26 +247,23 @@ rsort($yearOptions);
                         Tahun
                     </label>
 
-                    <input class="ai-select" id="ai-year" name="year" type="number" min="1900" max="2100"
-                        value="{{ $year }}" list="ai-available-years" x-bind:disabled="editing" required>
+                    <select class="ai-select ai-year-select" id="ai-year" name="year" x-bind:disabled="editing"
+                        x-on:change="$el.form.requestSubmit()" aria-label="Pilih tahun data">
 
-                    <datalist id="ai-available-years">
+                        @foreach ($yearOptions as $availableYear)
 
-                        @foreach ($years as $availableYear)
+                        <option value="{{ $availableYear }}" @selected((int) $availableYear===(int) $year)>
 
-                        <option value="{{ $availableYear }}">
+                            {{ $availableYear }}
 
-                            @endforeach
+                        </option>
 
-                    </datalist>
+                        @endforeach
 
-                    <button class="ai-btn ai-outline" type="submit" x-bind:disabled="editing">
-
-                        Tampilkan
-
-                    </button>
+                    </select>
 
                 </form>
+
 
 
                 {{-- DATA ACTIONS --}}
@@ -1138,19 +1140,24 @@ rsort($yearOptions);
 
                 </div>
 
-                <form method="GET" action="{{ route(
-                            'admin.indicators.show',
-                            $indicator
-                        ) }}">
+
+                <form class="ai-period" method="GET" action="{{ route(
+        'admin.indicators.show',
+        $indicator
+    ) }}">
 
                     <input type="hidden" name="tab" value="preview">
 
-                    <select class="ai-select" name="year" aria-label="Tahun preview"
-                        x-on:change="$el.form.requestSubmit()">
+                    <label for="ai-preview-year">
+                        Tahun
+                    </label>
+
+                    <select class="ai-select ai-year-select" id="ai-preview-year" name="year"
+                        aria-label="Pilih tahun preview" x-on:change="$el.form.requestSubmit()">
 
                         @foreach ($yearOptions as $availableYear)
 
-                        <option value="{{ $availableYear }}" @selected($availableYear===$year)>
+                        <option value="{{ $availableYear }}" @selected((int) $availableYear===(int) $year)>
 
                             {{ $availableYear }}
 
@@ -1162,232 +1169,170 @@ rsort($yearOptions);
 
                 </form>
 
+
             </div>
 
 
             @if ($hasData)
 
 
-            {{-- PREVIEW CARD --}}
 
-            <article class="ai-preview">
+            {{-- =========================================
+            SHARED INDICATOR PREVIEW
+            ========================================== --}}
 
-                <p class="ai-preview-category">
+            @php
 
-                    {{ $indicator->category }}
+            /*
+            |--------------------------------------------------------------------------
+            | PREVIEW SERIES
+            |--------------------------------------------------------------------------
+            */
 
-                </p>
+            $previewSeries = array_map(
+            fn ($item) => [
 
-                <div class="ai-preview-heading">
+            'name' => $item->name,
+
+            'color' => $item->color,
 
-                    <h3>{{ $indicator->name }}</h3>
+            ],
+            $series
+            );
 
-                    <button type="button" class="ai-btn ai-outline" x-on:click="$refs.chartDialog.showModal()">
 
-                        <x-icon name="maximize" />
+            /*
+            |--------------------------------------------------------------------------
+            | PREVIEW REGIONS
+            |--------------------------------------------------------------------------
+            */
 
-                        Perbesar Grafik
+            $previewRegions = array_map(
+            fn ($region) => $region->name,
+            $regions
+            );
 
-                    </button>
 
-                </div>
+            /*
+            |--------------------------------------------------------------------------
+            | PREVIEW VALUES
+            |--------------------------------------------------------------------------
+            */
 
+            $previewRows = array_map(
+            fn ($region) => array_map(
+            fn ($item) =>
+            $cells[$region->id][$item->id]
+            ?? null,
+            $series
+            ),
+            $regions
+            );
 
-                @foreach ($regions as $region)
 
+            /*
+            |--------------------------------------------------------------------------
+            | AUTOMATIC NUMBER PRECISION
+            |--------------------------------------------------------------------------
+            */
 
-                {{-- PROVINCE SUMMARY --}}
+            $previewDecimals = 2;
 
-                @if ($region->is_province)
+            foreach ($previewRows as $row) {
 
-                <div class="ai-preview-province">
+            foreach ($row as $value) {
 
-                    <p>
+            if ($value !== null) {
 
-                        {{ $region->name }}
-                        ·
-                        {{ $year }}
+            $parts = explode(
+            '.',
+            (string) $value,
+            2
+            );
 
-                    </p>
+            $precision = strlen(
+            rtrim(
+            $parts[1] ?? '',
+            '0'
+            )
+            );
 
-                    <div class="ai-preview-series">
+            $previewDecimals = max(
+            $previewDecimals,
+            $precision
+            );
+            }
+            }
+            }
 
-                        @foreach ($series as $item)
 
-                        <div>
+            /*
+            |--------------------------------------------------------------------------
+            | CHART SCALE
+            |--------------------------------------------------------------------------
+            */
 
-                            <strong>
+            $previewMax = max(
+            1,
+            (float) $chartMax
+            );
 
-                                {{ $format(
-                                $cells[$region->id][$item->id]
-                                ?? null
-                                ) }}
+            $previewPower = 10 ** floor(
+            log10($previewMax)
+            );
 
-                                <small>
-                                    {{ $indicator->unit }}
-                                </small>
+            $previewScale = max(
+            1,
+            ceil(
+            $previewMax / $previewPower
+            ) * $previewPower
+            );
 
-                            </strong>
 
-                            <span>
+            /*
+            |--------------------------------------------------------------------------
+            | SHARED INDICATOR CONTRACT
+            |--------------------------------------------------------------------------
+            */
 
-                                <i class="ai-series-dot" style="--ai-series: {{ $item->color }}">
-                                </i>
+            $previewIndicator = [
 
-                                {{ $item->name }}
+            'id' => $indicator->id,
 
-                            </span>
+            'name' => $indicator->name,
 
-                        </div>
+            'short' => $indicator->short,
 
-                        @endforeach
+            'category' => $indicator->category,
 
-                    </div>
+            'unit' => $indicator->unit,
 
-                </div>
+            'source' => $indicator->source,
 
+            'spreadsheet_url' => $indicator->spreadsheet_url,
 
-                {{-- REGIONAL BAR CHART --}}
+            'series' => $previewSeries,
 
-                @else
+            'values' => [
+            $year => $previewRows,
+            ],
 
-                <div class="ai-preview-row">
+            'decimals' => $previewDecimals,
 
-                    <span>
-                        {{ $region->name }}
-                    </span>
+            'scale' => $previewScale,
 
-                    <div class="ai-preview-bars">
+            ];
 
-                        @foreach ($series as $item)
+            @endphp
 
-                        @php
 
-                        $value = $cells[$region->id][$item->id]
-                        ?? null;
+            <div class="ai-card-preview">
 
-                        $width = $value === null
-                        ? 0
-                        : max(
-                        0,
-                        min(
-                        100,
-                        (float) $value
-                        / max(1, $chartMax)
-                        * 100
-                        )
-                        );
+                <x-indicator-card :indicator="$previewIndicator" :regions="$previewRegions" :years="[$year]"
+                    :latest-year="$year" :preview="true" />
 
-                        @endphp
+            </div>
 
-                        <div class="ai-bar-line" title="{{ $item->name }}: {{ $format($value) }}">
-                            <div class="ai-bar-label">
-
-                                <i class="ai-series-dot" style="--ai-series: {{ $item->color }}">
-                                </i>
-
-                                {{ $item->name }}
-
-                            </div>
-
-                            <div class="ai-bar-track">
-
-                                <div class="ai-bar-fill" style="
-                                                            --ai-series: {{ $item->color }};
-                                                            width: {{ $width }}%;
-                                                        ">
-
-                                </div>
-
-                            </div>
-
-                            <span>
-                                {{ $format($value) }}
-                            </span>
-
-                        </div>
-
-                        @endforeach
-
-                    </div>
-
-                </div>
-
-                @endif
-
-                @endforeach
-
-
-                {{-- PREVIEW FOOTER --}}
-
-                <footer class="ai-db-preview-footer">
-
-                    <div class="ai-preview-source">
-
-                        Sumber:
-                        {{ $indicator->source }}
-
-                    </div>
-
-                    @if ($hasSpreadsheet)
-
-                    <a class="ai-btn ai-primary ai-db-link" href="{{ $spreadsheetUrl }}" target="_blank"
-                        rel="noopener noreferrer">
-
-                        <x-icon name="table" />
-
-                        Lihat Data
-
-                    </a>
-
-                    @else
-
-                    <span class="ai-muted">
-
-                        Link belum tersedia
-
-                    </span>
-
-                    @endif
-
-                </footer>
-
-
-                {{-- PREPARE ADMIN CHART DATA --}}
-
-                @php
-
-                $previewSeries = array_map(
-                fn ($item) => [
-                'name' => $item->name,
-                'color' => $item->color,
-                ],
-                $series
-                );
-
-                $previewRegions = array_map(
-                fn ($region) => $region->name,
-                $regions
-                );
-
-                $previewRows = array_map(
-                fn ($region) => array_map(
-                fn ($item) => $cells[$region->id][$item->id] ?? null,
-                $series
-                ),
-                $regions
-                );
-
-                @endphp
-
-
-                {{-- EXPANDED ADMIN CHART --}}
-
-                <x-indicator-chart-dialog :dialog-id="'ai-chart-dialog-'.$indicator->id" :chart-title="$indicator->name"
-                    :unit="$indicator->unit" :series="$previewSeries" :regions="$previewRegions"
-                    :values="[$year => $previewRows]" :scale="$chartMax" :format-value="$format" />
-
-            </article>
 
 
             @else

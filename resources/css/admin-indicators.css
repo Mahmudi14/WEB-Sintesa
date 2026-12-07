@@ -950,12 +950,16 @@
 }
 
 .ai-period .ai-select {
-    width: 100px;
-    min-width: 90px;
-}
+    width: 125px;
+    min-width: 110px;
 
-.ai-period input[type="number"] {
+    padding: 7px 12px;
+
+    font-size: 12px;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
+
+    cursor: pointer;
 }
 
 /* ==================================================
@@ -2175,4 +2179,23 @@
     padding: 6px 12px;
 
     font-size: 11px;
+}
+/* ==================================================
+   SHARED INDICATOR CARD PREVIEW
+================================================== */
+
+.ai-card-preview {
+    width: 100%;
+    max-width: 620px;
+    min-width: 0;
+}
+
+.ai-card-preview > .sic-card {
+    width: 100%;
+}
+
+@media (max-width: 700px) {
+    .ai-card-preview {
+        max-width: 100%;
+    }
 }

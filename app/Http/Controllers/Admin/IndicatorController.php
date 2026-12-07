@@ -416,6 +416,11 @@ class IndicatorController extends Controller
 
         $year = (int) $year;
 
+        if ($years && !in_array($year, $years, true)) {
+
+            $year = max($years);
+        }
+
         // Active tab
 
         $tab = $request->query('tab', 'data');

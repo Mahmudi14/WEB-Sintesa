@@ -176,6 +176,19 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
+
+.sic-year-notice {
+    padding: 7px 10px;
+
+    background: #f7f9f9;
+    border: 1px solid #e1e8e9;
+    border-radius: 6px;
+
+    color: var(--sic-muted);
+
+    font-size: 10px;
+    line-height: 1.5;
+}
 .si-sync {
     border: 1px solid var(--si-line);
     height: 36px;
@@ -1859,5 +1872,1110 @@
 @media (prefers-reduced-motion: reduce) {
     .si-expand-button {
         transition: none;
+    }
+}
+
+/* ==================================================
+   SINTESA - SHARED COMPACT INDICATOR CARD
+================================================== */
+
+.sic-card {
+    --sic-navy: #061e29;
+    --sic-blue: #1d546d;
+    --sic-teal: #5f9598;
+    --sic-muted: #586e76;
+    --sic-line: #e1e8e9;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 9px;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 14px;
+
+    background: #fff;
+    border: 1px solid var(--sic-line);
+    border-radius: 12px;
+
+    color: var(--sic-navy);
+
+    font-size: 12px;
+    line-height: 1.5;
+
+    box-shadow: 0 3px 12px #061e2905;
+}
+
+.sic-card *,
+.sic-card *::before,
+.sic-card *::after {
+    box-sizing: border-box;
+}
+
+.sic-card [x-cloak] {
+    display: none !important;
+}
+
+.sic-card:hover {
+    border-color: #b4cacc;
+}
+
+.sic-card:has(.st-dropdown[data-open="true"]) {
+    position: relative;
+    z-index: 32;
+}
+
+.sic-card :focus-visible {
+    outline: 2px solid var(--sic-teal);
+    outline-offset: 3px;
+}
+
+/* ==================================================
+   HEADER
+================================================== */
+
+.sic-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    min-width: 0;
+}
+
+.sic-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.sic-category {
+    display: flex;
+    align-items: center;
+
+    gap: 5px;
+
+    margin-bottom: 4px;
+
+    color: var(--sic-teal);
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+}
+
+.sic-category i {
+    width: 6px;
+    height: 6px;
+
+    flex-shrink: 0;
+
+    background: var(--sic-teal);
+    border-radius: 50%;
+}
+
+.sic-heading h2 {
+    margin: 0;
+
+    color: var(--sic-navy);
+
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+
+    overflow-wrap: anywhere;
+}
+
+.sic-code {
+    flex-shrink: 0;
+
+    max-width: 30%;
+
+    padding: 4px 8px;
+
+    color: var(--sic-blue);
+    background: #edf4f4;
+
+    border: 1px solid #e0ebeb;
+    border-radius: 6px;
+
+    font-size: 10px;
+    font-weight: 650;
+
+    overflow-wrap: anywhere;
+}
+
+/* ==================================================
+   YEAR CONTROLS
+================================================== */
+
+.sic-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    min-width: 0;
+}
+
+.sic-control-label {
+    color: var(--sic-muted);
+
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.sic-control-actions {
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+}
+
+/* Compact Year Dropdown */
+
+.sic-control-actions .st-dropdown-compact {
+    width: 134px;
+    flex: 0 0 134px;
+}
+
+.sic-control-actions .st-trigger {
+    min-height: 32px;
+    height: 32px;
+
+    padding: 0 10px;
+    gap: 7px;
+
+    border-radius: 7px;
+}
+
+.sic-control-actions .st-trigger svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+}
+
+.sic-control-actions .st-value {
+    font-size: 12px;
+    font-weight: 650;
+
+    white-space: nowrap;
+    text-overflow: clip;
+}
+
+.sic-fixed-year,
+.sic-expand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    height: 32px;
+
+    color: var(--sic-blue);
+    background: #fff;
+
+    border: 1px solid #dce5e7;
+    border-radius: 7px;
+}
+
+.sic-fixed-year {
+    padding: 0 11px;
+
+    font-size: 11px;
+    font-weight: 550;
+}
+
+.sic-expand {
+    flex: 0 0 32px;
+
+    width: 32px;
+    padding: 0;
+
+    cursor: pointer;
+}
+
+.sic-fixed-year svg,
+.sic-expand svg {
+    width: 15px;
+    height: 15px;
+}
+
+.sic-expand:not(:disabled):hover {
+    background: #edf4f4;
+    border-color: var(--sic-teal);
+}
+
+.sic-expand:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ==================================================
+   SERIES SELECTOR
+================================================== */
+
+.sic-series-control {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    color: var(--sic-muted);
+
+    font-size: 11px;
+}
+
+.sic-series-control label {
+    flex-shrink: 0;
+}
+
+.sic-series-control select {
+    flex: 1;
+
+    width: 100%;
+    min-width: 0;
+    height: 33px;
+
+    padding: 5px 10px;
+
+    background: #fff;
+    border: 1px solid #dce5e7;
+    border-radius: 6px;
+
+    color: var(--sic-navy);
+
+    font: inherit;
+}
+
+/* ==================================================
+   DATA WRAPPER
+================================================== */
+
+.sic-data {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+
+    gap: 8px;
+
+    min-width: 0;
+}
+
+/* ==================================================
+   PROVINCE SUMMARY
+================================================== */
+
+.sic-province {
+    min-width: 0;
+
+    padding: 10px 11px;
+
+    background: #edf4f4;
+    border: 1px solid #e1ebeb;
+    border-radius: 8px;
+}
+
+.sic-province-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    margin-bottom: 7px;
+
+    color: var(--sic-blue);
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+}
+
+.sic-province-head svg {
+    width: 15px;
+    height: 15px;
+
+    flex-shrink: 0;
+}
+
+.sic-province-grid {
+    display: grid;
+
+    grid-template-columns: repeat(var(--sic-columns, 1), minmax(0, 1fr));
+
+    gap: 8px;
+}
+
+.sic-province-stat {
+    min-width: 0;
+}
+
+.sic-province-value {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+
+    gap: 3px;
+
+    color: var(--sic-navy);
+
+    font-size: clamp(19px, 1.7vw, 27px);
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: -0.035em;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.sic-province-value small {
+    color: var(--sic-muted);
+
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+.sic-province-series {
+    display: flex;
+    align-items: center;
+
+    gap: 5px;
+
+    margin-top: 3px;
+
+    color: var(--sic-muted);
+
+    font-size: 10px;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+}
+
+.sic-province-series i,
+.sic-series-head i {
+    flex: 0 0 7px;
+
+    width: 7px;
+    height: 7px;
+
+    background: var(--sic-color);
+    border-radius: 2px;
+}
+
+/* ==================================================
+   COMPACT CHART MATRIX
+================================================== */
+
+.sic-chart-scroll {
+    width: 100%;
+    max-width: 100%;
+
+    overflow-x: auto;
+}
+
+.sic-matrix {
+    width: 100%;
+
+    border-collapse: collapse;
+    table-layout: fixed;
+
+    font-size: 11px;
+}
+
+.sic-matrix.is-double {
+    min-width: 270px;
+}
+
+.sic-matrix.is-triple {
+    min-width: 335px;
+}
+
+.sic-matrix thead th {
+    padding: 5px 6px 7px;
+
+    color: var(--sic-muted);
+
+    font-size: 10px;
+    font-weight: 650;
+    line-height: 1.4;
+
+    border-bottom: 1px solid #dce5e7;
+
+    text-align: left;
+    vertical-align: bottom;
+
+    overflow-wrap: anywhere;
+}
+
+.sic-matrix .sic-region-col {
+    width: 27%;
+    padding-left: 0;
+}
+
+.sic-series-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 4px;
+
+    min-width: 0;
+
+    color: var(--sic-blue);
+
+    font-size: 10px;
+    font-weight: 650;
+
+    overflow-wrap: anywhere;
+}
+
+.sic-matrix tbody th,
+.sic-matrix tbody td {
+    padding: 7px 6px;
+
+    border-bottom: 1px solid #edf1f2;
+
+    vertical-align: middle;
+}
+
+.sic-matrix tbody tr:last-child th,
+.sic-matrix tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.sic-matrix tbody tr:hover {
+    background: #f8fafa;
+}
+
+.sic-matrix .sic-region-name {
+    padding-left: 0;
+
+    color: var(--sic-navy);
+
+    font-size: 11px;
+    font-weight: 550;
+    line-height: 1.4;
+
+    text-align: left;
+
+    overflow-wrap: anywhere;
+}
+
+/* ==================================================
+   MATRIX CELL
+================================================== */
+
+.sic-cell {
+    display: grid;
+
+    gap: 4px;
+
+    min-width: 0;
+}
+
+.sic-cell-value {
+    display: block;
+
+    color: var(--sic-navy);
+
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.3;
+
+    text-align: right;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.sic-track {
+    width: 100%;
+    height: 5px;
+
+    background: #edf2f2;
+
+    border-radius: 3px;
+
+    overflow: hidden;
+}
+
+.sic-fill {
+    height: 100%;
+
+    background: var(--sic-color);
+
+    border-radius: 3px;
+}
+
+/* ==================================================
+   SINGLE SERIES HORIZONTAL CHART
+================================================== */
+
+.sic-matrix.is-horizontal .sic-region-col {
+    width: 30%;
+}
+
+.sic-matrix.is-horizontal .sic-series-head {
+    justify-content: flex-end;
+}
+
+.sic-matrix.is-horizontal .sic-cell {
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(56px, 35%);
+
+    align-items: center;
+
+    gap: 9px;
+}
+
+.sic-matrix.is-horizontal .sic-track {
+    grid-column: 1;
+    grid-row: 1;
+
+    height: 8px;
+}
+
+.sic-matrix.is-horizontal .sic-cell-value {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.sic-matrix.is-horizontal tbody td,
+.sic-matrix.is-horizontal tbody th {
+    padding-top: 9px;
+    padding-bottom: 9px;
+}
+
+/* ==================================================
+   CHART INFORMATION
+================================================== */
+
+.sic-chart-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 3px 8px;
+
+    color: var(--sic-muted);
+
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+/* ==================================================
+   CARD FOOTER
+================================================== */
+
+.sic-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    margin-top: auto;
+    padding-top: 9px;
+
+    border-top: 1px solid var(--sic-line);
+}
+
+.sic-footnote {
+    display: grid;
+
+    flex: 1;
+    min-width: 0;
+
+    gap: 2px;
+
+    color: var(--sic-muted);
+
+    font-size: 10px;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+.sic-actions {
+    display: flex;
+    align-items: center;
+
+    flex-shrink: 0;
+}
+
+/* ==================================================
+   DATA LINK BUTTON
+================================================== */
+
+.sic-card .sic-data-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    min-height: 32px;
+
+    padding: 6px 10px;
+
+    background: var(--sic-blue);
+
+    border: 1px solid var(--sic-blue);
+    border-radius: 7px;
+
+    color: #fff;
+
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.sic-card a.sic-data-link:visited,
+.sic-card a.sic-data-link span,
+.sic-card a.sic-data-link svg {
+    color: #fff;
+}
+
+.sic-card a.sic-data-link:hover {
+    background: var(--sic-navy);
+    border-color: var(--sic-navy);
+
+    color: #fff;
+}
+
+.sic-data-link svg {
+    width: 15px;
+    height: 15px;
+
+    flex-shrink: 0;
+}
+
+.sic-data-link .sic-external {
+    width: 11px;
+    height: 11px;
+}
+
+.sic-card .sic-data-link.is-disabled {
+    background: #edf2f2;
+
+    border-color: #dce5e7;
+
+    color: var(--sic-muted);
+
+    cursor: not-allowed;
+}
+
+/* ==================================================
+   EMPTY STATE
+================================================== */
+
+.sic-empty {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    min-height: 220px;
+
+    padding: 24px 12px;
+
+    color: var(--sic-muted);
+
+    text-align: center;
+}
+
+.sic-empty svg {
+    width: 29px;
+    height: 29px;
+
+    margin-bottom: 4px;
+
+    color: var(--sic-teal);
+}
+
+.sic-empty strong {
+    color: var(--sic-navy);
+
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.sic-empty p {
+    margin: 0;
+
+    font-size: 11px;
+}
+
+/* ==================================================
+   ACCESSIBILITY
+================================================== */
+
+.sic-sr-only {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    margin: -1px;
+    padding: 0;
+
+    overflow: hidden;
+
+    clip: rect(0, 0, 0, 0);
+
+    white-space: nowrap;
+
+    border: 0;
+}
+
+/* ==================================================
+   RESPONSIVE
+================================================== */
+
+@media (max-width: 600px) {
+    .sic-card {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .sic-heading h2 {
+        font-size: 16px;
+    }
+
+    .sic-province {
+        padding: 9px;
+    }
+
+    .sic-province-grid {
+        gap: 6px;
+    }
+
+    .sic-province-value {
+        font-size: 21px;
+    }
+
+    .sic-matrix tbody th,
+    .sic-matrix tbody td {
+        padding: 6px 4px;
+    }
+
+    .sic-matrix thead th {
+        padding-right: 4px;
+        padding-left: 4px;
+    }
+
+    .sic-matrix .sic-region-name {
+        font-size: 10px;
+    }
+
+    .sic-series-head {
+        font-size: 10px;
+    }
+
+    .sic-card .sic-data-link {
+        padding: 6px 9px;
+    }
+}
+
+@media (max-width: 380px) {
+    .sic-province-value {
+        font-size: 18px;
+    }
+
+    .sic-province-series {
+        font-size: 9px;
+    }
+
+    .sic-footer {
+        flex-wrap: wrap;
+    }
+
+    .sic-actions {
+        margin-left: auto;
+    }
+}
+
+/* ==================================================
+   SINTESA - INDICATOR CARD LIGHTBOX
+================================================== */
+
+.sic-lightbox {
+    position: fixed;
+    inset: 0;
+
+    width: min(880px, calc(100% - 40px));
+    max-width: none;
+    max-height: calc(100dvh - 40px);
+
+    margin: auto;
+    padding: 0;
+
+    background: transparent;
+
+    border: 0;
+    border-radius: 14px;
+
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    box-shadow: 0 24px 80px rgba(6, 30, 41, 0.3);
+}
+
+.sic-lightbox:not([open]) {
+    display: none;
+}
+
+.sic-lightbox[open] {
+    animation: sic-lightbox-in 0.18s ease-out;
+}
+
+.sic-lightbox::backdrop {
+    background: rgba(6, 30, 41, 0.72);
+
+    backdrop-filter: blur(3px);
+}
+
+/* ==================================================
+   EXPANDED CARD
+================================================== */
+
+.sic-card-expanded {
+    width: 100%;
+    min-width: 0;
+
+    gap: 13px;
+
+    padding: 24px;
+
+    background: #ffffff;
+
+    border: 0;
+    border-radius: 14px;
+
+    box-shadow: none;
+}
+
+/* Header */
+
+.sic-card-expanded .sic-heading h2 {
+    font-size: 23px;
+    line-height: 1.35;
+}
+
+.sic-card-expanded .sic-category {
+    font-size: 11px;
+}
+
+.sic-card-expanded .sic-code {
+    font-size: 12px;
+}
+
+.sic-card-expanded .sic-control-label {
+    font-size: 12px;
+}
+
+.sic-card-expanded .sic-fixed-year {
+    min-width: 105px;
+    font-size: 13px;
+}
+
+/* Province Summary */
+
+.sic-card-expanded .sic-province {
+    padding: 15px 18px;
+}
+
+.sic-card-expanded .sic-province-head {
+    font-size: 12px;
+
+    margin-bottom: 10px;
+}
+
+.sic-card-expanded .sic-province-grid {
+    gap: 15px;
+}
+
+.sic-card-expanded .sic-province-value {
+    font-size: clamp(23px, 3vw, 34px);
+}
+
+.sic-card-expanded .sic-province-value small {
+    font-size: 12px;
+}
+
+.sic-card-expanded .sic-province-series {
+    font-size: 12px;
+}
+
+/* ==================================================
+   EXPANDED MATRIX
+================================================== */
+
+.sic-card-expanded .sic-matrix {
+    font-size: 13px;
+}
+
+.sic-card-expanded .sic-matrix thead th {
+    padding-top: 9px;
+    padding-bottom: 10px;
+
+    font-size: 12px;
+}
+
+.sic-card-expanded .sic-series-head {
+    font-size: 12px;
+}
+
+.sic-card-expanded .sic-region-name {
+    font-size: 13px;
+}
+
+.sic-card-expanded .sic-matrix tbody th,
+.sic-card-expanded .sic-matrix tbody td {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+.sic-card-expanded .sic-cell {
+    gap: 5px;
+}
+
+.sic-card-expanded .sic-cell-value {
+    font-size: 13px;
+}
+
+.sic-card-expanded .sic-track {
+    height: 8px;
+}
+
+.sic-card-expanded .sic-matrix.is-horizontal .sic-track {
+    height: 11px;
+}
+
+/* ==================================================
+   FOOTER
+================================================== */
+
+.sic-card-expanded .sic-chart-note {
+    font-size: 11px;
+}
+
+.sic-card-expanded .sic-footnote {
+    font-size: 12px;
+}
+
+.sic-card-expanded .sic-footer {
+    padding-top: 12px;
+}
+
+.sic-card-expanded .sic-data-link {
+    min-height: 36px;
+    padding: 7px 14px;
+
+    font-size: 12px;
+}
+
+.sic-card-expanded .sic-series-control select:disabled {
+    opacity: 1;
+
+    color: var(--sic-navy);
+
+    background: #f7fafa;
+}
+
+/* ==================================================
+   OPEN ANIMATION
+================================================== */
+
+@keyframes sic-lightbox-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* ==================================================
+   RESPONSIVE LIGHTBOX
+================================================== */
+
+@media (max-width: 600px) {
+    .sic-lightbox {
+        width: calc(100% - 20px);
+        max-height: calc(100dvh - 20px);
+    }
+
+    .sic-card-expanded {
+        padding: 15px;
+        gap: 10px;
+    }
+
+    .sic-card-expanded .sic-heading h2 {
+        font-size: 19px;
+    }
+
+    .sic-card-expanded .sic-province {
+        padding: 11px;
+    }
+
+    .sic-card-expanded .sic-province-grid {
+        gap: 8px;
+    }
+
+    .sic-card-expanded .sic-province-value {
+        font-size: 23px;
+    }
+
+    .sic-card-expanded .sic-province-series {
+        font-size: 10px;
+    }
+
+    .sic-card-expanded .sic-series-head,
+    .sic-card-expanded .sic-region-name,
+    .sic-card-expanded .sic-cell-value {
+        font-size: 11px;
+    }
+
+    .sic-card-expanded .sic-matrix tbody th,
+    .sic-card-expanded .sic-matrix tbody td {
+        padding-top: 7px;
+        padding-bottom: 7px;
+    }
+
+    .sic-card-expanded .sic-track {
+        height: 6px;
+    }
+
+    .sic-card-expanded .sic-chart-note {
+        font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sic-lightbox[open] {
+        animation: none;
     }
 }
