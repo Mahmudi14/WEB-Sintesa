@@ -1741,3 +1741,352 @@
         transform: none;
     }
 }
+
+/* ==================================================
+   CREATE INDICATOR - DATA UPLOAD
+================================================== */
+
+.ai-create-upload {
+    min-width: 0;
+
+    margin-top: 24px;
+    padding-top: 20px;
+
+    border-top: 1px solid var(--ai-line);
+}
+
+.ai-optional-label {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 4px 9px;
+
+    background: #f0f4f4;
+
+    border: 1px solid var(--ai-line);
+    border-radius: 5px;
+
+    color: var(--ai-muted);
+
+    font-size: 10px;
+    font-weight: 550;
+}
+
+/* ==================================================
+   TEMPLATE DOWNLOAD
+================================================== */
+
+.ai-template-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 14px;
+
+    padding: 14px 16px;
+    margin-bottom: 14px;
+
+    background: #f8fafa;
+
+    border: 1px solid var(--ai-line);
+    border-radius: 9px;
+}
+
+.ai-template-info {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    min-width: 0;
+
+    flex: 1 1 220px;
+}
+
+.ai-template-icon {
+    display: grid;
+    place-items: center;
+
+    flex: 0 0 42px;
+
+    width: 42px;
+    height: 42px;
+
+    background: #e6f0f0;
+    border-radius: 8px;
+
+    color: var(--ai-blue);
+}
+
+.ai-template-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+.ai-template-info strong {
+    display: block;
+
+    font-size: 13px;
+    font-weight: 650;
+
+    color: var(--ai-navy);
+}
+
+.ai-template-info p {
+    margin: 4px 0 0;
+
+    color: var(--ai-muted);
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.ai-template-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 8px;
+}
+
+.ai-template-year {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    color: var(--ai-muted);
+
+    font-size: 12px;
+}
+
+.ai-template-year .ai-select {
+    width: 100px;
+}
+
+/* ==================================================
+   UPLOAD BOX
+================================================== */
+
+.ai-upload-box {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+
+    gap: 8px;
+
+    min-width: 0;
+    padding: 24px 18px;
+
+    background: #fafcfc;
+
+    border: 1px dashed #a9c0c5;
+    border-radius: 9px;
+
+    text-align: center;
+}
+
+.ai-upload-icon {
+    display: grid;
+    place-items: center;
+
+    width: 50px;
+    height: 50px;
+
+    margin-bottom: 3px;
+
+    background: #edf4f4;
+
+    border-radius: 12px;
+
+    color: var(--ai-teal);
+}
+
+.ai-upload-icon svg {
+    width: 26px;
+    height: 26px;
+}
+
+.ai-upload-box > strong {
+    color: var(--ai-navy);
+
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.ai-upload-box > p {
+    margin: 0;
+
+    color: var(--ai-muted);
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Native File Input */
+
+.ai-upload-input {
+    width: min(100%, 350px);
+
+    margin-top: 6px;
+    padding: 8px;
+
+    background: var(--ai-white);
+
+    border: 1px solid var(--ai-line);
+    border-radius: 8px;
+
+    color: var(--ai-muted);
+
+    font: inherit;
+    font-size: 12px;
+
+    cursor: pointer;
+}
+
+.ai-upload-input::file-selector-button {
+    margin-right: 10px;
+    padding: 7px 12px;
+
+    background: #edf4f4;
+
+    border: 0;
+    border-radius: 5px;
+
+    color: var(--ai-blue);
+
+    font: inherit;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.ai-upload-input::file-selector-button:hover {
+    background: #dceaea;
+}
+
+/* ==================================================
+   SELECTED FILE
+================================================== */
+
+.ai-upload-selected {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    width: min(100%, 350px);
+
+    margin-top: 5px;
+    padding: 9px 12px;
+
+    background: #edf4f4;
+
+    border: 1px solid #d5e4e4;
+    border-radius: 7px;
+
+    color: var(--ai-blue);
+
+    text-align: left;
+}
+
+.ai-upload-selected > span {
+    flex: 1;
+
+    min-width: 0;
+
+    font-size: 12px;
+    font-weight: 550;
+
+    overflow-wrap: anywhere;
+}
+
+.ai-upload-remove {
+    display: grid;
+    place-items: center;
+
+    width: 25px;
+    height: 25px;
+
+    padding: 0;
+
+    background: transparent;
+
+    border: 0;
+    border-radius: 5px;
+
+    color: var(--ai-muted);
+
+    cursor: pointer;
+}
+
+.ai-upload-remove:hover {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.ai-upload-remove svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* ==================================================
+   IMPORT RULES
+================================================== */
+
+.ai-import-rules {
+    display: grid;
+
+    gap: 4px;
+
+    margin: 8px 0 0;
+    padding-left: 18px;
+
+    list-style: disc;
+
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* ==================================================
+   RESPONSIVE
+================================================== */
+
+@media (max-width: 600px) {
+    .ai-create-upload {
+        margin-top: 18px;
+        padding-top: 16px;
+    }
+
+    .ai-template-box {
+        padding: 12px;
+    }
+
+    .ai-template-actions {
+        width: 100%;
+    }
+
+    .ai-template-actions > .ai-btn {
+        flex: 1;
+    }
+
+    .ai-upload-box {
+        padding: 20px 12px;
+    }
+}
+
+@media (max-width: 400px) {
+    .ai-template-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .ai-template-year {
+        justify-content: space-between;
+    }
+
+    .ai-template-year .ai-select {
+        width: 110px;
+    }
+}

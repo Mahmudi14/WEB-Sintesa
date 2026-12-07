@@ -270,23 +270,121 @@ class IndicatorController extends Controller
 
 
     /*
-    |--------------------------------------------------------------------------
-    | STORE
-    |--------------------------------------------------------------------------
-    */
+|--------------------------------------------------------------------------
+| CREATE INDICATOR TEMPLATE
+|--------------------------------------------------------------------------
+*/
 
-    public function store(Request $request)
-    {
-        $indicator = Indicator::create(
-            $this->metadata($request)
-        );
+    public function createTemplate(
+        Request $request,
+        Excel $excel
+    ) {
+        $year = $this->year($request);
 
-        return $this->detail(
-            $indicator,
-            'Tabel berhasil dibuat. Silakan import data Excel.'
+        return $excel->download(
+            null,
+            $year,
+            true
         );
     }
 
+
+
+    /*
+|--------------------------------------------------------------------------
+| STORE
+|--------------------------------------------------------------------------
+*/
+
+    public function store(
+        Request $request,
+        Excel $excel
+    ) {
+        // Validasi metadata indikator.
+
+        $metadata = $this->metadata($request);
+
+
+        // Validasi file Excel (opsional).
+
+        $request->validate([
+            'file' => 'nullable|file|mimes:xlsx|max:4096',
+        ]);
+
+
+        // Simpan metadata dan validasi Excel
+        // dalam satu transaksi database.
+
+        [$indicator, $preview] = DB::transaction(
+            function () use (
+                $request,
+                $metadata,
+                $excel
+            ) {
+                $indicator = Indicator::create(
+                    $metadata
+                )->refresh();
+
+                $preview = null;
+
+
+                // Jika administrator mengunggah Excel,
+                // gunakan mekanisme preview yang sudah ada.
+
+                if ($request->hasFile('file')) {
+
+                    $preview = $excel->preview(
+                        $indicator,
+                        $request->file('file')->getRealPath()
+                    );
+                }
+
+                return [
+                    $indicator,
+                    $preview,
+                ];
+            }
+        );
+
+
+        // Jika tidak ada file Excel,
+        // simpan tabel sebagai draft kosong.
+
+        if (!$preview) {
+
+            return $this->detail(
+                $indicator,
+                'Tabel berhasil dibuat. Data Excel dapat ditambahkan kemudian.'
+            );
+        }
+
+
+        // Tambahkan token keamanan preview.
+
+        $preview['token'] = Str::random(48);
+
+        $preview['user_id'] = $request
+            ->user()
+            ->getAuthIdentifier();
+
+
+        // Simpan preview ke session.
+
+        $request->session()->put(
+            'indicator_import_' . $indicator->id,
+            $preview
+        );
+
+
+        // Arahkan ke detail tahun terbaru.
+
+        return $this->detail(
+            $indicator,
+            'Tabel berhasil dibuat dan file Excel tervalidasi. Periksa preview sebelum menyimpan data.',
+            'data',
+            max(array_keys($preview['data']))
+        );
+    }
 
     /*
     |--------------------------------------------------------------------------

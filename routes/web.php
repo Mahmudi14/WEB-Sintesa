@@ -126,10 +126,16 @@ Route::prefix('admin')
                 // TEMPLATE DAN EXPORT EXCEL
                 // =====================================
 
+                // Template untuk indikator baru
+                Route::get('/create/template', 'createTemplate')
+                    ->name('create.template');
+
+                // Template untuk indikator yang sudah dibuat
                 Route::get('/{indicator}/template', 'template')
                     ->whereNumber('indicator')
                     ->name('template');
 
+                // Export data indikator
                 Route::get('/{indicator}/export', 'export')
                     ->whereNumber('indicator')
                     ->name('export');
