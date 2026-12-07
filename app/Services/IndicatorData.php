@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services;
 
 use App\Models\Indicator;
@@ -26,7 +27,7 @@ class IndicatorData
     public static function years(Indicator $indicator): array
     {
         return DB::table('indicator_values as v')->join('indicator_series as s', 's.id', '=', 'v.indicator_series_id')
-            ->where('s.indicator_id', $indicator->id)->distinct()->orderBy('v.year')->pluck('v.year')->map(fn ($v) => (int) $v)->all();
+            ->where('s.indicator_id', $indicator->id)->distinct()->orderBy('v.year')->pluck('v.year')->map(fn($v) => (int) $v)->all();
     }
     public static function cells(Indicator $indicator, int $year): array
     {
@@ -53,8 +54,12 @@ class IndicatorData
     public static function writeCell(int $series, int $region, int $year, ?string $value): void
     {
         DB::table('indicator_values')->upsert([[
-            'indicator_series_id' => $series, 'region_id' => $region, 'year' => $year, 'value' => $value,
-            'created_at' => now(), 'updated_at' => now(),
+            'indicator_series_id' => $series,
+            'region_id' => $region,
+            'year' => $year,
+            'value' => $value,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]], ['indicator_series_id', 'region_id', 'year'], ['value', 'updated_at']);
     }
     public static function snapshot(Indicator $indicator, int $year): array
@@ -65,49 +70,291 @@ class IndicatorData
         foreach (self::regions() as $region) {
             foreach ($series as $s) $values[$region->id][$s->id] = $cells[$region->id][$s->id] ?? null;
         }
-        return ['metadata' => $indicator->only(['name','short','category','unit','source','description','spreadsheet_url','period']),
-            'series' => array_map(fn ($s) => ['id' => $s->id, 'name' => $s->name, 'color' => $s->color, 'sort_order' => $s->sort_order], $series),
-            'values' => $values];
+        return [
+            'metadata' => $indicator->only(['name', 'short', 'category', 'unit', 'source', 'description', 'spreadsheet_url', 'period']),
+            'series' => array_map(fn($s) => ['id' => $s->id, 'name' => $s->name, 'color' => $s->color, 'sort_order' => $s->sort_order], $series),
+            'values' => $values
+        ];
     }
-    // Kontrak sesuai Blade portal: indicators, regions, years, latestYear.
+
+
+    /*
+|--------------------------------------------------------------------------
+| PUBLIC INDICATOR PAYLOAD
+|--------------------------------------------------------------------------
+|
+| Publikasi berlaku pada tingkat tabel.
+| Seluruh tahun data pada tabel terbit
+| otomatis tersedia di portal publik.
+|
+*/
+
     public function publicPayload(): array
     {
         $regions = self::regions();
+
         $allYears = [];
+
         $indicators = [];
-        foreach (Indicator::query()->where('archived', false)->orderBy('id')->get() as $indicator) {
-            $publications = DB::table('indicator_publications')->where('indicator_id', $indicator->id)->orderBy('year')->get();
-            if ($publications->isEmpty()) continue;
-            $latest = $publications->sortByDesc(fn ($p) => json_decode($p->snapshot, true, 512, JSON_THROW_ON_ERROR)['revision'] ?? 0)->first();
-            $meta = json_decode($latest->snapshot, true, 512, JSON_THROW_ON_ERROR)['metadata'];
-            $series = []; $snapshots = [];
-            foreach ($publications as $p) {
-                $snap = json_decode($p->snapshot, true, 512, JSON_THROW_ON_ERROR);
-                $snapshots[$p->year] = $snap;
-                foreach ($snap['series'] as $s) $series[$s['id']] = $s;
+
+
+        /*
+    |--------------------------------------------------------------------------
+    | GET PUBLISHED INDICATORS
+    |--------------------------------------------------------------------------
+    */
+
+        $tables = Indicator::query()
+
+            ->where('archived', false)
+
+            ->whereExists(function ($query) {
+
+                $query->selectRaw('1')
+
+                    ->from('indicator_publications')
+
+                    ->whereColumn(
+                        'indicator_publications.indicator_id',
+                        'indicators.id'
+                    );
+            })
+
+            ->orderBy('id')
+
+            ->get();
+
+
+        /*
+    |--------------------------------------------------------------------------
+    | BUILD INDICATOR DATA
+    |--------------------------------------------------------------------------
+    */
+
+        foreach ($tables as $indicator) {
+
+            $series = self::series($indicator);
+
+            if (empty($series)) {
+                continue;
             }
-            uasort($series, fn ($a, $b) => $a['sort_order'] <=> $b['sort_order']);
-            $values = []; $max = 0; $decimals = 0;
-            foreach ($snapshots as $year => $snap) {
+
+
+            /*
+        |--------------------------------------------------------------------------
+        | GET ALL STATISTICAL VALUES
+        |--------------------------------------------------------------------------
+        */
+
+            $records = DB::table('indicator_values as v')
+
+                ->join(
+                    'indicator_series as s',
+                    's.id',
+                    '=',
+                    'v.indicator_series_id'
+                )
+
+                ->where(
+                    's.indicator_id',
+                    $indicator->id
+                )
+
+                ->orderBy('v.year')
+
+                ->select([
+                    'v.year',
+                    'v.region_id',
+                    'v.indicator_series_id',
+                    'v.value',
+                ])
+
+                ->get();
+
+
+            if ($records->isEmpty()) {
+                continue;
+            }
+
+
+            /*
+        |--------------------------------------------------------------------------
+        | MAP DATA BY YEAR
+        |--------------------------------------------------------------------------
+        */
+
+            $mapped = [];
+
+            foreach ($records as $record) {
+
+                $mapped[(int) $record->year][$record->region_id][$record->indicator_series_id]
+                    = $record->value;
+            }
+
+            ksort($mapped, SORT_NUMERIC);
+
+
+            /*
+        |--------------------------------------------------------------------------
+        | PREPARE CHART VALUES
+        |--------------------------------------------------------------------------
+        */
+
+            $values = [];
+
+            $max = 0;
+
+            $decimals = 2;
+
+
+            foreach ($mapped as $year => $yearCells) {
+
                 $allYears[] = (int) $year;
-                foreach ($regions as $r) {
+
+                $values[$year] = [];
+
+
+                foreach ($regions as $region) {
+
                     $row = [];
-                    foreach ($series as $s) {
-                        $raw = $snap['values'][$r->id][$s['id']] ?? null;
-                        $row[] = $raw === null ? null : (float) $raw;
+
+
+                    foreach ($series as $item) {
+
+                        $raw = $yearCells[$region->id][$item->id]
+                            ?? null;
+
+                        $row[] = $raw === null
+                            ? null
+                            : (float) $raw;
+
+
                         if ($raw !== null) {
-                            $max = max($max, (float) $raw);
-                            $decimals = max($decimals, strlen(rtrim(explode('.', (string) $raw, 2)[1] ?? '', '0')));
+
+                            $max = max(
+                                $max,
+                                (float) $raw
+                            );
+
+                            $parts = explode(
+                                '.',
+                                (string) $raw,
+                                2
+                            );
+
+                            $precision = strlen(
+                                rtrim(
+                                    $parts[1] ?? '',
+                                    '0'
+                                )
+                            );
+
+                            $decimals = max(
+                                $decimals,
+                                $precision
+                            );
                         }
                     }
+
                     $values[$year][] = $row;
                 }
             }
-            $power = $max > 0 ? 10 ** floor(log10($max)) : 1;
-            $scale = max(1, ceil($max / $power) * $power);
-            $indicators[] = array_merge($meta, ['id' => $indicator->id, 'series' => array_values($series), 'values' => $values, 'scale' => $scale, 'decimals' => max(2, $decimals)]);
+
+
+            /*
+        |--------------------------------------------------------------------------
+        | AUTOMATIC CHART SCALE
+        |--------------------------------------------------------------------------
+        */
+
+            $power = $max > 0
+                ? 10 ** floor(log10($max))
+                : 1;
+
+            $scale = max(
+                1,
+                ceil($max / $power) * $power
+            );
+
+
+            /*
+        |--------------------------------------------------------------------------
+        | INDICATOR METADATA
+        |--------------------------------------------------------------------------
+        */
+
+            $indicators[] = array_merge(
+
+                $indicator->only([
+                    'name',
+                    'short',
+                    'category',
+                    'unit',
+                    'source',
+                    'description',
+                    'spreadsheet_url',
+                    'period',
+                ]),
+
+                [
+                    'id' => $indicator->id,
+
+                    'series' => array_map(
+                        fn($item) => [
+                            'id' => $item->id,
+                            'name' => $item->name,
+                            'color' => $item->color,
+                            'sort_order' => $item->sort_order,
+                        ],
+                        $series
+                    ),
+
+                    'values' => $values,
+
+                    'scale' => $scale,
+
+                    'decimals' => min(6, $decimals),
+                ]
+            );
         }
-        $years = array_values(array_unique($allYears)); sort($years);
-        return ['indicators' => $indicators, 'regions' => array_column($regions, 'name'), 'years' => $years ?: [(int) date('Y')], 'latestYear' => $years ? max($years) : (int) date('Y')];
+
+
+        /*
+    |--------------------------------------------------------------------------
+    | GLOBAL AVAILABLE YEARS
+    |--------------------------------------------------------------------------
+    */
+
+        $years = array_values(
+            array_unique($allYears)
+        );
+
+        sort($years, SORT_NUMERIC);
+
+
+        /*
+    |--------------------------------------------------------------------------
+    | RETURN PORTAL DATA
+    |--------------------------------------------------------------------------
+    */
+
+        return [
+
+            'indicators' => $indicators,
+
+            'regions' => array_column(
+                $regions,
+                'name'
+            ),
+
+            'years' => $years ?: [
+                (int) date('Y')
+            ],
+
+            'latestYear' => $years
+                ? max($years)
+                : (int) date('Y'),
+
+        ];
     }
 }

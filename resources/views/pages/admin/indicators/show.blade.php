@@ -29,11 +29,7 @@ $decimals,
 
 $hasData = in_array($year, $years, true);
 
-$isPublished = in_array(
-$year,
-$publishedYears,
-true
-);
+$isPublished = !empty($publishedYears);
 
 $status = $indicator->archived
 ? 'Diarsipkan'
@@ -60,8 +56,8 @@ $hasValues = collect($cells)
 ->contains(fn ($value) => $value !== null);
 
 $canPublish = !$indicator->archived
-&& $hasData
-&& $hasValues
+&& !$isPublished
+&& !empty($years)
 && $hasSpreadsheet;
 
 $editData = $errors->any()
@@ -767,76 +763,95 @@ rsort($yearOptions, SORT_NUMERIC);
             </div>
 
 
-            {{-- =================================
-            PUBLISH DATA
-            ================================== --}}
+
+            {{-- =========================================
+            INDICATOR PUBLICATION
+            ========================================== --}}
 
             <div class="ai-publish" x-show="!editing">
 
-                <div class="ai-muted">
+                <div class="ai-publication-info">
 
                     @if ($indicator->archived)
 
-                    Aktifkan kembali tabel sebelum
-                    mempublikasikan data.
+                    <strong>Tabel Diarsipkan</strong>
 
-                    @elseif (!$hasSpreadsheet)
-
-                    Lengkapi link spreadsheet
-                    pada tab Metadata sebelum publikasi.
-
-                    @elseif (!$hasValues)
-
-                    Belum ada nilai statistik
-                    yang dapat dipublikasikan.
+                    <p>
+                        Tabel tidak ditampilkan pada portal publik.
+                        Aktifkan kembali melalui tab Metadata.
+                    </p>
 
                     @elseif ($isPublished)
 
-                    Data tahun {{ $year }}
-                    sudah pernah dipublikasikan.
-                    Publikasi ulang menerapkan
-                    perubahan terbaru.
+                    <strong class="ai-publication-active">
+
+                        <x-icon name="check" />
+
+                        Tabel Dipublikasikan
+
+                    </strong>
+
+                    <p>
+                        Seluruh tahun data tersedia pada portal publik.
+                        Perubahan data yang disimpan akan
+                        ditampilkan secara otomatis.
+                    </p>
+
+                    @elseif (!$hasSpreadsheet)
+
+                    <strong>Tabel Belum Dipublikasikan</strong>
+
+                    <p>
+                        Lengkapi link spreadsheet melalui
+                        tab Metadata sebelum publikasi.
+                    </p>
 
                     @else
 
-                    Data tahun {{ $year }}
-                    belum dipublikasikan.
+                    <strong>Tabel Belum Dipublikasikan</strong>
+
+                    <p>
+                        Publikasikan tabel untuk menampilkan
+                        seluruh tahun data pada portal publik.
+                    </p>
 
                     @endif
 
                 </div>
 
+
+                @if (!$isPublished)
+
                 <form method="POST" action="{{ route(
-                                'admin.indicators.publish',
-                                $indicator
-                            ) }}" x-on:submit="$store.ui.confirmForm(
-                                $event,
-                                {
-                                    type: 'info',
-                                    title: 'Publikasikan data?',
-                                    message: 'Data draft tahun terpilih akan ditampilkan pada portal publik.',
-                                    confirmText: 'Publikasikan',
-                                    cancelText: 'Batal'
-                                }
-                            )">
+                'admin.indicators.publish',
+                $indicator
+            ) }}" x-on:submit="$store.ui.confirmForm(
+                $event,
+                {
+                    type: 'info',
+                    title: 'Publikasikan tabel?',
+                    message: 'Seluruh tahun data akan ditampilkan pada portal publik. Perubahan yang disimpan berikutnya akan tampil secara otomatis.',
+                    confirmText: 'Publikasikan',
+                    cancelText: 'Batal'
+                }
+            )">
 
                     @csrf
 
                     <input type="hidden" name="revision" value="{{ $indicator->revision }}">
 
-                    <input type="hidden" name="year" value="{{ $year }}">
-
                     <button type="submit" class="ai-btn ai-primary" @disabled(!$canPublish)>
 
-                        {{ $isPublished
-                        ? 'Publikasikan Ulang'
-                        : 'Publikasikan' }}
+                        Publikasikan Tabel
 
                     </button>
 
                 </form>
 
+                @endif
+
             </div>
+
 
 
             @else

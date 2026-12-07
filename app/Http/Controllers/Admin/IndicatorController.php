@@ -867,17 +867,25 @@ class IndicatorController extends Controller
     |--------------------------------------------------------------------------
     */
 
+
+    /*
+|--------------------------------------------------------------------------
+| PUBLISH INDICATOR
+|--------------------------------------------------------------------------
+|
+| Publikasi dilakukan satu kali pada tingkat tabel,
+| bukan pada masing-masing tahun.
+|
+*/
+
     public function publish(
         Request $request,
         Indicator $indicator
     ) {
 
-        $year = $this->year($request);
-
         DB::transaction(function () use (
             $request,
-            $indicator,
-            $year
+            $indicator
         ) {
 
             $table = $this->locked(
@@ -885,12 +893,37 @@ class IndicatorController extends Controller
                 $request
             );
 
+
+            // Archived indicators cannot be published.
+
             if ($table->archived) {
 
                 Data::fail(
                     'Aktifkan kembali tabel sebelum publikasi.'
                 );
             }
+
+
+            // Already published.
+
+            $alreadyPublished = DB::table(
+                'indicator_publications'
+            )
+
+                ->where(
+                    'indicator_id',
+                    $table->id
+                )
+
+                ->exists();
+
+
+            if ($alreadyPublished) {
+                return;
+            }
+
+
+            // Spreadsheet validation.
 
             if (!$table->spreadsheet_url) {
 
@@ -900,62 +933,96 @@ class IndicatorController extends Controller
                 );
             }
 
-            if (!in_array(
-                $year,
-                Data::years($table),
-                true
-            )) {
 
-                Data::fail(
-                    'Belum ada data pada tahun ini.'
-                );
-            }
+            /*
+        |--------------------------------------------------------------------------
+        | VALIDATE AVAILABLE DATA
+        |--------------------------------------------------------------------------
+        */
 
-            $snapshot = Data::snapshot(
-                $table,
-                $year
-            );
+            $latestYear = DB::table(
+                'indicator_values as v'
+            )
 
-            if (
-                !collect($snapshot['values'])
-                    ->flatten()
-                    ->contains(fn($v) => $v !== null)
-            ) {
+                ->join(
+                    'indicator_series as s',
+                    's.id',
+                    '=',
+                    'v.indicator_series_id'
+                )
+
+                ->where(
+                    's.indicator_id',
+                    $table->id
+                )
+
+                ->whereNotNull('v.value')
+
+                ->max('v.year');
+
+
+            if ($latestYear === null) {
 
                 Data::fail(
                     'Minimal satu nilai statistik harus tersedia.'
                 );
             }
 
+            $latestYear = (int) $latestYear;
+
+
+            /*
+        |--------------------------------------------------------------------------
+        | CREATE PUBLICATION MARKER
+        |--------------------------------------------------------------------------
+        */
+
+            $snapshot = Data::snapshot(
+                $table,
+                $latestYear
+            );
+
+
             $table->revision++;
 
             $table->save();
 
-            $snapshot['revision'] = $table->revision;
+
+            $snapshot['revision'] =
+                $table->revision;
+
 
             DB::table('indicator_publications')
+
                 ->updateOrInsert(
+
                     [
                         'indicator_id' => $table->id,
-                        'year' => $year,
+                        'year' => $latestYear,
                     ],
+
                     [
                         'snapshot' => json_encode(
                             $snapshot,
                             JSON_THROW_ON_ERROR
                         ),
+
                         'published_at' => now(),
                     ]
                 );
         });
 
+
         return $this->detail(
+
             $indicator,
-            "Data {$year} berhasil dipublikasikan.",
-            'data',
-            $year
+
+            'Tabel berhasil dipublikasikan. Seluruh tahun data tersedia pada portal publik.',
+
+            'data'
         );
     }
+
 
 
     /*

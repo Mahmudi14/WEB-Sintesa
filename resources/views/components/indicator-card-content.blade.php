@@ -288,21 +288,6 @@ SHARED INDICATOR CARD CONTENT
     </div>
 
 
-    {{-- CHART INFORMATION --}}
-
-    <div class="sic-chart-note">
-
-        <span>
-            Skala batang:
-            0–{{ number_format($scale, 0, ',', '.') }}
-        </span>
-
-        <span>
-            — Data tidak tersedia
-        </span>
-
-    </div>
-
 </div>
 
 @endforeach

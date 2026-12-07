@@ -2199,3 +2199,41 @@
         max-width: 100%;
     }
 }
+/* ==================================================
+   INDICATOR PUBLICATION STATUS
+================================================== */
+
+.ai-publication-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.ai-publication-info > strong {
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+
+    color: var(--ai-navy);
+
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.ai-publication-info > p {
+    margin: 5px 0 0;
+
+    color: var(--ai-muted);
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.ai-publication-info > .ai-publication-active {
+    color: #15803d;
+}
+
+.ai-publication-active svg {
+    width: 16px;
+    height: 16px;
+}
