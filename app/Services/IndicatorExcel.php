@@ -10,8 +10,6 @@ use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx as Writer;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use ZipArchive;
 use Throwable;
 
@@ -764,109 +762,23 @@ class IndicatorExcel
 
 
         /*
-        |--------------------------------------------------------------------------
-        | EXCEL FORMATTING
-        |--------------------------------------------------------------------------
-        */
+|--------------------------------------------------------------------------
+| COLUMN WIDTH
+|--------------------------------------------------------------------------
+*/
 
-        $lastColumn =
-            Coordinate::stringFromColumnIndex(
-                count($headers)
-            );
+        $sheet->getColumnDimension('A')->setWidth(30);
 
-        $headerRange =
-            'A1:' . $lastColumn . '1';
-
-
-        // Header menggunakan warna SINTESA.
-
-        $sheet->getStyle($headerRange)
-            ->applyFromArray([
-
-                'font' => [
-
-                    'bold' => true,
-
-                    'color' => [
-                        'rgb' => 'FFFFFF',
-                    ],
-                ],
-
-                'fill' => [
-
-                    'fillType' => Fill::FILL_SOLID,
-
-                    'startColor' => [
-                        'rgb' => '1D546D',
-                    ],
-                ],
-
-                'alignment' => [
-
-                    'vertical' =>
-                    Alignment::VERTICAL_CENTER,
-                ],
-
-            ]);
-
-
-        // Tinggi header.
-
-        $sheet->getRowDimension(1)
-            ->setRowHeight(24);
-
-
-        // Lebar kolom.
-
-        $sheet->getColumnDimension('A')
-            ->setWidth(30);
-
-        $sheet->getColumnDimension('B')
-            ->setWidth(12);
+        $sheet->getColumnDimension('B')->setWidth(12);
 
         foreach ($names as $index => $name) {
 
-            $column =
-                Coordinate::stringFromColumnIndex(
-                    $index + 3
-                );
+            $column = Coordinate::stringFromColumnIndex(
+                $index + 3
+            );
 
-            $sheet->getColumnDimension($column)
-                ->setWidth(20);
+            $sheet->getColumnDimension($column)->setWidth(20);
         }
-
-
-        // Highlight baris provinsi.
-
-        if (
-            !empty($regions) &&
-            $regions[0]->is_province
-        ) {
-
-            $sheet->getStyle(
-                'A2:' . $lastColumn . '2'
-            )->applyFromArray([
-
-                'font' => [
-                    'bold' => true,
-                ],
-
-                'fill' => [
-
-                    'fillType' => Fill::FILL_SOLID,
-
-                    'startColor' => [
-                        'rgb' => 'EDF4F4',
-                    ],
-                ],
-
-            ]);
-        }
-
-
-        // Bekukan header, wilayah, dan tahun.
-
-        $sheet->freezePane('C2');
 
 
         /*
