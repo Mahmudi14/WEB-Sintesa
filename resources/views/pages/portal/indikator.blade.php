@@ -172,11 +172,12 @@ $indicators
     </div>
 
 
-    {{-- =====================================
-    INDICATOR GRID
-    ====================================== --}}
 
-    <div class="si-grid mt-4">
+    {{-- =========================================
+    INDICATOR MASONRY GRID
+    ========================================== --}}
+
+    <div class="si-grid mt-4" x-ref="masonryGrid" data-indicator-masonry>
 
         @foreach ($indicators as $indicator)
 
@@ -185,6 +186,7 @@ $indicators
         @endforeach
 
     </div>
+
 
 
     {{-- =====================================

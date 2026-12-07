@@ -57,7 +57,6 @@ class IndicatorController extends Controller
             'unit' => 'required|string|max:50',
             'source' => 'required|string|max:255',
             'description' => 'nullable|string|max:10000',
-            'spreadsheet_url' => 'nullable|string|max:2048|url:https',
         ]);
 
         $url = $data['spreadsheet_url'] ?? null;
@@ -920,17 +919,6 @@ class IndicatorController extends Controller
 
             if ($alreadyPublished) {
                 return;
-            }
-
-
-            // Spreadsheet validation.
-
-            if (!$table->spreadsheet_url) {
-
-                Data::fail(
-                    'Isi link spreadsheet sebelum publikasi.',
-                    'spreadsheet_url'
-                );
             }
 
 

@@ -7,29 +7,71 @@
 ])
 
 @php
+
+/*
+|--------------------------------------------------------------------------
+| ADAPTIVE CHART CONFIGURATION
+|--------------------------------------------------------------------------
+*/
+
 $series = array_values($indicator['series']);
+
 $regions = array_values($regions);
 
 $seriesCount = count($series);
-$manySeries = $seriesCount > 3;
-$visibleColumns = $manySeries ? 1 : max(1, $seriesCount);
+
+$groupedChart = $seriesCount >= 5;
+
+$visibleColumns = max(1, $seriesCount);
+
+$provinceColumns = $groupedChart
+? 3
+: $visibleColumns;
+
+$provinceClass = 'sic-province-grid';
+
+if ($seriesCount === 4) {
+$provinceClass .= ' is-four';
+}
+
+if ($groupedChart) {
+$provinceClass .= ' is-grouped';
+}
 
 $matrixClass = 'sic-matrix';
 
-if ($visibleColumns === 1) {
+switch ($seriesCount) {
+
+case 1:
 $matrixClass .= ' is-horizontal';
-} elseif ($visibleColumns === 2) {
+break;
+
+case 2:
 $matrixClass .= ' is-double';
-} elseif ($visibleColumns === 3) {
+break;
+
+case 3:
 $matrixClass .= ' is-triple';
+break;
+
+case 4:
+$matrixClass .= ' is-quad';
+break;
 }
+
+
+/*
+|--------------------------------------------------------------------------
+| AVAILABLE YEARS
+|--------------------------------------------------------------------------
+*/
 
 $availableYears = array_map(
 'intval',
 array_keys($indicator['values'])
 );
 
-sort($availableYears);
+rsort($availableYears, SORT_NUMERIC);
 
 $cardLatest = $availableYears
 ? max($availableYears)
@@ -37,12 +79,18 @@ $cardLatest = $availableYears
 
 $yearOptions = $availableYears;
 
-rsort($yearOptions, SORT_NUMERIC);
+
+/*
+|--------------------------------------------------------------------------
+| CARD IDENTITY
+|--------------------------------------------------------------------------
+*/
 
 $cardId = ($preview ? 'preview-' : 'indicator-')
 . $indicator['id'];
 
 $cardTitle = $indicator['name'];
+
 $cardUnit = $indicator['unit'];
 
 $searchText = strtolower(
@@ -65,12 +113,20 @@ $syncExpression = $preview
 ? 'void 0'
 : 'syncYear($event.detail)';
 
+
+/*
+|--------------------------------------------------------------------------
+| NUMBER FORMAT
+|--------------------------------------------------------------------------
+*/
+
 $decimals = max(
 0,
 min(6, (int) ($indicator['decimals'] ?? 2))
 );
 
 $format = static function ($value) use ($decimals) {
+
 if ($value === null) {
 return '—';
 }
@@ -83,12 +139,20 @@ $decimals,
 );
 };
 
+
+/*
+|--------------------------------------------------------------------------
+| CHART SCALE
+|--------------------------------------------------------------------------
+*/
+
 $scale = max(
 1,
 (float) ($indicator['scale'] ?? 1)
 );
 
 $barWidth = static function ($value) use ($scale) {
+
 if ($value === null) {
 return 0;
 }
@@ -99,15 +163,23 @@ min(100, (float) $value / $scale * 100)
 );
 };
 
-$seriesVisibility = static function ($index) use ($manySeries) {
-return $manySeries
-? 'selectedSeries === ' . $index
-: 'true';
-};
+
+/*
+|--------------------------------------------------------------------------
+| UNIT LABEL
+|--------------------------------------------------------------------------
+*/
 
 $unitLabel = $cardUnit === '%'
 ? 'Persen (%)'
 : $cardUnit;
+
+
+/*
+|--------------------------------------------------------------------------
+| SPREADSHEET
+|--------------------------------------------------------------------------
+*/
 
 $spreadsheetUrl = trim(
 $indicator['spreadsheet_url'] ?? ''
@@ -117,12 +189,23 @@ $hasSpreadsheet = filter_var(
 $spreadsheetUrl,
 FILTER_VALIDATE_URL
 ) && strtolower(
-parse_url($spreadsheetUrl, PHP_URL_SCHEME) ?? ''
+parse_url(
+$spreadsheetUrl,
+PHP_URL_SCHEME
+) ?? ''
 ) === 'https';
 
+
+/*
+|--------------------------------------------------------------------------
+| CHART DATA
+|--------------------------------------------------------------------------
+*/
+
 $regionalNames = array_slice($regions, 1);
+
 $chartValues = $indicator['values'];
-$dialogId = $cardId . '-dialog';
+
 @endphp
 
 
@@ -131,9 +214,7 @@ $dialogId = $cardId . '-dialog';
     aria-labelledby="{{ $cardId }}-title">
 
 
-    {{-- =========================================
-    NORMAL CARD
-    ========================================== --}}
+    {{-- NORMAL CARD --}}
 
     @include('components.indicator-card-content', [
     'expanded' => false,
@@ -141,9 +222,7 @@ $dialogId = $cardId . '-dialog';
     ])
 
 
-    {{-- =========================================
-    EXPANDED CARD / LIGHTBOX
-    ========================================== --}}
+    {{-- EXPANDED CARD / LIGHTBOX --}}
 
     <dialog class="sic-lightbox" x-ref="chartDialog" aria-labelledby="{{ $cardId }}-expanded-title"
         x-on:click.self="$el.close()">

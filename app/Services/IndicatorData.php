@@ -120,8 +120,8 @@ class IndicatorData
                     );
             })
 
-            ->orderBy('id')
-
+            ->orderBy('name', 'asc')
+            ->orderBy('id', 'asc')
             ->get();
 
 

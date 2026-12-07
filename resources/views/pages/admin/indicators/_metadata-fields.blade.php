@@ -165,8 +165,8 @@ $record?->unit,
             ) }}" placeholder="https://docs.google.com/spreadsheets/..." autocomplete="off">
 
         <small class="ai-field-hint">
-            Gunakan tautan HTTPS yang dapat diakses publik.
-            Opsional untuk draft, wajib sebelum publikasi.
+            Opsional. Gunakan tautan HTTPS yang dapat
+            diakses publik sebagai referensi data tambahan.
         </small>
 
         @error('spreadsheet_url')

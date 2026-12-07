@@ -57,8 +57,7 @@ $hasValues = collect($cells)
 
 $canPublish = !$indicator->archived
 && !$isPublished
-&& !empty($years)
-&& $hasSpreadsheet;
+&& !empty($years);
 
 $editData = $errors->any()
 && is_array(old('cells'));
@@ -795,15 +794,6 @@ rsort($yearOptions, SORT_NUMERIC);
                         Seluruh tahun data tersedia pada portal publik.
                         Perubahan data yang disimpan akan
                         ditampilkan secara otomatis.
-                    </p>
-
-                    @elseif (!$hasSpreadsheet)
-
-                    <strong>Tabel Belum Dipublikasikan</strong>
-
-                    <p>
-                        Lengkapi link spreadsheet melalui
-                        tab Metadata sebelum publikasi.
                     </p>
 
                     @else

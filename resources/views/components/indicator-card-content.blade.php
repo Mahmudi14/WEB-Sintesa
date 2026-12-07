@@ -7,8 +7,11 @@ SHARED INDICATOR CARD CONTENT
     <div class="sic-heading">
 
         <div class="sic-category">
+
             <i></i>
+
             {{ $indicator['category'] }}
+
         </div>
 
         <h2 id="{{ $contentId }}-title">
@@ -24,7 +27,9 @@ SHARED INDICATOR CARD CONTENT
 </header>
 
 
-{{-- YEAR AND CHART CONTROLS --}}
+{{-- =========================================
+YEAR AND CHART CONTROLS
+========================================== --}}
 
 <div class="sic-controls">
 
@@ -79,16 +84,21 @@ SHARED INDICATOR CARD CONTENT
 </div>
 
 
+{{-- GLOBAL YEAR INFORMATION --}}
+
 @if (!$preview && !$expanded)
 
 <div class="sic-year-notice" x-cloak x-show="unavailableYear">
 
     <span>
+
         Data tahun
         <strong x-text="unavailableYear"></strong>
         belum tersedia.
+
         Menampilkan tahun
         <strong x-text="selectedYear"></strong>.
+
     </span>
 
 </div>
@@ -96,43 +106,18 @@ SHARED INDICATOR CARD CONTENT
 @endif
 
 
-
-{{-- SERIES SELECTOR --}}
-
-@if ($manySeries)
-
-<div class="sic-series-control" x-show="hasData">
-
-    <label for="{{ $contentId }}-series">
-        Seri Data
-    </label>
-
-    <select id="{{ $contentId }}-series" x-model.number="selectedSeries"
-        x-bind:disabled="{{ $expanded ? 'true' : 'false' }}">
-
-        @foreach ($series as $index => $item)
-
-        <option value="{{ $index }}">
-            {{ $item['name'] }}
-        </option>
-
-        @endforeach
-
-    </select>
-
-</div>
-
-@endif
-
-
-{{-- STATISTICAL DATA --}}
+{{-- =========================================
+STATISTICAL DATA
+========================================== --}}
 
 @foreach ($chartValues as $year => $rows)
 
 <div class="sic-data" x-cloak x-show="selectedYear === '{{ $year }}'">
 
 
-    {{-- PROVINCE SUMMARY --}}
+    {{-- =================================
+    PROVINCE SUMMARY
+    ================================== --}}
 
     <section class="sic-province">
 
@@ -151,7 +136,8 @@ SHARED INDICATOR CARD CONTENT
 
         </div>
 
-        <div class="sic-province-grid" style="--sic-columns: {{ $visibleColumns }};">
+
+        <div class="{{ $provinceClass }}" style="--sic-columns: {{ $provinceColumns }};">
 
             @foreach ($series as $index => $item)
 
@@ -159,14 +145,16 @@ SHARED INDICATOR CARD CONTENT
             $provinceValue = $rows[0][$index] ?? null;
             @endphp
 
-            <div class="sic-province-stat" x-show="{{ $seriesVisibility($index) }}">
+            <div class="sic-province-stat">
 
                 <div class="sic-province-value">
 
                     {{ $format($provinceValue) }}
 
                     @if ($provinceValue !== null)
+
                     <small>{{ $cardUnit }}</small>
+
                     @endif
 
                 </div>
@@ -188,17 +176,106 @@ SHARED INDICATOR CARD CONTENT
     </section>
 
 
-    {{-- REGIONAL CHART --}}
+    {{-- =================================
+    GROUPED CHART: 5–10 SERIES
+    ================================== --}}
 
-    <div class="sic-chart-scroll">
+    @if ($groupedChart)
+
+    <div class="sic-grouped-chart" role="group"
+        aria-label="Perbandingan antarwilayah {{ $cardTitle }} tahun {{ $year }}">
+
+        @foreach ($regionalNames as $regionIndex => $region)
+
+        <section class="sic-grouped-region">
+
+            <h3 class="sic-grouped-region-name">
+                {{ $region }}
+            </h3>
+
+            <div class="sic-grouped-series">
+
+                @foreach ($series as $index => $item)
+
+                @php
+
+                $value = $rows[$regionIndex + 1][$index]
+                ?? null;
+
+                $width = $barWidth($value);
+
+                $formattedValue = $format($value);
+
+                $tooltip = $region . ' · '
+                . $item['name'] . ': '
+                . $formattedValue . ' '
+                . $cardUnit;
+
+                @endphp
+
+                <div class="sic-grouped-row" title="{{ $tooltip }}">
+
+                    {{-- SERIES NAME --}}
+
+                    <div class="sic-grouped-label">
+
+                        <i style="--sic-color: {{ $item['color'] }};"></i>
+
+                        <span>{{ $item['name'] }}</span>
+
+                    </div>
+
+
+                    {{-- BAR --}}
+
+                    <div class="sic-track" aria-hidden="true">
+
+                        <div class="sic-fill" style="--sic-color: {{ $item['color'] }}; width: {{ $width }}%;">
+
+                        </div>
+
+                    </div>
+
+
+                    {{-- VALUE --}}
+
+                    <span class="sic-grouped-value">
+                        {{ $formattedValue }}
+                    </span>
+
+                </div>
+
+                @endforeach
+
+            </div>
+
+        </section>
+
+        @endforeach
+
+    </div>
+
+
+    {{-- =================================
+    MATRIX CHART: 1–4 SERIES
+    ================================== --}}
+
+    @else
+
+    <div class="sic-chart-scroll" tabindex="0" role="region" aria-label="Grafik {{ $cardTitle }} tahun {{ $year }}">
 
         <table class="{{ $matrixClass }}">
 
             <caption class="sic-sr-only">
+
                 {{ $cardTitle }},
                 tahun {{ $year }},
                 satuan {{ $unitLabel }}
+
             </caption>
+
+
+            {{-- TABLE HEADER --}}
 
             <thead>
 
@@ -210,9 +287,9 @@ SHARED INDICATOR CARD CONTENT
 
                     </th>
 
-                    @foreach ($series as $index => $item)
+                    @foreach ($series as $item)
 
-                    <th scope="col" x-show="{{ $seriesVisibility($index) }}">
+                    <th scope="col">
 
                         <div class="sic-series-head">
 
@@ -230,6 +307,9 @@ SHARED INDICATOR CARD CONTENT
 
             </thead>
 
+
+            {{-- TABLE BODY --}}
+
             <tbody>
 
                 @foreach ($regionalNames as $regionIndex => $region)
@@ -245,17 +325,22 @@ SHARED INDICATOR CARD CONTENT
                     @foreach ($series as $index => $item)
 
                     @php
-                    $value = $rows[$regionIndex + 1][$index] ?? null;
+
+                    $value = $rows[$regionIndex + 1][$index]
+                    ?? null;
+
                     $width = $barWidth($value);
+
                     $formattedValue = $format($value);
 
                     $tooltip = $region . ' · '
                     . $item['name'] . ': '
                     . $formattedValue . ' '
                     . $cardUnit;
+
                     @endphp
 
-                    <td x-show="{{ $seriesVisibility($index) }}" title="{{ $tooltip }}">
+                    <td title="{{ $tooltip }}">
 
                         <div class="sic-cell">
 
@@ -287,13 +372,16 @@ SHARED INDICATOR CARD CONTENT
 
     </div>
 
+    @endif
 
 </div>
 
 @endforeach
 
 
-{{-- EMPTY STATE --}}
+{{-- =========================================
+EMPTY STATE
+========================================== --}}
 
 <div class="sic-empty" x-cloak x-show="!hasData">
 
@@ -308,7 +396,9 @@ SHARED INDICATOR CARD CONTENT
 </div>
 
 
-{{-- CARD FOOTER --}}
+{{-- =========================================
+CARD FOOTER
+========================================== --}}
 
 <footer class="sic-footer">
 
@@ -339,6 +429,7 @@ SHARED INDICATOR CARD CONTENT
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 
                 <path d="M13 5h6v6M19 5l-9 9" />
+
                 <path d="M19 13v6H5V5h6" />
 
             </svg>
