@@ -1,4 +1,5 @@
 /* SINTESA / indicator module. Scoped to .si-page and si-* classes. */
+/* Compact card layout: tighter spacing, shared footer, responsive grid. */
 .si-page {
     --si-navy: #061e29;
     --si-blue: #1d546d;
@@ -196,16 +197,16 @@
 .si-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 17px;
+    gap: 14px;
     align-items: stretch;
 }
 .si-card {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    padding: 20px;
+    padding: 16px;
     border: 1px solid var(--si-line);
-    border-radius: 17px;
+    border-radius: 13px;
     background: white;
     box-shadow: 0 3px 12px #061e2905;
     transition:
@@ -220,8 +221,8 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
-    min-height: 66px;
+    gap: 9px;
+    min-height: 44px;
 }
 .si-card-heading {
     min-width: 0;
@@ -236,7 +237,7 @@
     font-weight: 700;
     font-size: 9px;
     line-height: 1.4;
-    margin-bottom: 7px;
+    margin-bottom: 4px;
 }
 .si-category > span {
     width: 6px;
@@ -259,13 +260,13 @@
     color: var(--si-blue);
     background: #eaf1f1;
     border-radius: 6px;
-    padding: 5px 8px;
+    padding: 4px 7px;
 }
 .si-card-controls {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 4px 0 13px;
+    margin: 3px 0 9px;
     gap: 10px;
     color: var(--si-muted);
     font-size: 11px;
@@ -276,11 +277,11 @@
     flex-direction: column;
 }
 .si-province {
-    padding: 14px 15px;
+    padding: 9px 12px;
     background: #f1f5f5;
     border: 1px solid #e5eded;
-    border-radius: 11px;
-    min-height: 112px;
+    border-radius: 9px;
+    min-height: 0;
 }
 .si-province-label {
     display: flex;
@@ -292,7 +293,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.075em;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
 }
 .si-province-label svg {
     width: 17px;
@@ -336,7 +337,7 @@
     line-height: 1.35;
 }
 .si-series-label {
-    margin-top: 6px;
+    margin-top: 3px;
 }
 .si-series-label i,
 .si-legend i {
@@ -350,7 +351,7 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    padding-top: 17px;
+    padding-top: 10px;
 }
 .si-chart-head {
     display: flex;
@@ -358,17 +359,17 @@
     color: var(--si-muted);
     font-size: 10px;
     font-weight: 650;
-    margin: 0 0 6px;
+    margin: 0 0 4px;
 }
 .si-region-row {
     display: grid;
     grid-template-columns: minmax(86px, 29%) minmax(0, 1fr);
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex: 1;
-    min-height: 47px;
+    min-height: 32px;
     border-bottom: 1px solid #edf1f2;
-    padding: 8px 0;
+    padding: 3px 0;
 }
 .si-region-name {
     color: var(--si-navy);
@@ -379,24 +380,24 @@
 }
 .si-bars {
     display: grid;
-    gap: 4px;
+    gap: 2px;
     min-width: 0;
 }
 .si-bar-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 42px;
-    gap: 7px;
+    gap: 8px;
     align-items: center;
     min-height: 13px;
 }
 .si-track {
-    height: 7px;
+    height: 6px;
     background: #edf2f2;
     border-radius: 3px;
     overflow: hidden;
 }
 .si-single .si-track {
-    height: 11px;
+    height: 8px;
 }
 .si-fill {
     width: var(--bar-width);
@@ -410,12 +411,13 @@
     font-size: 10px;
     font-weight: 650;
     font-variant-numeric: tabular-nums;
+    line-height: 1.3;
 }
 .si-axis {
     display: grid;
     grid-template-columns: minmax(86px, 29%) minmax(0, 1fr) 42px;
-    column-gap: 7px;
-    margin-top: 5px;
+    column-gap: 8px;
+    margin-top: 4px;
     color: var(--si-muted);
     font-size: 9px;
     font-variant-numeric: tabular-nums;
@@ -423,26 +425,34 @@
 .si-axis > div {
     display: flex;
     justify-content: space-between;
-    padding-left: 3px;
+    padding-left: 0;
 }
 .si-card-foot {
-    margin-top: 13px;
-    padding-top: 12px;
+    margin-top: 8px;
+    padding-top: 8px;
     border-top: 1px solid var(--si-line);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "legend actions" "note actions";
+    align-items: center;
+    gap: 4px 10px;
 }
 .si-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 7px 15px;
-    min-height: 19px;
+    gap: 4px 10px;
+    min-height: 0;
+    grid-area: legend;
 }
 .si-footnote {
     display: flex;
-    justify-content: space-between;
-    gap: 9px;
+    justify-content: flex-start;
+    gap: 3px 10px;
     color: var(--si-muted);
     font-size: 10px;
-    margin-top: 9px;
+    margin-top: 0;
+    grid-area: note;
+    flex-wrap: wrap;
 }
 .si-empty,
 .si-no-period {
@@ -482,10 +492,10 @@
 }
 @media (min-width: 1600px) {
     .si-grid {
-        gap: 20px;
+        gap: 16px;
     }
     .si-card {
-        padding: 23px;
+        padding: 17px;
     }
 }
 @media (min-width: 900px) and (max-width: 1240px) {
@@ -520,11 +530,11 @@
         margin-right: auto;
     }
     .si-card {
-        padding: 15px;
+        padding: 14px;
     }
     .si-card-head {
         min-height: 0;
-        margin-bottom: 8px;
+        margin-bottom: 4px;
     }
     .si-region-row {
         grid-template-columns: 85px minmax(0, 1fr);
@@ -537,7 +547,7 @@
         font-size: 21px;
     }
     .si-province {
-        padding: 12px;
+        padding: 9px 10px;
     }
 }
 @media (max-width: 360px) {
@@ -1087,5 +1097,270 @@
 
     .si-page .si-sync[data-synced="true"] svg {
         animation: none;
+    }
+}
+
+/* ==================================================
+   INDICATOR CARD - SPREADSHEET ACTION
+================================================== */
+
+.si-card-actions {
+    grid-area: actions;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    align-self: stretch;
+
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.si-page .si-card-actions .si-spreadsheet-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+
+    gap: 6px;
+
+    min-height: 32px;
+    max-width: 100%;
+
+    margin: 0;
+    padding: 0 12px;
+
+    border: 1px solid transparent;
+    border-radius: 7px;
+
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* Keep active link text and SVG icons white in every link state. */
+.si-page .si-card-actions a.si-spreadsheet-btn,
+.si-page .si-card-actions a.si-spreadsheet-btn:link,
+.si-page .si-card-actions a.si-spreadsheet-btn:visited {
+    background: var(--si-blue);
+    border-color: var(--si-blue);
+    color: #fff !important;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(29, 84, 109, 0.12);
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.15s ease;
+}
+
+.si-page .si-card-actions a.si-spreadsheet-btn span,
+.si-page .si-card-actions a.si-spreadsheet-btn svg {
+    color: #fff !important;
+}
+
+.si-page .si-card-actions .si-spreadsheet-btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+.si-page .si-card-actions .si-spreadsheet-btn .si-external-icon {
+    width: 11px;
+    height: 11px;
+    margin-left: 2px;
+}
+
+.si-page .si-card-actions a.si-spreadsheet-btn:hover {
+    background: var(--si-navy);
+    border-color: var(--si-navy);
+    color: #fff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(6, 30, 41, 0.2);
+}
+
+.si-page .si-card-actions a.si-spreadsheet-btn:active {
+    transform: scale(0.97);
+    box-shadow: none;
+}
+
+.si-page .si-card-actions a.si-spreadsheet-btn:focus-visible {
+    outline: 2px solid var(--si-teal);
+    outline-offset: 3px;
+}
+
+.si-page .si-card-actions .si-spreadsheet-btn.is-disabled {
+    background: #e7eeee;
+    border-color: #dce5e5;
+    color: var(--si-muted);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.si-page .si-card-actions .si-spreadsheet-btn.is-disabled span,
+.si-page .si-card-actions .si-spreadsheet-btn.is-disabled svg {
+    color: inherit;
+}
+
+@media (max-width: 480px) {
+    .si-card-foot {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "legend" "note" "actions";
+        gap: 5px;
+    }
+
+    .si-card-actions {
+        justify-content: flex-end;
+    }
+
+    .si-page .si-card-actions .si-spreadsheet-btn {
+        padding: 5px 9px;
+        white-space: normal;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .si-page .si-card-actions a.si-spreadsheet-btn {
+        transition: none;
+    }
+
+    .si-page .si-card-actions a.si-spreadsheet-btn:hover,
+    .si-page .si-card-actions a.si-spreadsheet-btn:active {
+        transform: none;
+    }
+}
+
+.si-page .si-card-actions .si-spreadsheet-btn span {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+    margin: 0;
+    padding: 0;
+}
+
+.si-page .si-card-actions .si-spreadsheet-btn svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    margin: 0;
+}
+/* =========================================
+   INDICATOR - FOOTER VERTICAL ALIGNMENT
+========================================= */
+
+.si-page .si-card {
+    padding-bottom: 12px;
+}
+
+.si-page .si-card-foot {
+    padding-top: 12px;
+    padding-bottom: 0;
+
+    align-items: center;
+}
+
+.si-page .si-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    align-self: stretch;
+
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.si-page .si-card-actions .si-spreadsheet-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 32px;
+    padding: 0 12px;
+    margin: 0;
+
+    line-height: 1;
+}
+
+.si-page .si-spreadsheet-btn span {
+    line-height: 1;
+    margin: 0;
+}
+
+.si-page .si-spreadsheet-btn svg {
+    display: block;
+    flex-shrink: 0;
+}
+
+/* =========================================
+   INDICATOR - DATABASE EMPTY STATE
+========================================= */
+
+.si-page .si-database-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 240px;
+    padding: 30px 20px;
+    gap: 8px;
+
+    background: #ffffff;
+
+    border: 1px dashed #c3d3d5;
+    border-radius: 13px;
+
+    text-align: center;
+}
+
+.si-page .si-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 54px;
+    height: 54px;
+
+    margin-bottom: 6px;
+
+    background: #eaf1f1;
+    border-radius: 12px;
+
+    color: var(--si-blue);
+}
+
+.si-page .si-empty-icon svg {
+    width: 27px;
+    height: 27px;
+}
+
+.si-page .si-database-empty > strong {
+    color: var(--si-navy);
+
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.5;
+}
+
+.si-page .si-database-empty > p {
+    max-width: 440px;
+    margin: 0;
+
+    color: var(--si-muted);
+
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+    .si-page .si-database-empty {
+        min-height: 200px;
+        padding: 24px 16px;
     }
 }

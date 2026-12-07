@@ -1,20 +1,21 @@
 <?php
 
 use App\Http\Controllers\Portal\DashboardController;
-use App\Http\Controllers\Portal\IndicatorController;
+use App\Http\Controllers\Portal\IndicatorController as PortalIndicatorController;
+use App\Http\Controllers\Admin\IndicatorController as AdminIndicatorController;
 use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Portal Routes
+| PORTAL ROUTES
 |--------------------------------------------------------------------------
 */
 
 Route::view('/', 'pages.portal.beranda')
     ->name('beranda');
 
-Route::get('/indikator', [IndicatorController::class, 'index'])
+Route::get('/indikator', [PortalIndicatorController::class, 'index'])
     ->name('indikator');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -33,9 +34,11 @@ Route::view('/resources', 'pages.portal.placeholder', [
 ])->name('resources');
 
 
-// =========================================
-// AUTHENTICATION
-// =========================================
+/*
+|--------------------------------------------------------------------------
+| AUTHENTICATION
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware('guest')->group(function () {
 
@@ -52,17 +55,113 @@ Route::post('/logout', [LoginController::class, 'logout'])
     ->name('logout');
 
 
-// =========================================
-// ADMINISTRATION
-// =========================================
+/*
+|--------------------------------------------------------------------------
+| ADMINISTRATION
+|--------------------------------------------------------------------------
+*/
 
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'can:access-admin'])
     ->group(function () {
 
+        /*
+        |--------------------------------------------------------------------------
+        | Admin Dashboard
+        |--------------------------------------------------------------------------
+        */
+
         Route::view('/', 'pages.admin.dashboard')
             ->name('dashboard');
 
-        require __DIR__ . '/admin-indicators-ui.php';
+
+        /*
+        |--------------------------------------------------------------------------
+        | Indikator Strategis
+        |--------------------------------------------------------------------------
+        */
+
+        Route::prefix('indicators')
+            ->name('indicators.')
+            ->controller(AdminIndicatorController::class)
+            ->group(function () {
+
+                // =====================================
+                // CRUD INDIKATOR
+                // =====================================
+
+                Route::get('/', 'index')
+                    ->name('index');
+
+                Route::get('/create', 'create')
+                    ->name('create');
+
+                Route::post('/', 'store')
+                    ->name('store');
+
+                Route::get('/{indicator}', 'show')
+                    ->whereNumber('indicator')
+                    ->name('show');
+
+                Route::patch('/{indicator}', 'update')
+                    ->whereNumber('indicator')
+                    ->name('update');
+
+                Route::delete('/{indicator}', 'destroy')
+                    ->whereNumber('indicator')
+                    ->name('destroy');
+
+
+                // =====================================
+                // NILAI STATISTIK
+                // =====================================
+
+                Route::patch('/{indicator}/values', 'saveValues')
+                    ->whereNumber('indicator')
+                    ->name('values');
+
+
+                // =====================================
+                // TEMPLATE DAN EXPORT EXCEL
+                // =====================================
+
+                Route::get('/{indicator}/template', 'template')
+                    ->whereNumber('indicator')
+                    ->name('template');
+
+                Route::get('/{indicator}/export', 'export')
+                    ->whereNumber('indicator')
+                    ->name('export');
+
+
+                // =====================================
+                // IMPORT EXCEL
+                // =====================================
+
+                Route::post('/{indicator}/import/preview', 'previewImport')
+                    ->whereNumber('indicator')
+                    ->name('import.preview');
+
+                Route::post('/{indicator}/import/commit', 'commitImport')
+                    ->whereNumber('indicator')
+                    ->name('import.commit');
+
+                Route::post('/{indicator}/import/cancel', 'cancelImport')
+                    ->whereNumber('indicator')
+                    ->name('import.cancel');
+
+
+                // =====================================
+                // PUBLIKASI DAN ARSIP
+                // =====================================
+
+                Route::post('/{indicator}/publish', 'publish')
+                    ->whereNumber('indicator')
+                    ->name('publish');
+
+                Route::patch('/{indicator}/archive', 'archive')
+                    ->whereNumber('indicator')
+                    ->name('archive');
+            });
     });

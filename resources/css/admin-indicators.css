@@ -893,3 +893,253 @@
         flex: 1;
     }
 }
+/* ==================================================
+   ADMIN INDICATOR - SPREADSHEET URL
+================================================== */
+
+/* Input URL */
+
+.ai-page .ai-url-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.ai-page .ai-url-input > svg {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+
+    width: 17px;
+    height: 17px;
+
+    transform: translateY(-50%);
+
+    color: #5f9598;
+    pointer-events: none;
+}
+
+.ai-page .ai-url-input > input {
+    width: 100%;
+    min-width: 0;
+    padding-left: 38px;
+}
+
+.ai-page .ai-field-hint {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #647780;
+
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* Metadata Spreadsheet */
+
+.ai-page .ai-metadata-url {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+.ai-page .ai-url-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    min-width: 0;
+}
+
+.ai-page .ai-url-display > strong {
+    flex: 1;
+    min-width: 0;
+
+    color: #1d546d;
+
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+.ai-page .ai-url-empty {
+    color: #647780;
+
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* Preview Footer */
+
+.ai-page .ai-preview-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 12px;
+    padding-top: 10px;
+
+    border-top: 1px solid #e1e8e9;
+}
+
+.ai-page .ai-preview-footer .ai-preview-source {
+    flex: 1 1 150px;
+
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* Spreadsheet Buttons */
+
+.ai-page .ai-open-link,
+.ai-page .ai-preview-spreadsheet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    gap: 7px;
+
+    min-height: 32px;
+
+    margin: 0;
+    padding: 0 12px;
+
+    background: #1d546d;
+
+    border: 1px solid #1d546d;
+    border-radius: 7px;
+
+    color: #ffffff;
+
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+
+    text-decoration: none;
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    box-shadow: 0 2px 5px rgba(29, 84, 109, 0.12);
+
+    transition:
+        background 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.15s ease;
+}
+
+/* Active Link Color */
+
+.ai-page a.ai-open-link,
+.ai-page a.ai-preview-spreadsheet,
+.ai-page a.ai-preview-spreadsheet span,
+.ai-page a.ai-preview-spreadsheet svg,
+.ai-page a.ai-open-link svg {
+    color: #ffffff !important;
+}
+
+/* Icon Alignment */
+
+.ai-page .ai-open-link svg,
+.ai-page .ai-preview-spreadsheet svg {
+    display: block;
+
+    width: 15px;
+    height: 15px;
+
+    flex-shrink: 0;
+}
+
+.ai-page .ai-preview-spreadsheet .ai-external-icon {
+    width: 11px;
+    height: 11px;
+}
+
+.ai-page .ai-preview-spreadsheet > span {
+    line-height: 1;
+}
+
+/* Hover */
+
+.ai-page a.ai-open-link:hover,
+.ai-page a.ai-preview-spreadsheet:hover {
+    background: #061e29;
+    border-color: #061e29;
+
+    transform: translateY(-1px);
+
+    box-shadow: 0 4px 8px rgba(6, 30, 41, 0.18);
+}
+
+/* Click */
+
+.ai-page a.ai-open-link:active,
+.ai-page a.ai-preview-spreadsheet:active {
+    transform: translateY(0) scale(0.97);
+    box-shadow: none;
+}
+
+/* Focus */
+
+.ai-page a.ai-open-link:focus-visible,
+.ai-page a.ai-preview-spreadsheet:focus-visible {
+    outline: 2px solid #5f9598;
+    outline-offset: 3px;
+}
+
+/* Disabled */
+
+.ai-page .ai-preview-spreadsheet.is-disabled {
+    background: #e7eeee;
+
+    border-color: #dce5e5;
+
+    color: #586e76;
+
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+    .ai-page .ai-url-display {
+        flex-direction: column;
+        align-items: flex-start;
+
+        gap: 8px;
+    }
+
+    .ai-page .ai-preview-footer {
+        gap: 8px;
+    }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .ai-page .ai-open-link,
+    .ai-page .ai-preview-spreadsheet {
+        transition: none;
+    }
+
+    .ai-page a.ai-open-link:hover,
+    .ai-page a.ai-preview-spreadsheet:hover,
+    .ai-page a.ai-open-link:active,
+    .ai-page a.ai-preview-spreadsheet:active {
+        transform: none;
+    }
+}

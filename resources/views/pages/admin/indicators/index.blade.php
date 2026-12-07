@@ -1,47 +1,27 @@
 @extends('pages.layout.admin')
 @section('title', 'Indikator Strategis')
 @section('content')
-<section class="ai-page" x-data="adminIndicatorIndex(@js($tables))">
-    <header class="ai-hero">
-        <div>
-            <p class="ai-kicker">Pengelolaan data statistik</p>
-            <h1>Indikator Strategis<span>.</span></h1>
-            <p>Kelola tabel indikator statistik sosial Sulawesi Barat.</p>
-        </div>
-        <div class="ai-hero-count"><strong>{{ str_pad(count($tables), 2, '0', STR_PAD_LEFT) }}</strong><span>Total tabel</span></div>
-    </header>
+<section class="ai-page" x-data="{}">
+    <div class="ai-crumb"><span>Indikator Strategis</span></div>
+    <header class="ai-hero"><div><p class="ai-kicker">Pengelolaan data statistik</p><h1>Indikator Strategis<span>.</span></h1><p>Kelola tabel dan data indikator statistik sosial.</p></div></header>
     <div class="ai-panel">
-        <div class="ai-toolbar">
-            <label class="ai-search"><x-icon name="search"/><input type="search" x-model="query" placeholder="Cari nama tabel..." aria-label="Cari nama tabel"></label>
-            <select class="ai-select" x-model="category" aria-label="Filter kategori">
-                <option value="">Semua kategori</option>
-                @foreach($categories as $category)<option>{{ $category }}</option>@endforeach
-            </select>
-            <select class="ai-select" x-model="status" aria-label="Filter status">
-                <option value="">Semua status</option>
-                @foreach(['Terbit','Draft','Belum Ada Data','Diarsipkan'] as $status)<option>{{ $status }}</option>@endforeach
-            </select>
-            <a class="ai-btn ai-primary" href="{{ route('admin.indicators.create') }}"><span aria-hidden="true">+</span> Tambah Tabel</a>
+        @include('pages.admin.indicators._feedback')
+        <div class="ai-toolbar ai-detail-toolbar">
+            <form class="ai-db-filter" method="GET" action="{{ route('admin.indicators.index') }}">
+                <input class="ai-select" type="search" name="q" value="{{ request('q') }}" placeholder="Cari indikator..." aria-label="Cari indikator">
+                <select class="ai-select" name="category" aria-label="Kategori"><option value="">Semua kategori</option>@foreach($categories as $category)<option value="{{ $category }}" @selected(request('category') === $category)>{{ $category }}</option>@endforeach</select>
+                <select class="ai-select" name="status" aria-label="Status"><option value="">Semua status</option>@foreach(['draft'=>'Draft','published'=>'Dipublikasikan','archived'=>'Diarsipkan'] as $value=>$label)<option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>@endforeach</select>
+                <button class="ai-btn ai-outline" type="submit">Filter</button>
+            </form>
+            <a class="ai-btn ai-primary" href="{{ route('admin.indicators.create') }}">Tambah Tabel</a>
         </div>
-        <div class="ai-table-scroll">
-            <table class="ai-table ai-index-table">
-                <thead><tr><th scope="col">No.</th><th scope="col">Nama Tabel</th><th scope="col">Kategori</th><th scope="col">Periode</th><th scope="col">Status</th><th scope="col" class="ai-center">Aksi</th></tr></thead>
-                <tbody>
-                    @foreach($tables as $table)
-                    <tr x-show="matches(@js($table['id']))">
-                        <td class="ai-muted" x-text="number(@js($table['id']))">{{ $loop->iteration }}</td>
-                        <td><strong class="ai-table-name">{{ $table['name'] }}</strong><small class="ai-table-code">{{ $table['short'] }}</small></td>
-                        <td>{{ $table['category'] }}</td><td class="ai-nowrap">2023–2025</td>
-                        <td><span class="ai-status" data-status="{{ $table['status'] }}">{{ $table['status'] }}</span></td>
-                        <td class="ai-center"><a class="ai-btn ai-outline ai-small" href="{{ route('admin.indicators.show', $table['id']) }}">Detail</a></td>
-                    </tr>
-                    @endforeach
-                    <tr x-cloak x-show="filtered.length === 0"><td colspan="6" class="ai-empty">Tidak ada tabel yang sesuai dengan pencarian.</td></tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="ai-table-footer"><span x-text="`Menampilkan ${filtered.length} dari ${tables.length} tabel`">Menampilkan {{ count($tables) }} tabel</span><span class="ai-page-number">1</span></div>
+        <div class="ai-table-scroll"><table class="ai-table"><thead><tr><th>No.</th><th>Nama tabel</th><th>Kategori</th><th>Periode data</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+            @forelse($tables as $table)
+            @php($range = $ranges[$table->id])
+            <tr><td>{{ $tables->firstItem() + $loop->index }}</td><th scope="row">{{ $table->name }} <small>{{ $table->short }}</small></th><td>{{ $table->category }}</td><td>{{ !$range ? '—' : (count($range) === 1 ? $range[0] : min($range).'–'.max($range)) }}</td><td>{{ $table->archived ? 'Diarsipkan' : ($table->publication_count ? 'Dipublikasikan' : 'Draft') }}</td><td><a class="ai-btn ai-outline" href="{{ route('admin.indicators.show', $table) }}">Detail</a></td></tr>
+            @empty<tr><td colspan="6">Belum ada tabel yang sesuai.</td></tr>@endforelse
+        </tbody></table></div>
+        <div class="ai-table-footer"><span>{{ $tables->total() }} tabel</span>{{ $tables->links() }}</div>
     </div>
-    <p class="ai-demo-note">Pratinjau antarmuka · Data contoh, bukan statistik resmi.</p>
 </section>
 @endsection
