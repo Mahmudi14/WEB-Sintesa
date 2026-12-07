@@ -10,7 +10,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| ADAPTIVE CHART CONFIGURATION
+| CHART CONFIGURATION
 |--------------------------------------------------------------------------
 */
 
@@ -20,44 +20,34 @@ $regions = array_values($regions);
 
 $seriesCount = count($series);
 
-$groupedChart = $seriesCount >= 5;
+$wideMatrix = $seriesCount >= 5;
 
-$visibleColumns = max(1, $seriesCount);
+$provinceColumns = max(1, $seriesCount);
 
-$provinceColumns = $groupedChart
-? 3
-: $visibleColumns;
+$matrixClass = match ($seriesCount) {
+1 => 'sic-matrix is-horizontal',
+2 => 'sic-matrix is-double',
+3 => 'sic-matrix is-triple',
+4 => 'sic-matrix is-quad',
+default => 'sic-matrix is-wide',
+};
 
-$provinceClass = 'sic-province-grid';
 
-if ($seriesCount === 4) {
-$provinceClass .= ' is-four';
-}
+/*
+|--------------------------------------------------------------------------
+| TABLE WIDTH AND REGIONS
+|--------------------------------------------------------------------------
+*/
 
-if ($groupedChart) {
-$provinceClass .= ' is-grouped';
-}
+$tableMinWidth = $wideMatrix
+? 144 + ($seriesCount * 112)
+: 0;
 
-$matrixClass = 'sic-matrix';
+$tableRegions = $wideMatrix
+? $regions
+: array_slice($regions, 1);
 
-switch ($seriesCount) {
-
-case 1:
-$matrixClass .= ' is-horizontal';
-break;
-
-case 2:
-$matrixClass .= ' is-double';
-break;
-
-case 3:
-$matrixClass .= ' is-triple';
-break;
-
-case 4:
-$matrixClass .= ' is-quad';
-break;
-}
+$rowOffset = $wideMatrix ? 0 : 1;
 
 
 /*
@@ -76,8 +66,6 @@ rsort($availableYears, SORT_NUMERIC);
 $cardLatest = $availableYears
 ? max($availableYears)
 : $latestYear;
-
-$yearOptions = $availableYears;
 
 
 /*
@@ -102,7 +90,7 @@ $indicator['category']
 $cardPayload = json_encode([
 'latest' => $cardLatest,
 'available' => $availableYears,
-'years' => $yearOptions,
+'years' => $availableYears,
 ], JSON_THROW_ON_ERROR);
 
 $showCard = $preview
@@ -177,7 +165,7 @@ $unitLabel = $cardUnit === '%'
 
 /*
 |--------------------------------------------------------------------------
-| SPREADSHEET
+| OPTIONAL SPREADSHEET LINK
 |--------------------------------------------------------------------------
 */
 
@@ -202,8 +190,6 @@ PHP_URL_SCHEME
 |--------------------------------------------------------------------------
 */
 
-$regionalNames = array_slice($regions, 1);
-
 $chartValues = $indicator['values'];
 
 @endphp
@@ -222,7 +208,7 @@ $chartValues = $indicator['values'];
     ])
 
 
-    {{-- EXPANDED CARD / LIGHTBOX --}}
+    {{-- EXPANDED CARD --}}
 
     <dialog class="sic-lightbox" x-ref="chartDialog" aria-labelledby="{{ $cardId }}-expanded-title"
         x-on:click.self="$el.close()">

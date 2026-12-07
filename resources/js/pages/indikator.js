@@ -26,142 +26,10 @@ const yearOptions = (years = []) =>
     }));
 
 /* ==================================================
-   MASONRY LAYOUT
-================================================== */
-
-function mountMasonry(grid) {
-    if (!grid || typeof ResizeObserver === "undefined") {
-        return () => {};
-    }
-
-    // Hanya card utama, bukan card di dalam popup.
-
-    const cards = Array.from(grid.children).filter((element) =>
-        element.classList.contains("sic-card"),
-    );
-
-    if (!cards.length) {
-        return () => {};
-    }
-
-    let frame = null;
-
-    /*
-    |--------------------------------------------------------------------------
-    | MEASURE CARDS
-    |--------------------------------------------------------------------------
-    */
-
-    const layout = () => {
-        frame = null;
-
-        const style = getComputedStyle(grid);
-
-        const rowHeight =
-            parseFloat(style.getPropertyValue("--si-masonry-step")) || 8;
-
-        const gap =
-            parseFloat(style.getPropertyValue("--si-masonry-gap")) || 14;
-
-        // Baca seluruh ukuran sebelum menulis style.
-
-        const measurements = cards.map((card) => ({
-            card,
-
-            height: card.getClientRects().length
-                ? card.getBoundingClientRect().height
-                : 0,
-        }));
-
-        // Atur jumlah grid row setiap card.
-
-        measurements.forEach(({ card, height }) => {
-            if (!height) {
-                card.style.gridRowEnd = "";
-
-                return;
-            }
-
-            const span = Math.max(
-                1,
-
-                Math.ceil((height + gap) / rowHeight),
-            );
-
-            const nextValue = `span ${span}`;
-
-            if (card.style.gridRowEnd !== nextValue) {
-                card.style.gridRowEnd = nextValue;
-            }
-        });
-
-        grid.dataset.masonryReady = "true";
-    };
-
-    /*
-    |--------------------------------------------------------------------------
-    | SCHEDULE LAYOUT
-    |--------------------------------------------------------------------------
-    */
-
-    const schedule = () => {
-        if (frame !== null) {
-            return;
-        }
-
-        frame = requestAnimationFrame(layout);
-    };
-
-    /*
-    |--------------------------------------------------------------------------
-    | OBSERVE CARD SIZE
-    |--------------------------------------------------------------------------
-    */
-
-    const observer = new ResizeObserver(schedule);
-
-    cards.forEach((card) => {
-        observer.observe(card, {
-            box: "border-box",
-        });
-    });
-
-    // Initial layout.
-
-    schedule();
-
-    /*
-    |--------------------------------------------------------------------------
-    | CLEANUP
-    |--------------------------------------------------------------------------
-    */
-
-    return () => {
-        observer.disconnect();
-
-        if (frame !== null) {
-            cancelAnimationFrame(frame);
-
-            frame = null;
-        }
-
-        cards.forEach((card) => {
-            card.style.gridRowEnd = "";
-        });
-
-        delete grid.dataset.masonryReady;
-    };
-}
-
-/* ==================================================
    INDICATOR PAGE
 ================================================== */
 
 export default function indicatorPage() {
-    let cleanupMasonry = null;
-
-    let destroyed = false;
-
     return {
         query: "",
 
@@ -175,11 +43,7 @@ export default function indicatorPage() {
 
         syncTimer: null,
 
-        /*
-        |--------------------------------------------------------------------------
-        | INITIALIZATION
-        |--------------------------------------------------------------------------
-        */
+        /* Initialization */
 
         init() {
             const data = JSON.parse(this.$el.dataset.indicatorPage);
@@ -189,23 +53,9 @@ export default function indicatorPage() {
             this.globalYear = this.globalOptions[0]?.value ?? "";
 
             this.catalog = data.catalog ?? [];
-
-            // Tunggu Alpine selesai menginisialisasi card.
-
-            this.$nextTick(() => {
-                if (destroyed) {
-                    return;
-                }
-
-                cleanupMasonry = mountMasonry(this.$refs.masonryGrid);
-            });
         },
 
-        /*
-        |--------------------------------------------------------------------------
-        | SEARCH
-        |--------------------------------------------------------------------------
-        */
+        /* Search */
 
         matches(text) {
             return normalize(this.query)
@@ -213,21 +63,13 @@ export default function indicatorPage() {
                 .every((word) => normalize(text).includes(word));
         },
 
-        /*
-        |--------------------------------------------------------------------------
-        | VISIBLE INDICATOR COUNT
-        |--------------------------------------------------------------------------
-        */
+        /* Indicator count */
 
         get count() {
             return this.catalog.filter((text) => this.matches(text)).length;
         },
 
-        /*
-        |--------------------------------------------------------------------------
-        | GLOBAL YEAR
-        |--------------------------------------------------------------------------
-        */
+        /* Global year */
 
         setGlobalYear(value) {
             const year = String(value);
@@ -245,11 +87,7 @@ export default function indicatorPage() {
             this.synchronize();
         },
 
-        /*
-        |--------------------------------------------------------------------------
-        | SYNCHRONIZATION
-        |--------------------------------------------------------------------------
-        */
+        /* Synchronization */
 
         synchronize() {
             if (!this.globalYear) {
@@ -259,11 +97,7 @@ export default function indicatorPage() {
             this.$dispatch("indicator-year", this.globalYear);
         },
 
-        /*
-        |--------------------------------------------------------------------------
-        | SYNCHRONIZATION FEEDBACK
-        |--------------------------------------------------------------------------
-        */
+        /* Synchronization feedback */
 
         synchronizeWithFeedback() {
             this.synchronize();
@@ -279,18 +113,10 @@ export default function indicatorPage() {
             }, 2000);
         },
 
-        /*
-        |--------------------------------------------------------------------------
-        | CLEANUP
-        |--------------------------------------------------------------------------
-        */
+        /* Cleanup */
 
         destroy() {
-            destroyed = true;
-
             clearTimeout(this.syncTimer);
-
-            cleanupMasonry?.();
         },
     };
 }
@@ -303,37 +129,45 @@ export function indicatorCard() {
     return {
         selectedYear: "",
 
+        displayYear: "",
+
         available: [],
 
-        cardOptions: [],
-
-        unavailableYear: "",
-
-        /*
-        |--------------------------------------------------------------------------
-        | INITIALIZATION
-        |--------------------------------------------------------------------------
-        */
+        /* Initialization */
 
         init() {
             const data = JSON.parse(this.$el.dataset.indicatorCard);
 
             this.available = normalizeYears(data.available ?? []).map(String);
 
-            this.cardOptions = yearOptions(this.available);
-
             const initialYear = String(data.latest ?? "");
 
             this.selectedYear = this.available.includes(initialYear)
                 ? initialYear
                 : (this.available[0] ?? "");
+
+            this.displayYear = this.selectedYear;
         },
 
-        /*
-        |--------------------------------------------------------------------------
-        | INDIVIDUAL YEAR
-        |--------------------------------------------------------------------------
-        */
+        /* Year options */
+
+        get cardOptions() {
+            const years = [...this.available];
+
+            if (this.selectedYear && !years.includes(this.selectedYear)) {
+                years.push(this.selectedYear);
+            }
+
+            return yearOptions(years).map((option) => ({
+                ...option,
+
+                note: this.available.includes(option.value)
+                    ? ""
+                    : "Data tidak tersedia",
+            }));
+        },
+
+        /* Individual year */
 
         setYear(value) {
             const year = String(value);
@@ -344,32 +178,26 @@ export function indicatorCard() {
 
             this.selectedYear = year;
 
-            this.unavailableYear = "";
+            this.displayYear = year;
         },
 
-        /*
-        |--------------------------------------------------------------------------
-        | GLOBAL YEAR SYNCHRONIZATION
-        |--------------------------------------------------------------------------
-        */
+        /* Global year synchronization */
 
         syncYear(value) {
             const year = String(value);
 
-            if (!this.available.includes(year)) {
-                this.unavailableYear = year;
-
+            if (!/^\d{4}$/.test(year)) {
                 return;
             }
 
-            this.setYear(year);
+            this.selectedYear = year;
+
+            if (this.available.includes(year)) {
+                this.displayYear = year;
+            }
         },
 
-        /*
-        |--------------------------------------------------------------------------
-        | DATA AVAILABILITY
-        |--------------------------------------------------------------------------
-        */
+        /* Data availability */
 
         get hasData() {
             return this.available.includes(this.selectedYear);

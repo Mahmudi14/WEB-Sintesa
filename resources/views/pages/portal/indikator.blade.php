@@ -25,9 +25,9 @@ $indicators
     ], JSON_THROW_ON_ERROR) }}">
 
 
-    {{-- =========================================
+    {{-- =====================================
     PAGE HEADER
-    ========================================== --}}
+    ====================================== --}}
 
     <header class="si-heading">
 
@@ -93,9 +93,9 @@ $indicators
     @if (count($indicators) > 0)
 
 
-    {{-- =====================================
-    SEARCH & GLOBAL CONTROLS
-    ====================================== --}}
+    {{-- =================================
+    SEARCH AND GLOBAL CONTROLS
+    ================================== --}}
 
     <div class="si-toolbar">
 
@@ -128,8 +128,8 @@ $indicators
             {{-- SYNCHRONIZE --}}
 
             <button type="button" class="si-sync" x-on:click="synchronizeWithFeedback()"
-                x-bind:data-synced="syncFeedback ? 'true' : 'false'" title="Samakan tahun semua indikator"
-                aria-label="Samakan tahun semua indikator">
+                x-bind:data-synced="syncFeedback ? 'true' : 'false'" title="Sinkronkan tahun indikator"
+                aria-label="Sinkronkan tahun indikator">
 
                 <svg x-show="!syncFeedback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -148,11 +148,9 @@ $indicators
 
                 </svg>
 
-                <span x-text="
-                            syncFeedback
-                                ? 'Tersinkron'
-                                : 'Sinkronkan'
-                        ">
+                <span x-text="syncFeedback
+                            ? 'Tersinkron'
+                            : 'Sinkronkan'">
 
                     Sinkronkan
 
@@ -160,11 +158,10 @@ $indicators
 
             </button>
 
-            <div class="si-sr-only" role="status" x-text="
-                        syncFeedback
-                            ? 'Tahun seluruh indikator telah disamakan.'
-                            : ''
-                    ">
+            <div class="si-sr-only" role="status" x-text="syncFeedback
+                        ? 'Indikator dengan tahun yang tersedia telah disinkronkan.'
+                        : ''">
+
             </div>
 
         </div>
@@ -172,12 +169,11 @@ $indicators
     </div>
 
 
+    {{-- =================================
+    INDICATOR GRID
+    ================================== --}}
 
-    {{-- =========================================
-    INDICATOR MASONRY GRID
-    ========================================== --}}
-
-    <div class="si-grid mt-4" x-ref="masonryGrid" data-indicator-masonry>
+    <div class="si-grid mt-4">
 
         @foreach ($indicators as $indicator)
 
@@ -188,10 +184,9 @@ $indicators
     </div>
 
 
-
-    {{-- =====================================
+    {{-- =================================
     SEARCH EMPTY STATE
-    ====================================== --}}
+    ================================== --}}
 
     <div class="si-empty" x-cloak x-show="count === 0">
 
@@ -215,9 +210,9 @@ $indicators
     @else
 
 
-    {{-- =====================================
+    {{-- =================================
     DATABASE EMPTY STATE
-    ====================================== --}}
+    ================================== --}}
 
     <div class="si-empty si-database-empty mt-4" role="status">
 

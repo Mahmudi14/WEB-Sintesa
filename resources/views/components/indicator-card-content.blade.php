@@ -33,9 +33,14 @@ YEAR AND CHART CONTROLS
 
 <div class="sic-controls">
 
-    <span class="sic-control-label">
-        Tahun Data
-    </span>
+    <div class="sic-control-information">
+
+        <span class="sic-control-label">
+            Tahun Data
+        </span>
+
+    </div>
+
 
     <div class="sic-control-actions">
 
@@ -84,214 +89,70 @@ YEAR AND CHART CONTROLS
 </div>
 
 
-{{-- GLOBAL YEAR INFORMATION --}}
-
-@if (!$preview && !$expanded)
-
-<div class="sic-year-notice" x-cloak x-show="unavailableYear">
-
-    <span>
-
-        Data tahun
-        <strong x-text="unavailableYear"></strong>
-        belum tersedia.
-
-        Menampilkan tahun
-        <strong x-text="selectedYear"></strong>.
-
-    </span>
-
-</div>
-
-@endif
-
-
 {{-- =========================================
 STATISTICAL DATA
 ========================================== --}}
 
-@foreach ($chartValues as $year => $rows)
 
-<div class="sic-data" x-cloak x-show="selectedYear === '{{ $year }}'">
+<div class="sic-chart-area">
 
+    <div class="sic-chart-content" x-bind:class="!hasData ? 'is-unavailable' : ''"
+        x-bind:aria-hidden="(!hasData).toString()" x-bind:inert="!hasData">
 
-    {{-- =================================
-    PROVINCE SUMMARY
-    ================================== --}}
+        @foreach ($chartValues as $year => $rows)
 
-    <section class="sic-province">
-
-        <div class="sic-province-head">
-
-            <span>
-                {{ $regions[0] ?? 'Provinsi Sulawesi Barat' }}
-            </span>
-
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
-                stroke-linejoin="round" aria-hidden="true">
-
-                <path d="M4 19V5m0 14h16M8 15l4-4 3 2 5-6" />
-
-            </svg>
-
-        </div>
+        <div class="sic-data {{ $wideMatrix ? 'is-wide' : '' }}" x-cloak x-show="displayYear === '{{ $year }}'">
 
 
-        <div class="{{ $provinceClass }}" style="--sic-columns: {{ $provinceColumns }};">
 
-            @foreach ($series as $index => $item)
+            {{-- =================================
+            PROVINCE SUMMARY
+            FOR 1–4 SERIES
+            ================================== --}}
 
-            @php
-            $provinceValue = $rows[0][$index] ?? null;
-            @endphp
+            @unless ($wideMatrix)
 
-            <div class="sic-province-stat">
+            <section class="sic-province">
 
-                <div class="sic-province-value">
+                <div class="sic-province-head">
 
-                    {{ $format($provinceValue) }}
+                    <span>
+                        {{ $regions[0] ?? 'Provinsi Sulawesi Barat' }}
+                    </span>
 
-                    @if ($provinceValue !== null)
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
 
-                    <small>{{ $cardUnit }}</small>
+                        <path d="M4 19V5m0 14h16M8 15l4-4 3 2 5-6" />
 
-                    @endif
+                    </svg>
 
                 </div>
 
-                <div class="sic-province-series">
 
-                    <i style="--sic-color: {{ $item['color'] }};"></i>
+                <div class="sic-province-grid" style="--sic-columns: {{ $provinceColumns }};">
 
-                    <span>{{ $item['name'] }}</span>
+                    @foreach ($series as $index => $item)
 
-                </div>
+                    @php
+                    $provinceValue = $rows[0][$index] ?? null;
+                    @endphp
 
-            </div>
+                    <div class="sic-province-stat">
 
-            @endforeach
+                        <div class="sic-province-value">
 
-        </div>
+                            {{ $format($provinceValue) }}
 
-    </section>
+                            @if ($provinceValue !== null)
 
+                            <small>{{ $cardUnit }}</small>
 
-    {{-- =================================
-    GROUPED CHART: 5–10 SERIES
-    ================================== --}}
-
-    @if ($groupedChart)
-
-    <div class="sic-grouped-chart" role="group"
-        aria-label="Perbandingan antarwilayah {{ $cardTitle }} tahun {{ $year }}">
-
-        @foreach ($regionalNames as $regionIndex => $region)
-
-        <section class="sic-grouped-region">
-
-            <h3 class="sic-grouped-region-name">
-                {{ $region }}
-            </h3>
-
-            <div class="sic-grouped-series">
-
-                @foreach ($series as $index => $item)
-
-                @php
-
-                $value = $rows[$regionIndex + 1][$index]
-                ?? null;
-
-                $width = $barWidth($value);
-
-                $formattedValue = $format($value);
-
-                $tooltip = $region . ' · '
-                . $item['name'] . ': '
-                . $formattedValue . ' '
-                . $cardUnit;
-
-                @endphp
-
-                <div class="sic-grouped-row" title="{{ $tooltip }}">
-
-                    {{-- SERIES NAME --}}
-
-                    <div class="sic-grouped-label">
-
-                        <i style="--sic-color: {{ $item['color'] }};"></i>
-
-                        <span>{{ $item['name'] }}</span>
-
-                    </div>
-
-
-                    {{-- BAR --}}
-
-                    <div class="sic-track" aria-hidden="true">
-
-                        <div class="sic-fill" style="--sic-color: {{ $item['color'] }}; width: {{ $width }}%;">
+                            @endif
 
                         </div>
 
-                    </div>
-
-
-                    {{-- VALUE --}}
-
-                    <span class="sic-grouped-value">
-                        {{ $formattedValue }}
-                    </span>
-
-                </div>
-
-                @endforeach
-
-            </div>
-
-        </section>
-
-        @endforeach
-
-    </div>
-
-
-    {{-- =================================
-    MATRIX CHART: 1–4 SERIES
-    ================================== --}}
-
-    @else
-
-    <div class="sic-chart-scroll" tabindex="0" role="region" aria-label="Grafik {{ $cardTitle }} tahun {{ $year }}">
-
-        <table class="{{ $matrixClass }}">
-
-            <caption class="sic-sr-only">
-
-                {{ $cardTitle }},
-                tahun {{ $year }},
-                satuan {{ $unitLabel }}
-
-            </caption>
-
-
-            {{-- TABLE HEADER --}}
-
-            <thead>
-
-                <tr>
-
-                    <th scope="col" class="sic-region-col">
-
-                        Kabupaten
-
-                    </th>
-
-                    @foreach ($series as $item)
-
-                    <th scope="col">
-
-                        <div class="sic-series-head">
+                        <div class="sic-province-series">
 
                             <i style="--sic-color: {{ $item['color'] }};"></i>
 
@@ -299,101 +160,181 @@ STATISTICAL DATA
 
                         </div>
 
-                    </th>
+                    </div>
 
                     @endforeach
 
-                </tr>
+                </div>
 
-            </thead>
+            </section>
+
+            @endunless
 
 
-            {{-- TABLE BODY --}}
+            {{-- =================================
+            RESPONSIVE MATRIX CHART
+            ================================== --}}
 
-            <tbody>
+            <div class="sic-chart-scroll" tabindex="0" role="region"
+                aria-label="Grafik {{ $cardTitle }} tahun {{ $year }}">
 
-                @foreach ($regionalNames as $regionIndex => $region)
+                <table class="{{ $matrixClass }}" style="--sic-table-min: {{ $tableMinWidth }}px;">
 
-                <tr>
+                    <caption class="sic-sr-only">
 
-                    <th scope="row" class="sic-region-name">
+                        {{ $cardTitle }},
+                        tahun {{ $year }},
+                        satuan {{ $unitLabel }}
 
-                        {{ $region }}
+                    </caption>
 
-                    </th>
 
-                    @foreach ($series as $index => $item)
+                    {{-- TABLE HEADER --}}
 
-                    @php
+                    <thead>
 
-                    $value = $rows[$regionIndex + 1][$index]
-                    ?? null;
+                        <tr>
 
-                    $width = $barWidth($value);
+                            <th scope="col" class="sic-region-col">
 
-                    $formattedValue = $format($value);
+                                {{ $wideMatrix ? 'Wilayah' : 'Kabupaten' }}
 
-                    $tooltip = $region . ' · '
-                    . $item['name'] . ': '
-                    . $formattedValue . ' '
-                    . $cardUnit;
+                            </th>
 
-                    @endphp
+                            @foreach ($series as $item)
 
-                    <td title="{{ $tooltip }}">
+                            <th scope="col">
 
-                        <div class="sic-cell">
+                                <div class="sic-series-head">
 
-                            <span class="sic-cell-value">
-                                {{ $formattedValue }}
-                            </span>
+                                    <i style="--sic-color: {{ $item['color'] }};"></i>
 
-                            <div class="sic-track" aria-hidden="true">
-
-                                <div class="sic-fill" style="--sic-color: {{ $item['color'] }}; width: {{ $width }}%;">
+                                    <span>
+                                        {{ $item['name'] }}
+                                    </span>
 
                                 </div>
 
-                            </div>
+                            </th>
 
-                        </div>
+                            @endforeach
 
-                    </td>
+                        </tr>
 
-                    @endforeach
+                    </thead>
 
-                </tr>
 
-                @endforeach
+                    {{-- TABLE BODY --}}
 
-            </tbody>
+                    <tbody>
 
-        </table>
+                        @foreach ($tableRegions as $regionIndex => $region)
+
+                        @php
+
+                        $dataIndex = $regionIndex + $rowOffset;
+
+                        $isProvince = $wideMatrix
+                        && $dataIndex === 0;
+
+                        $rowClass = $isProvince
+                        ? 'sic-province-row'
+                        : '';
+
+                        @endphp
+
+                        <tr class="{{ $rowClass }}">
+
+                            <th scope="row" class="sic-region-name">
+
+                                {{ $region }}
+
+                            </th>
+
+
+                            @foreach ($series as $index => $item)
+
+                            @php
+
+                            $value = $rows[$dataIndex][$index]
+                            ?? null;
+
+                            $width = $barWidth($value);
+
+                            $formattedValue = $format($value);
+
+                            $tooltip = $region . ' · '
+                            . $item['name'] . ': '
+                            . ($value === null
+                            ? 'Nilai belum tersedia'
+                            : $formattedValue . ' ' . $cardUnit);
+
+                            @endphp
+
+                            <td title="{{ $tooltip }}">
+
+                                <div class="sic-cell">
+
+                                    <span class="sic-cell-value">
+
+                                        {{ $formattedValue }}
+
+                                    </span>
+
+                                    <div class="sic-track" aria-hidden="true">
+
+                                        <div class="sic-fill"
+                                            style="--sic-color: {{ $item['color'] }}; width: {{ $width }}%;">
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            @endforeach
+
+                        </tr>
+
+                        @endforeach
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        @endforeach
 
     </div>
 
-    @endif
+
+    {{-- =====================================
+    EMPTY STATE
+    ====================================== --}}
+
+    <div class="sic-empty" x-cloak x-show="!hasData" role="status">
+
+        <x-icon name="indicator" />
+
+        <strong>
+            Data tidak tersedia
+        </strong>
+
+        <p>
+            Belum terdapat data untuk tahun
+            <span x-text="selectedYear"></span>.
+        </p>
+
+    </div>
 
 </div>
 
-@endforeach
-
-
-{{-- =========================================
-EMPTY STATE
-========================================== --}}
-
-<div class="sic-empty" x-cloak x-show="!hasData">
-
-    <x-icon name="indicator" />
-
-    <strong>Data belum tersedia</strong>
-
-    <p>
-        Belum terdapat data untuk tahun yang dipilih.
-    </p>
-
-</div>
 
 
 {{-- =========================================
@@ -414,9 +355,10 @@ CARD FOOTER
 
     </div>
 
-    <div class="sic-actions">
 
-        @if ($hasSpreadsheet)
+    @if ($hasSpreadsheet)
+
+    <div class="sic-actions">
 
         <a class="sic-data-link" href="{{ $spreadsheetUrl }}" target="_blank" rel="noopener noreferrer"
             aria-label="Lihat data {{ $cardTitle }}">
@@ -436,18 +378,8 @@ CARD FOOTER
 
         </a>
 
-        @else
-
-        <span class="sic-data-link is-disabled" aria-disabled="true">
-
-            <x-icon name="table" />
-
-            Link Belum Tersedia
-
-        </span>
-
-        @endif
-
     </div>
+
+    @endif
 
 </footer>
