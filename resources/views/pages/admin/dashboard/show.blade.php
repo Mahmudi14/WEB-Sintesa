@@ -189,7 +189,8 @@ $columnCount = 2 + (int) $hasPeriod + count($dimensions) + count($series);
 
                             @foreach ($series as $item)
                             <td class="ai-right">
-                                {{ \App\Services\DashboardData::format($values[$row->id][$item->id] ?? null) }}
+                                {{ \App\Services\Statistics\DashboardData::format($row['values'][$item['key']] ?? null)
+                                }}
                             </td>
                             @endforeach
                         </tr>

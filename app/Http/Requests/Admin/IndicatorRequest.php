@@ -26,13 +26,14 @@ class IndicatorRequest extends FormRequest
 
         $rules = [
             'name' => 'required|string|max:255',
-            'short' => ['required', 'string', 'max:30', $unique],
+            'short' => ['bail', 'required', 'string', 'max:30', $unique],
             'category' => 'required|string|max:100',
             'unit' => 'required|string|max:50',
             'source' => 'required|string|max:255',
             'description' => 'nullable|string|max:10000',
 
             'spreadsheet_url' => [
+                'bail',
                 'nullable',
                 'string',
                 'url:https',

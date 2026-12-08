@@ -128,7 +128,7 @@ class IndicatorController extends Controller
 
         return $this->detail(
             $indicator,
-            "{$changed} sel diperbarui. Publikasikan ulang untuk menampilkan perubahan.",
+            "{$changed} sel berhasil diperbarui.",
             'data',
             $year
         );
