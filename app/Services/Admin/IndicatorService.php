@@ -5,14 +5,15 @@ namespace App\Services\Admin;
 use App\Models\Indicator;
 use App\Services\Statistics\IndicatorData;
 use App\Services\Excel\IndicatorExcel;
+use App\Services\ImportPreviewService;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class IndicatorService
 {
     public function __construct(
-        protected IndicatorExcel $indicatorExcel
+        protected IndicatorExcel $indicatorExcel,
+        protected ImportPreviewService $importPreviewService
     ) {}
 
     public function options(): array
@@ -163,14 +164,30 @@ class IndicatorService
 
     public function create(
         array $metadata,
-        ?string $filePath = null
+        ?string $filePath,
+        Session $session,
+        string $userId
     ): array {
-        return DB::transaction(function () use ($metadata, $filePath) {
+        return DB::transaction(function () use (
+            $metadata,
+            $filePath,
+            $session,
+            $userId
+        ) {
             $indicator = Indicator::create($metadata)->refresh();
 
             $preview = $filePath
                 ? $this->indicatorExcel->preview($indicator, $filePath)
                 : null;
+
+            if ($preview !== null) {
+                $this->importPreviewService->remember(
+                    $session,
+                    $indicator,
+                    $preview,
+                    $userId
+                );
+            }
 
             return [$indicator, $preview];
         });
@@ -281,76 +298,7 @@ class IndicatorService
         });
     }
 
-    public function rememberPreview(
-        Session $session,
-        Indicator $indicator,
-        array $preview,
-        string $userId
-    ): void {
-        $preview['token'] = Str::random(48);
-        $preview['user_id'] = $userId;
 
-        $session->put(
-            $this->previewKey($indicator),
-            $preview
-        );
-    }
-
-    public function activePreview(
-        Session $session,
-        Indicator $indicator,
-        string $userId
-    ): ?array {
-        $preview = $session->get(
-            $this->previewKey($indicator)
-        );
-
-        if (
-            ! is_array($preview) ||
-            ($preview['expires'] ?? 0) < time() ||
-            (int) ($preview['indicator_id'] ?? 0) !== (int) $indicator->id ||
-            (int) ($preview['revision'] ?? -1) !== $indicator->revision ||
-            (string) ($preview['user_id'] ?? '') !== $userId
-        ) {
-            return null;
-        }
-
-        return $preview;
-    }
-
-    public function requirePreview(
-        Session $session,
-        Indicator $indicator,
-        string $userId,
-        string $token
-    ): array {
-        $preview = $this->activePreview(
-            $session,
-            $indicator,
-            $userId
-        );
-
-        if (
-            ! $preview ||
-            ! is_string($preview['token'] ?? null) ||
-            ! hash_equals($preview['token'], $token)
-        ) {
-            IndicatorData::fail(
-                'Preview import tidak tersedia, telah berubah, atau kedaluwarsa. Upload ulang file.'
-            );
-        }
-
-        return $preview;
-    }
-
-    public function clearPreview(
-        Session $session,
-        Indicator $indicator
-    ): void {
-        $session->forget(
-            $this->previewKey($indicator)
-        );
-    }
 
     public function previewImport(
         Session $session,
@@ -358,14 +306,12 @@ class IndicatorService
         string $filePath,
         string $userId
     ): void {
-        $this->clearPreview($session, $indicator);
-
         $preview = $this->indicatorExcel->preview(
             $indicator,
             $filePath
         );
 
-        $this->rememberPreview(
+        $this->importPreviewService->remember(
             $session,
             $indicator,
             $preview,
@@ -506,10 +452,5 @@ class IndicatorService
         }
 
         return $table;
-    }
-
-    private function previewKey(Indicator $indicator): string
-    {
-        return 'indicator_import_' . $indicator->id;
     }
 }

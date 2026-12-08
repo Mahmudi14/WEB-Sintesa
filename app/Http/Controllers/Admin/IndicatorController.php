@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\IndicatorRequest;
 use App\Models\Indicator;
 use App\Services\Admin\IndicatorService;
-use App\Services\IndicatorExcel;
+use App\Services\Excel\IndicatorExcel;
+use App\Services\ImportPreviewService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,7 +17,8 @@ class IndicatorController extends Controller
 {
     public function __construct(
         protected IndicatorService $indicatorService,
-        protected IndicatorExcel $indicatorExcel
+        protected IndicatorExcel $indicatorExcel,
+        protected ImportPreviewService $importPreviewService
     ) {}
 
     public function index(Request $request): View
@@ -45,7 +47,9 @@ class IndicatorController extends Controller
     {
         [$indicator, $preview] = $this->indicatorService->create(
             $request->metadata(),
-            $request->file('file')?->getPathname()
+            $request->file('file')?->getPathname(),
+            $request->session(),
+            (string) $request->user()->getAuthIdentifier()
         );
 
         if (! $preview) {
@@ -54,13 +58,6 @@ class IndicatorController extends Controller
                 'Tabel berhasil dibuat. Data Excel dapat ditambahkan kemudian.'
             );
         }
-
-        $this->indicatorService->rememberPreview(
-            $request->session(),
-            $indicator,
-            $preview,
-            (string) $request->user()->getAuthIdentifier()
-        );
 
         return $this->detail(
             $indicator,
@@ -74,7 +71,7 @@ class IndicatorController extends Controller
         Request $request,
         Indicator $indicator
     ): View {
-        $preview = $this->indicatorService->activePreview(
+        $preview = $this->importPreviewService->active(
             $request->session(),
             $indicator,
             (string) $request->user()->getAuthIdentifier()
@@ -199,7 +196,7 @@ class IndicatorController extends Controller
             'revision' => 'required|integer|min:0',
         ]);
 
-        $preview = $this->indicatorService->requirePreview(
+        $preview = $this->importPreviewService->requirePreview(
             $request->session(),
             $indicator,
             (string) $request->user()->getAuthIdentifier(),
@@ -226,7 +223,7 @@ class IndicatorController extends Controller
             (int) $validated['revision']
         );
 
-        $this->indicatorService->clearPreview(
+        $this->importPreviewService->clear(
             $request->session(),
             $indicator
         );
@@ -243,7 +240,7 @@ class IndicatorController extends Controller
         Request $request,
         Indicator $indicator
     ): RedirectResponse {
-        $this->indicatorService->clearPreview(
+        $this->importPreviewService->clear(
             $request->session(),
             $indicator
         );
@@ -304,7 +301,7 @@ class IndicatorController extends Controller
             $this->revision($request)
         );
 
-        $this->indicatorService->clearPreview(
+        $this->importPreviewService->clear(
             $request->session(),
             $indicator
         );

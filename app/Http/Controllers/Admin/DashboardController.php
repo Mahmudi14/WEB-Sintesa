@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DashboardRequest;
 use App\Models\DashboardDataset;
 use App\Services\Admin\DashboardService;
-use App\Services\DashboardExcel;
+use App\Services\Excel\DashboardExcel;
+use App\Services\ImportPreviewService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -17,7 +18,8 @@ class DashboardController extends Controller
 {
     public function __construct(
         protected DashboardService $dashboardService,
-        protected DashboardExcel $dashboardExcel
+        protected DashboardExcel $dashboardExcel,
+        protected ImportPreviewService $importPreviewService
     ) {}
 
     public function index(Request $request): View
@@ -93,7 +95,7 @@ class DashboardController extends Controller
 
         return view(
             'pages.admin.dashboard.show',
-            $this->DashboardService->getShowData(
+            $this->dashboardService->getShowData(
                 $dataset,
                 $tab,
                 $input
@@ -105,7 +107,7 @@ class DashboardController extends Controller
         DashboardRequest $request,
         DashboardDataset $dataset
     ): RedirectResponse {
-        $this->DashboardService->update(
+        $this->dashboardService->update(
             $dataset,
             $request->metadata(),
             (int) $request->validated('revision')
@@ -137,7 +139,7 @@ class DashboardController extends Controller
             'file' => DashboardRequest::fileRules(),
         ]);
 
-        $this->DashboardService->previewImport(
+        $this->dashboardService->previewImport(
             $request->session(),
             $dataset,
             $request->file('file')->getPathname(),
@@ -156,7 +158,7 @@ class DashboardController extends Controller
         Request $request,
         DashboardDataset $dataset
     ): View|RedirectResponse {
-        $preview = $this->DashboardService->activePreview(
+        $preview = $this->importPreviewService->active(
             $request->session(),
             $dataset,
             (string) $request->user()->getAuthIdentifier()
@@ -187,7 +189,7 @@ class DashboardController extends Controller
             'confirm.accepted' => 'Setujui hasil preview sebelum menyimpan dataset.',
         ]);
 
-        $this->DashboardService->commitImport(
+        $this->dashboardService->commitImport(
             $request->session(),
             $dataset,
             (string) $request->user()->getAuthIdentifier(),
@@ -208,7 +210,7 @@ class DashboardController extends Controller
             'token' => 'required|string|size:48',
         ]);
 
-        $this->DashboardService->cancelImport(
+        $this->importPreviewService->cancel(
             $request->session(),
             $dataset,
             $validated['token']
@@ -231,13 +233,13 @@ class DashboardController extends Controller
 
         $archived = (bool) $validated['archived'];
 
-        $this->DashboardService->archive(
+        $this->dashboardService->archive(
             $dataset,
             $archived,
             (int) $validated['revision']
         );
 
-        $this->DashboardService->clearPreview(
+        $this->importPreviewService->clear(
             $request->session(),
             $dataset
         );
@@ -259,12 +261,12 @@ class DashboardController extends Controller
             'revision' => 'required|integer|min:0',
         ]);
 
-        $this->DashboardService->delete(
+        $this->dashboardService->delete(
             $dataset,
             (int) $validated['revision']
         );
 
-        $this->DashboardService->clearPreview(
+        $this->importPreviewService->clear(
             $request->session(),
             $dataset
         );

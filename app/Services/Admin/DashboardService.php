@@ -6,18 +6,18 @@ use App\Models\DashboardDataset;
 use App\Services\Statistics\DashboardAnalyzer;
 use App\Services\Statistics\DashboardData;
 use App\Services\Excel\DashboardExcel;
+use App\Services\ImportPreviewService;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class DashboardService
 {
     public function __construct(
         protected DashboardExcel $dashboardExcel,
-        protected DashboardAnalyzer $dashboardAnalyzer
+        protected DashboardAnalyzer $dashboardAnalyzer,
+        protected ImportPreviewService $importPreviewService
     ) {}
 
     public function options(): array
@@ -181,7 +181,7 @@ class DashboardService
                         $filePath
                     );
 
-                    $this->rememberPreview(
+                    $this->importPreviewService->remember(
                         $session,
                         $dataset,
                         $preview,
@@ -250,7 +250,7 @@ class DashboardService
             $filePath
         );
 
-        $this->rememberPreview(
+        $this->importPreviewService->remember(
             $session,
             $dataset,
             $preview,
@@ -258,38 +258,6 @@ class DashboardService
         );
     }
 
-    public function activePreview(
-        Session $session,
-        DashboardDataset $dataset,
-        string $userId
-    ): ?array {
-        $token = $session->get(
-            $this->previewSessionKey($dataset)
-        );
-
-        if (! is_string($token)) {
-            return null;
-        }
-
-        $preview = Cache::store('file')->get(
-            $this->previewCacheKey($token)
-        );
-
-        if (
-            ! is_array($preview) ||
-            $dataset->archived ||
-            ($preview['expires'] ?? 0) <= time() ||
-            (int) ($preview['dataset_id'] ?? 0) !== (int) $dataset->id ||
-            (int) ($preview['revision'] ?? -1) !== (int) $dataset->revision ||
-            ($preview['user_id'] ?? '') !== $userId ||
-            ! is_string($preview['token'] ?? null) ||
-            ! hash_equals($preview['token'], $token)
-        ) {
-            return null;
-        }
-
-        return $preview;
-    }
 
     public function commitImport(
         Session $session,
@@ -297,17 +265,12 @@ class DashboardService
         string $userId,
         string $token
     ): void {
-        $preview = $this->activePreview(
+        $preview = $this->importPreviewService->requirePreview(
             $session,
             $dataset,
-            $userId
+            $userId,
+            $token
         );
-
-        if (! $preview || ! hash_equals($preview['token'], $token)) {
-            DashboardData::fail(
-                'Preview tidak tersedia atau telah kedaluwarsa. Lakukan import ulang.'
-            );
-        }
 
         DB::transaction(function () use ($dataset, $preview) {
             $table = $this->locked(
@@ -321,43 +284,10 @@ class DashboardService
             DashboardData::apply($table, $preview);
         });
 
-        $this->clearPreview($session, $dataset);
-    }
-
-    public function cancelImport(
-        Session $session,
-        DashboardDataset $dataset,
-        string $token
-    ): void {
-        $activeToken = $session->get(
-            $this->previewSessionKey($dataset)
+        $this->importPreviewService->clear(
+            $session,
+            $dataset
         );
-
-        if (
-            ! is_string($activeToken) ||
-            ! hash_equals($activeToken, $token)
-        ) {
-            DashboardData::fail(
-                'Preview telah berubah. Muat ulang halaman.'
-            );
-        }
-
-        $this->clearPreview($session, $dataset);
-    }
-
-    public function clearPreview(
-        Session $session,
-        DashboardDataset $dataset
-    ): void {
-        $token = $session->pull(
-            $this->previewSessionKey($dataset)
-        );
-
-        if (is_string($token)) {
-            Cache::store('file')->forget(
-                $this->previewCacheKey($token)
-            );
-        }
     }
 
     public function archive(
@@ -387,43 +317,6 @@ class DashboardService
         );
     }
 
-    private function rememberPreview(
-        Session $session,
-        DashboardDataset $dataset,
-        array $preview,
-        string $userId
-    ): void {
-        $token = Str::random(48);
-
-        $ttl = (int) config(
-            'sintesa_dashboard.import.preview_ttl',
-            1800
-        );
-
-        $preview['token'] = $token;
-        $preview['user_id'] = $userId;
-        $preview['expires'] = time() + $ttl;
-
-        $cache = Cache::store('file');
-
-        if (! $cache->put($this->previewCacheKey($token), $preview, $ttl)) {
-            DashboardData::fail(
-                'Preview tidak dapat disimpan. Silakan coba kembali.'
-            );
-        }
-
-        $sessionKey = $this->previewSessionKey($dataset);
-        $oldToken = $session->get($sessionKey);
-
-        if (is_string($oldToken)) {
-            $cache->forget(
-                $this->previewCacheKey($oldToken)
-            );
-        }
-
-        $session->put($sessionKey, $token);
-    }
-
     private function locked(
         DashboardDataset $dataset,
         int $revision,
@@ -442,15 +335,5 @@ class DashboardService
         }
 
         return $table;
-    }
-
-    private function previewSessionKey(DashboardDataset $dataset): string
-    {
-        return 'dashboard_import_' . $dataset->id;
-    }
-
-    private function previewCacheKey(string $token): string
-    {
-        return 'sintesa-dashboard-preview-' . $token;
     }
 }
