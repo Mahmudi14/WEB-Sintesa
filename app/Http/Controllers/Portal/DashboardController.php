@@ -3,26 +3,21 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
-use App\Models\DashboardDataset;
+use App\Services\Portal\DashboardService;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    // Halaman dashboard statistik
-    public function index(): View
-    {
-        $datasets = DashboardDataset::query()
-            ->published()
-            ->orderBy('category')
-            ->orderBy('name')
-            ->orderBy('id')
-            ->get([
-                'id',
-                'name',
-                'category',
-                'unit',
-            ]);
+    public function __construct(
+        protected DashboardService $dashboardService
+    ) {}
 
-        return view('pages.portal.dashboard', compact('datasets'));
+    public function index(Request $request): View
+    {
+        return view(
+            'pages.portal.dashboard',
+            $this->dashboardService->getIndexData($request->query())
+        );
     }
 }

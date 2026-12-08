@@ -242,7 +242,8 @@ class DashboardController extends Controller
 
         return $this->detail(
             $dataset,
-            'Dataset berhasil dipublikasikan.'
+            'Dataset berhasil dipublikasikan.',
+            'metadata'
         );
     }
 

@@ -30,34 +30,14 @@ class DashboardService
 
     public function getIndexData(array $filters = []): array
     {
-        $query = DashboardDataset::query();
-
-        $search = trim($filters['q'] ?? '');
-
-        if ($search !== '') {
-            $query->where(fn($query) => $query
-                ->where('name', 'like', "%{$search}%")
-                ->orWhere('category', 'like', "%{$search}%"));
-        }
-
-        if (! empty($filters['category'])) {
-            $query->where('category', $filters['category']);
-        }
-
-        match ($filters['status'] ?? null) {
-            'draft' => $query
-                ->where('archived', false)
-                ->whereNull('published_at'),
-
-            'published' => $query->published(),
-
-            'archived' => $query->where('archived', true),
-
-            default => null,
-        };
-
-        $datasets = $query
-            ->select('dashboard_datasets.*')
+        $datasets = DashboardDataset::query()
+            ->select([
+                'id',
+                'name',
+                'category',
+                'archived',
+                'published_at',
+            ])
             ->selectSub(
                 DB::table('dashboard_observations')
                     ->selectRaw('MIN(year)')
@@ -72,15 +52,41 @@ class DashboardService
             )
             ->orderBy('name')
             ->orderBy('id')
-            ->paginate(20)
-            ->withQueryString();
+            ->get();
 
-        $totalDatasets = DashboardDataset::count();
+        $catalog = $datasets->map(function ($dataset) {
+            $status = match (true) {
+                $dataset->archived => 'archived',
+                $dataset->published_at !== null => 'published',
+                default => 'draft',
+            };
 
-        return array_merge(
-            $this->options(),
-            compact('datasets', 'totalDatasets')
-        );
+            $period = match (true) {
+                $dataset->min_year === null => '—',
+                $dataset->min_year == $dataset->max_year => (string) $dataset->min_year,
+                default => "{$dataset->min_year}–{$dataset->max_year}",
+            };
+
+            return [
+                'id' => $dataset->id,
+                'name' => $dataset->name,
+                'category' => $dataset->category,
+                'period' => $period,
+                'status' => $status,
+                'statusLabel' => match ($status) {
+                    'published' => 'Dipublikasikan',
+                    'archived' => 'Diarsipkan',
+                    default => 'Draft',
+                },
+                'url' => route('admin.dashboard.show', $dataset),
+            ];
+        })->values()->all();
+
+        return array_merge($this->options(), [
+            'catalog' => $catalog,
+            'totalDatasets' => count($catalog),
+            'initialFilters' => $filters,
+        ]);
     }
 
     public function getShowData(
@@ -319,16 +325,14 @@ class DashboardService
         );
     }
 
-    public function publish(DashboardDataset $dataset, int $revision): void
-    {
+    public function publish(
+        DashboardDataset $dataset,
+        int $revision
+    ): void {
         DB::transaction(function () use ($dataset, $revision) {
-            $table = $this->locked(
-                $dataset,
-                $revision,
-                activeOnly: true
-            );
+            $table = $this->locked($dataset, $revision);
 
-            if ($table->published_at !== null) {
+            if (! $table->archived && $table->published_at !== null) {
                 return;
             }
 
@@ -340,6 +344,7 @@ class DashboardService
             }
 
             $table->forceFill([
+                'archived' => false,
                 'published_at' => now(),
                 'revision' => $table->revision + 1,
             ])->save();
@@ -348,8 +353,7 @@ class DashboardService
 
     public function canPublish(DashboardDataset $dataset): bool
     {
-        return ! $dataset->archived
-            && $dataset->published_at === null
+        return ($dataset->archived || $dataset->published_at === null)
             && $this->hasValues($dataset);
     }
 

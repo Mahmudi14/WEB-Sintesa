@@ -10,14 +10,15 @@ $columnCount = 3 + (int) $hasPeriod + count($dimensions) + count($series);
 
 <section class="ai-page" x-data="{ importOpen: @js($errors->has('file')) }">
 
-    <a class="ai-back" href="{{ route('admin.dashboard.index') }}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-            stroke-linejoin="round" aria-hidden="true">
-            <path d="m12 19-7-7 7-7M5 12h14" />
-        </svg>
+    <div class="ai-crumb">
+        <a href="{{ route('admin.dashboard.index') }}">
+            Dashboard Statistik
+        </a>
 
-        <span>Kembali ke Dashboard Statistik</span>
-    </a>
+        <x-icon name="chevron-right" />
+
+        <span>Detail Dataset</span>
+    </div>
 
     <header class="ai-hero">
         <div>
@@ -73,13 +74,17 @@ $columnCount = 3 + (int) $hasPeriod + count($dimensions) + count($series);
         )
         );
 
-        $showYear = $selectedYear === null;
-
         $columnCount = 2
-        + (int) $showYear
         + (int) $hasPeriod
         + count($dimensions)
         + count($series);
+
+        $tableMinWidth = 240
+        + ($hasPeriod ? 130 : 0)
+        + (count($dimensions) * 140)
+        + (count($series) * 135);
+
+        $yearTones = array_flip(array_values($years));
         @endphp
 
         <div class="ai-tab-body">
@@ -184,31 +189,39 @@ $columnCount = 3 + (int) $hasPeriod + count($dimensions) + count($series);
             </div>
             @endunless
 
-            <div class="ai-table-scroll">
-                <table class="ai-table ai-value-table">
+            <div class="sid-table-scroll ai-import-series-scroll" tabindex="0" role="region"
+                aria-label="Data statistik {{ $dataset->name }}">
+
+                <table class="sid-table ai-import-series-table" style="--sid-table-min: {{ $tableMinWidth }}px;">
+
                     <thead>
                         <tr>
-                            <th>No.</th>
-                            <th>Wilayah</th>
+                            <th scope="col" class="sid-region-col">
+                                Wilayah
+                            </th>
 
-                            @if ($showYear)
-                            <th>Tahun</th>
-                            @endif
+                            <th scope="col" class="sid-year-col">
+                                Tahun
+                            </th>
 
                             @if ($hasPeriod)
-                            <th>Periode</th>
+                            <th scope="col" class="ai-import-period-col">
+                                Periode
+                            </th>
                             @endif
 
                             @foreach ($dimensions as $dimension)
-                            <th>{{ $dimension['name'] }}</th>
+                            <th scope="col" class="ai-import-dimension-col">
+                                {{ $dimension['name'] }}
+                            </th>
                             @endforeach
 
                             @foreach ($series as $item)
-                            <th class="ai-right">
-                                <span class="ai-series-dot" style="--ai-series: {{ $item->color }}">
-                                </span>
-
-                                {{ $item->name }}
+                            <th scope="col">
+                                <div class="sid-series-name">
+                                    <i style="--sid-color: {{ $item->color }}"></i>
+                                    <span>{{ $item->name }}</span>
+                                </div>
                             </th>
                             @endforeach
                         </tr>
@@ -222,35 +235,35 @@ $columnCount = 3 + (int) $hasPeriod + count($dimensions) + count($series);
                         $row->dimension_values ?? '[]',
                         true
                         ) ?: [];
+
+                        $tone = ($yearTones[$row->year] ?? 0) % 4;
                         @endphp
 
-                        <tr @class([ 'ai-province-row'=> (bool) $row->is_province,
+                        <tr @class([ 'sid-year-tone-' . $tone, 'sid-province-row'=> (bool) $row->is_province,
                             ])>
 
-                            <td>
-                                {{ $rows->firstItem() + $loop->index }}
-                            </td>
-
-                            <th scope="row">
+                            <th scope="row" class="sid-region-name">
                                 {{ $row->region_name }}
                             </th>
 
-                            @if ($showYear)
-                            <td>{{ $row->year }}</td>
-                            @endif
+                            <td class="sid-year-value">
+                                {{ $row->year }}
+                            </td>
 
                             @if ($hasPeriod)
-                            <td>{{ $row->period_name }}</td>
+                            <td class="ai-import-period-value">
+                                {{ $row->period_name }}
+                            </td>
                             @endif
 
                             @foreach ($dimensions as $dimension)
-                            <td>
+                            <td class="ai-import-dimension-value">
                                 {{ $dimensionValues[$dimension['key']] ?? '—' }}
                             </td>
                             @endforeach
 
                             @foreach ($series as $item)
-                            <td class="ai-right">
+                            <td class="sid-number">
                                 {{ \App\Services\Statistics\DashboardData::format(
                                 $values[$row->id][$item->id] ?? null
                                 ) }}
@@ -260,21 +273,26 @@ $columnCount = 3 + (int) $hasPeriod + count($dimensions) + count($series);
                         </tr>
 
                         @empty
+
                         <tr>
                             <td colspan="{{ $columnCount }}" class="ai-empty">
                                 <strong>Belum ada data statistik</strong>
-
                                 <p>
-                                    Tidak terdapat data yang sesuai dengan pilihan saat ini.
+                                    Tidak terdapat data yang sesuai
+                                    dengan pilihan saat ini.
                                 </p>
                             </td>
                         </tr>
+
                         @endforelse
                     </tbody>
+
                 </table>
+
             </div>
 
             <div class="ai-table-footer">
+
                 <span>
                     @if ($rows->count())
                     Menampilkan
@@ -289,65 +307,6 @@ $columnCount = 3 + (int) $hasPeriod + count($dimensions) + count($series);
 
                 @if ($rows->hasPages())
                 {{ $rows->links() }}
-                @endif
-            </div>
-
-            <div class="ai-publish">
-
-                <div class="ai-publication-info">
-
-                    @if ($dataset->archived)
-
-                    <strong>Dataset Diarsipkan</strong>
-
-                    <p>
-                        Dataset tidak ditampilkan pada portal publik.
-                        Aktifkan kembali melalui tab Metadata.
-                    </p>
-
-                    @elseif ($dataset->published_at)
-
-                    <strong class="ai-publication-active">
-                        <x-icon name="check" />
-                        Dataset Dipublikasikan
-                    </strong>
-
-                    <p>
-                        Dataset tersedia untuk ditampilkan
-                        pada dashboard portal publik.
-                    </p>
-
-                    @else
-
-                    <strong>Dataset Belum Dipublikasikan</strong>
-
-                    <p>
-                        Publikasikan dataset agar dapat ditampilkan
-                        pada dashboard portal publik.
-                    </p>
-
-                    @endif
-
-                </div>
-
-                @if (!$dataset->published_at && !$dataset->archived)
-                <form method="POST" action="{{ route('admin.dashboard.publish', $dataset) }}" x-on:submit="$store.ui.confirmForm($event, {
-                                type: 'info',
-                                title: 'Publikasikan dataset?',
-                                message: 'Dataset akan tersedia pada dashboard portal publik.',
-                                confirmText: 'Publikasikan',
-                                cancelText: 'Batal'
-                            })">
-
-                    @csrf
-
-                    <input type="hidden" name="revision" value="{{ $dataset->revision }}">
-
-                    <button type="submit" class="ai-btn ai-primary" @disabled(!$canPublish)>
-                        Publikasikan Dataset
-                    </button>
-
-                </form>
                 @endif
 
             </div>
