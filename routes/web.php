@@ -3,6 +3,7 @@
 use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\Portal\IndicatorController as PortalIndicatorController;
 use App\Http\Controllers\Admin\IndicatorController as AdminIndicatorController;
+use App\Http\Controllers\Admin\StatisticsController;
 use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Support\Facades\Route;
 
@@ -183,5 +184,28 @@ Route::prefix('admin')
                 Route::patch('/{indicator}/archive', 'archive')
                     ->whereNumber('indicator')
                     ->name('archive');
+            });
+
+        // Dashboard Statistik
+        // Dashboard Statistik
+        Route::prefix('statistics')
+            ->name('statistics.')
+            ->controller(StatisticsController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+
+                Route::get('/create/template', 'createTemplate')->name('create.template');
+                Route::get('/{dataset}', 'show')->whereNumber('dataset')->name('show');
+                Route::get('/{dataset}/template', 'template')->whereNumber('dataset')->name('template');
+
+                Route::post('/{dataset}/import/preview', 'previewImport')->whereNumber('dataset')->name('import.preview');
+                Route::post('/{dataset}/import/commit', 'commitImport')->whereNumber('dataset')->name('import.commit');
+                Route::post('/{dataset}/import/cancel', 'cancelImport')->whereNumber('dataset')->name('import.cancel');
+                Route::get('/{dataset}/import/preview', 'showImportPreview')
+                    ->whereNumber('dataset')->name('import.show');
+                Route::patch('/{dataset}', 'update')
+                    ->whereNumber('dataset')->name('update');
             });
     });

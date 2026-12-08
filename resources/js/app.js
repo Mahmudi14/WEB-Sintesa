@@ -70,5 +70,6 @@ registerUI(Alpine);
 
 // Livewire starts its own Alpine instance.
 // All components must be registered before this call.
-
+import dashboardPreview from "./pages/dashboard-preview.js";
+Alpine.data("dashboardPreview", dashboardPreview);
 Livewire.start();

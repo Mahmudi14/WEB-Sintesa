@@ -3,44 +3,26 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Models\DashboardDataset;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    // Halaman dashboard statistik
     public function index(): View
     {
-        $supportedTypes = [
-            'line',
-            'bar',
-            'horizontal',
-            'grouped',
-            'stacked',
-            'stacked100',
-            'donut',
-            'pyramid',
-        ];
+        $datasets = DashboardDataset::query()
+            ->published()
+            ->orderBy('category')
+            ->orderBy('name')
+            ->orderBy('id')
+            ->get([
+                'id',
+                'name',
+                'category',
+                'unit',
+            ]);
 
-        $charts = collect(
-            config('sintesa_dashboard.charts', [])
-        )
-            ->filter(function ($chart) use ($supportedTypes) {
-                return ($chart['enabled'] ?? false) === true
-                    && in_array(
-                        $chart['type'] ?? '',
-                        $supportedTypes,
-                        true
-                    )
-                    && !empty($chart['frames']);
-            })
-            ->values();
-
-        // Data pengembangan tidak ditampilkan di produksi.
-        if (!app()->environment(['local', 'testing'])) {
-            $charts = collect();
-        }
-
-        return view('pages.portal.dashboard', [
-            'charts' => $charts->all(),
-        ]);
+        return view('pages.portal.dashboard', compact('datasets'));
     }
 }
