@@ -5,7 +5,7 @@
     </div>
 
     @if ($chart['filters'])
-    <form class="ai-toolbar ai-preview-filters" method="GET" action="{{ route('admin.statistics.show', $dataset) }}">
+    <form class="ai-toolbar ai-preview-filters" method="GET" action="{{ route('admin.dashboard.show', $dataset) }}">
         <input type="hidden" name="tab" value="preview">
 
         @foreach (['chart', 'dimension', 'year', 'period', 'region', 'from', 'to', 'series'] as $name)

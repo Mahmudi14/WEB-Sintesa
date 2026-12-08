@@ -1,41 +1,21 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Statistics;
 
 use App\Models\DashboardDataset;
 use Illuminate\Support\Facades\DB;
 
 class DashboardAnalyzer
 {
-    private function pick(array $options, mixed $value = null): string
-    {
-        return is_scalar($value) && array_key_exists((string) $value, $options)
-            ? (string) $value
-            : (string) (array_key_first($options) ?? '');
-    }
-
-    private function filter(array &$filters, string $name, string $label, array $options, mixed $value = null): string
-    {
-        $selected = $this->pick($options, $value);
-        $filters[$name] = compact('label', 'options', 'selected');
-
-        return $selected;
-    }
-
-    private function timeKey(object $row): string
-    {
-        return $row->year . ':' . $row->period_id;
-    }
-
-    // Pilihan grafik berdasarkan data yang tersimpan
-    public function preview(DashboardDataset $dataset, array $input = []): array
-    {
+    public function preview(
+        DashboardDataset $dataset,
+        array $input = []
+    ): array {
         $filters = [];
         $frame = null;
         $config = null;
         $palette = [];
 
-        // Pilihan kombinasi dimensi
         $sampleIds = DB::table('dashboard_observations')
             ->where('dataset_id', $dataset->id)
             ->selectRaw('MIN(id)')
@@ -47,9 +27,18 @@ class DashboardAnalyzer
             ->orderBy('id')
             ->get(['dimension_key', 'dimension_values'])
             ->mapWithKeys(function ($row) {
-                $values = json_decode($row->dimension_values ?? '[]', true) ?: [];
-                return [$row->dimension_key => $values ? implode(' · ', array_values($values)) : 'Tanpa dimensi'];
-            })->all();
+                $values = json_decode(
+                    $row->dimension_values ?? '[]',
+                    true
+                ) ?: [];
+
+                return [
+                    $row->dimension_key => $values
+                        ? implode(' · ', array_values($values))
+                        : 'Tanpa dimensi',
+                ];
+            })
+            ->all();
 
         $dimension = $this->filter(
             $filters,
@@ -59,7 +48,6 @@ class DashboardAnalyzer
             $input['dimension'] ?? null
         );
 
-        // Query nilai statistik yang valid
         $query = DB::table('dashboard_values as v')
             ->join('dashboard_observations as o', 'o.id', '=', 'v.observation_id')
             ->join('dashboard_series as s', 's.id', '=', 'v.series_id')
@@ -71,11 +59,10 @@ class DashboardAnalyzer
             ->where('o.dimension_key', $dimension)
             ->whereNotNull('v.value');
 
-        if (!$query->exists()) {
+        if (! $query->exists()) {
             return compact('filters', 'frame', 'config', 'palette');
         }
 
-        // Wilayah yang mempunyai minimal dua titik waktu
         $lineRegions = (clone $query)
             ->select('o.region_id')
             ->groupBy('o.region_id', 's.id')
@@ -85,7 +72,6 @@ class DashboardAnalyzer
             ->values()
             ->all();
 
-        // Observasi dengan minimal dua seri
         $groupedIds = (clone $query)
             ->select('o.id')
             ->groupBy('o.id')
@@ -106,7 +92,10 @@ class DashboardAnalyzer
             $types['line'] = 'Line Chart';
         }
 
-        $defaultType = array_key_exists($dataset->default_chart ?? '', $types)
+        $defaultType = array_key_exists(
+            $dataset->default_chart ?? '',
+            $types
+        )
             ? $dataset->default_chart
             : ($hasGrouped ? 'grouped' : 'bar');
 
@@ -118,7 +107,6 @@ class DashboardAnalyzer
             $input['chart'] ?? $defaultType
         );
 
-        // Periode yang tersedia secara kronologis
         $timeQuery = clone $query;
 
         if ($type === 'grouped') {
@@ -126,7 +114,12 @@ class DashboardAnalyzer
         }
 
         $times = $timeQuery
-            ->select('o.year', 'o.period_id', 'p.name as period_name', 'p.sort_order')
+            ->select(
+                'o.year',
+                'o.period_id',
+                'p.name as period_name',
+                'p.sort_order'
+            )
             ->distinct()
             ->orderBy('o.year')
             ->orderBy('p.sort_order')
@@ -138,19 +131,20 @@ class DashboardAnalyzer
                     'period_name' => $row->period_name,
                     'label' => $row->period_name === 'Tahunan'
                         ? (string) $row->year
-                        : $row->period_name . ' ' . $row->year,
+                        : "{$row->period_name} {$row->year}",
                 ],
-            ])->all();
+            ])
+            ->all();
 
         $labels = [];
         $recordsQuery = clone $query;
 
-        // Grafik perkembangan
         if ($type === 'line') {
             $regions = DB::table('stat_regions')
                 ->whereIn('id', $lineRegions)
                 ->orderBy('sort_order')
-                ->pluck('name', 'id')->all();
+                ->pluck('name', 'id')
+                ->all();
 
             $region = $this->filter(
                 $filters,
@@ -160,8 +154,10 @@ class DashboardAnalyzer
                 $input['region'] ?? null
             );
 
-            $timeOptions = array_column($times, 'label');
-            $timeOptions = array_combine(array_keys($times), $timeOptions);
+            $timeOptions = array_combine(
+                array_keys($times),
+                array_column($times, 'label')
+            );
 
             $from = $this->filter(
                 $filters,
@@ -180,6 +176,7 @@ class DashboardAnalyzer
             );
 
             $keys = array_keys($timeOptions);
+
             $start = array_search($from, $keys, true);
             $end = array_search($to, $keys, true);
 
@@ -188,11 +185,15 @@ class DashboardAnalyzer
                 $filters['to']['selected'] = $from;
             }
 
-            $labels = array_slice($timeOptions, $start, $end - $start + 1, true);
+            $labels = array_slice(
+                $timeOptions,
+                $start,
+                $end - $start + 1,
+                true
+            );
 
             $recordsQuery->where('o.region_id', $region);
         } else {
-            // Grafik perbandingan berdasarkan tahun dan periode
             $yearOptions = [];
 
             foreach (array_reverse($times, true) as $time) {
@@ -223,11 +224,11 @@ class DashboardAnalyzer
                 $input['period'] ?? null
             );
 
-            $recordsQuery->where('o.year', $year)
+            $recordsQuery
+                ->where('o.year', $year)
                 ->where('o.period_id', $period);
         }
 
-        // Ambil nilai sesuai visualisasi
         $records = $recordsQuery
             ->select(
                 'o.year',
@@ -242,21 +243,34 @@ class DashboardAnalyzer
             ->orderBy('p.sort_order')
             ->get();
 
-        if ($type !== 'line') {
-            $labels = $records->pluck('region_name', 'region_id')->all();
-        } else {
+        if ($type === 'line') {
             $records = $records->filter(
-                fn($row) => array_key_exists($this->timeKey($row), $labels)
+                fn($row) => array_key_exists(
+                    $this->timeKey($row),
+                    $labels
+                )
             );
+        } else {
+            $labels = $records
+                ->pluck('region_name', 'region_id')
+                ->all();
         }
 
-        $availableSeries = $records->pluck('series_id')->unique()->all();
+        $availableSeries = $records
+            ->pluck('series_id')
+            ->unique()
+            ->all();
 
-        $seriesOptions = collect(DashboardData::series($dataset))
-            ->filter(fn($item) => in_array($item->id, $availableSeries))
-            ->pluck('name', 'id')->all();
+        $masterSeries = DashboardData::series($dataset);
 
-        if (!$seriesOptions || !$labels) {
+        $seriesOptions = collect($masterSeries)
+            ->filter(
+                fn($item) => in_array($item->id, $availableSeries)
+            )
+            ->pluck('name', 'id')
+            ->all();
+
+        if (! $seriesOptions || ! $labels) {
             return compact('filters', 'frame', 'config', 'palette');
         }
 
@@ -269,18 +283,24 @@ class DashboardAnalyzer
                 $input['series'] ?? null
             );
 
-            $seriesOptions = array_intersect_key($seriesOptions, [$selectedSeries => true]);
+            $seriesOptions = array_intersect_key(
+                $seriesOptions,
+                [$selectedSeries => true]
+            );
         }
 
         $values = [];
 
         foreach ($records as $row) {
-            $key = $type === 'line' ? $this->timeKey($row) : $row->region_id;
+            $key = $type === 'line'
+                ? $this->timeKey($row)
+                : $row->region_id;
+
             $values[$row->series_id][$key] = (float) $row->value;
         }
 
         $series = [];
-        $colors = array_column(DashboardData::series($dataset), 'color', 'id');
+        $colors = array_column($masterSeries, 'color', 'id');
 
         foreach ($seriesOptions as $id => $name) {
             $series[] = [
@@ -306,5 +326,38 @@ class DashboardAnalyzer
         ];
 
         return compact('filters', 'frame', 'config', 'palette');
+    }
+
+    private function pick(
+        array $options,
+        mixed $value = null
+    ): string {
+        return is_scalar($value) &&
+            array_key_exists((string) $value, $options)
+            ? (string) $value
+            : (string) (array_key_first($options) ?? '');
+    }
+
+    private function filter(
+        array &$filters,
+        string $name,
+        string $label,
+        array $options,
+        mixed $value = null
+    ): string {
+        $selected = $this->pick($options, $value);
+
+        $filters[$name] = compact(
+            'label',
+            'options',
+            'selected'
+        );
+
+        return $selected;
+    }
+
+    private function timeKey(object $row): string
+    {
+        return "{$row->year}:{$row->period_id}";
     }
 }

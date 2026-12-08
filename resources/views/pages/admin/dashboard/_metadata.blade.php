@@ -67,17 +67,17 @@ $hasSpreadsheet = filter_var($spreadsheetUrl, FILTER_VALIDATE_URL)
 
     {{-- Metadata edit mode --}}
     @unless ($dataset->archived)
-    <form method="POST" action="{{ route('admin.statistics.update', $dataset) }}" x-cloak x-show="editing">
+    <form method="POST" action="{{ route('admin.dashboard.update', $dataset) }}" x-cloak x-show="editing">
         @csrf
         @method('PATCH')
 
         <input type="hidden" name="revision" value="{{ $dataset->revision }}">
 
-        @include('pages.admin.statistics._metadata-fields')
+        @include('pages.admin.dashboard._metadata-fields')
 
         <div class="ai-form-footer">
             <a class="ai-btn ai-outline"
-                href="{{ route('admin.statistics.show', ['dataset' => $dataset, 'tab' => 'metadata']) }}">
+                href="{{ route('admin.dashboard.show', ['dataset' => $dataset, 'tab' => 'metadata']) }}">
                 Batal
             </a>
 
@@ -95,7 +95,7 @@ $hasSpreadsheet = filter_var($spreadsheetUrl, FILTER_VALIDATE_URL)
 
         <div class="ai-toolbar-actions">
             {{-- Arsipkan atau aktifkan kembali --}}
-            <form method="POST" action="{{ route('admin.statistics.archive', $dataset) }}"
+            <form method="POST" action="{{ route('admin.dashboard.archive', $dataset) }}"
                 data-archived="{{ $dataset->archived ? 'true' : 'false' }}" x-on:submit="$store.ui.confirmForm($event, {
                 type: 'warning',
                 title: $el.dataset.archived === 'true'
@@ -120,7 +120,7 @@ $hasSpreadsheet = filter_var($spreadsheetUrl, FILTER_VALIDATE_URL)
             </form>
 
             {{-- Hapus dataset --}}
-            <form method="POST" action="{{ route('admin.statistics.destroy', $dataset) }}" x-on:submit="$store.ui.confirmForm($event, {
+            <form method="POST" action="{{ route('admin.dashboard.destroy', $dataset) }}" x-on:submit="$store.ui.confirmForm($event, {
                 type: 'danger',
                 title: 'Hapus dataset?',
                 message: 'Metadata, periode, seri, dan seluruh nilai statistik dataset ini akan dihapus secara permanen.',

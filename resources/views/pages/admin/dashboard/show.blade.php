@@ -13,7 +13,7 @@ $columnCount = 2 + (int) $hasPeriod + count($dimensions) + count($series);
 <section class="ai-page" x-data="{ importOpen: @js($errors->has('file') && !$preview) }">
     {{-- Navigasi kembali --}}
     <div class="mb-4">
-        <a class="ai-btn ai-outline" href="{{ route('admin.statistics.index') }}">
+        <a class="ai-btn ai-outline" href="{{ route('admin.dashboard.index') }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
                 stroke-linejoin="round" aria-hidden="true">
                 <path d="m12 19-7-7 7-7M5 12h14" />
@@ -48,19 +48,19 @@ $columnCount = 2 + (int) $hasPeriod + count($dimensions) + count($series);
             'preview' => 'Preview',
             ] as $key => $label)
             <a class="ai-db-tab {{ $tab === $key ? 'is-active' : '' }}"
-                href="{{ route('admin.statistics.show', ['dataset' => $dataset, 'tab' => $key]) }}" @if ($tab===$key)
+                href="{{ route('admin.dashboard.show', ['dataset' => $dataset, 'tab' => $key]) }}" @if ($tab===$key)
                 aria-current="page" @endif>
                 {{ $label }}
             </a>
             @endforeach
         </nav>
 
-        @include('pages.admin.statistics._feedback')
+        @include('pages.admin.dashboard._feedback')
         @if ($tab === 'data')
         <div class="ai-tab-body">
             {{-- Toolbar data --}}
             <div class="ai-toolbar ai-detail-toolbar">
-                <form class="ai-db-filter" method="GET" action="{{ route('admin.statistics.show', $dataset) }}">
+                <form class="ai-db-filter" method="GET" action="{{ route('admin.dashboard.show', $dataset) }}">
                     @if ($years)
                     <select class="ai-select" name="year" aria-label="Filter tahun">
                         <option value="">Semua Tahun</option>
@@ -92,7 +92,7 @@ $columnCount = 2 + (int) $hasPeriod + count($dimensions) + count($series);
 
                 @unless ($dataset->archived)
                 <div class="ai-toolbar-actions">
-                    <a class="ai-btn ai-outline" href="{{ route('admin.statistics.template', $dataset) }}">
+                    <a class="ai-btn ai-outline" href="{{ route('admin.dashboard.template', $dataset) }}">
                         <x-icon name="download" />
                         Template Excel
                     </a>
@@ -118,7 +118,7 @@ $columnCount = 2 + (int) $hasPeriod + count($dimensions) + count($series);
                 </div>
 
                 <form method="POST" enctype="multipart/form-data"
-                    action="{{ route('admin.statistics.import.preview', $dataset) }}">
+                    action="{{ route('admin.dashboard.import.preview', $dataset) }}">
                     @csrf
 
                     <label class="ai-field">
@@ -221,10 +221,10 @@ $columnCount = 2 + (int) $hasPeriod + count($dimensions) + count($series);
             </div>
         </div>
         @elseif ($tab === 'metadata')
-        @include('pages.admin.statistics._metadata')
+        @include('pages.admin.dashboard._metadata')
 
         @elseif ($tab === 'preview')
-        @include('pages.admin.statistics._chart-preview')
+        @include('pages.admin.dashboard._chart-preview')
         @endif
     </div>
 </section>

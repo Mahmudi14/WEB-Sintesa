@@ -84,7 +84,7 @@ $previewRows = array_slice($preview['rows'], 0, 30);
         Periksa kembali pembagian kolom dimensi dan seri sebelum menyimpan.
     </div>
 
-    <form method="POST" action="{{ route('admin.statistics.import.commit', $dataset) }}">
+    <form method="POST" action="{{ route('admin.dashboard.import.commit', $dataset) }}">
         @csrf
 
         <input type="hidden" name="token" value="{{ $preview['token'] }}">
@@ -107,7 +107,7 @@ $previewRows = array_slice($preview['rows'], 0, 30);
         </div>
     </form>
 
-    <form id="cancel-import" method="POST" action="{{ route('admin.statistics.import.cancel', $dataset) }}">
+    <form id="cancel-import" method="POST" action="{{ route('admin.dashboard.import.cancel', $dataset) }}">
         @csrf
         <input type="hidden" name="token" value="{{ $preview['token'] }}">
     </form>

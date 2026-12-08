@@ -28,8 +28,8 @@ return [
                 ],
                 [
                     'name' => 'Dashboard Statistik',
-                    'route' => 'admin.statistics.index',
-                    'active' => 'admin.statistics.*',
+                    'route' => 'admin.dashboard.index',
+                    'active' => 'admin.dashboard.*',
                     'icon' => 'dashboard',
                     'description' => 'Kelola dataset dan publikasi visualisasi statistik.',
                 ],

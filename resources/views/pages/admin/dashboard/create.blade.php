@@ -7,7 +7,7 @@
 <section class="ai-page ai-create-page" x-data="{ fileName: '' }">
     {{-- Navigasi kembali --}}
     <div class="mb-4">
-        <a class="ai-btn ai-outline" href="{{ route('admin.statistics.index') }}">
+        <a class="ai-btn ai-outline" href="{{ route('admin.dashboard.index') }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
                 stroke-linejoin="round" aria-hidden="true">
                 <path d="m12 19-7-7 7-7M5 12h14" />
@@ -27,7 +27,7 @@
 
     {{-- Form metadata --}}
     <form class="ai-panel ai-form-panel" method="POST" enctype="multipart/form-data"
-        action="{{ route('admin.statistics.store') }}">
+        action="{{ route('admin.dashboard.store') }}">
         @csrf
 
         <div class="ai-section-head">
@@ -35,7 +35,7 @@
             <p>Kolom bertanda * wajib diisi.</p>
         </div>
 
-        @include('pages.admin.statistics._feedback')
+        @include('pages.admin.dashboard._feedback')
 
         <div class="ai-form-grid">
             <label class="ai-field ai-span">
@@ -110,7 +110,7 @@
                 </div>
 
                 <div class="ai-template-actions">
-                    <a class="ai-btn ai-outline" href="{{ route('admin.statistics.create.template') }}">
+                    <a class="ai-btn ai-outline" href="{{ route('admin.dashboard.create.template') }}">
                         <x-icon name="download" />
                         Unduh Template
                     </a>
@@ -150,7 +150,7 @@
 
 
         <div class="ai-form-footer">
-            <a class="ai-btn ai-outline" href="{{ route('admin.statistics.index') }}">
+            <a class="ai-btn ai-outline" href="{{ route('admin.dashboard.index') }}">
                 Batal
             </a>
 

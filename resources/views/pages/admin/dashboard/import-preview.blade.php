@@ -18,8 +18,8 @@
     </header>
 
     <div class="ai-panel ai-form-panel">
-        @include('pages.admin.statistics._feedback')
-        @include('pages.admin.statistics._import-preview')
+        @include('pages.admin.dashboard._feedback')
+        @include('pages.admin.dashboard._import-preview')
     </div>
 </section>
 

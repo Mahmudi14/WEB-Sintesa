@@ -24,11 +24,11 @@
     </header>
 
     <div class="ai-panel">
-        @include('pages.admin.statistics._feedback')
+        @include('pages.admin.dashboard._feedback')
 
         {{-- Pencarian dan filter --}}
         <div class="ai-toolbar ai-detail-toolbar">
-            <form class="ai-db-filter" method="GET" action="{{ route('admin.statistics.index') }}">
+            <form class="ai-db-filter" method="GET" action="{{ route('admin.dashboard.index') }}">
                 <label class="ai-search">
                     <x-icon name="search" />
                     <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari dataset..."
@@ -62,13 +62,13 @@
                 <button class="ai-btn ai-outline" type="submit">Filter</button>
 
                 @if (request()->filled('q') || request()->filled('category') || request()->filled('status'))
-                <a class="ai-text-btn" href="{{ route('admin.statistics.index') }}">
+                <a class="ai-text-btn" href="{{ route('admin.dashboard.index') }}">
                     Reset
                 </a>
                 @endif
             </form>
 
-            <a class="ai-btn ai-primary" href="{{ route('admin.statistics.create') }}">
+            <a class="ai-btn ai-primary" href="{{ route('admin.dashboard.create') }}">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"
                     stroke-linecap="round" aria-hidden="true">
                     <path d="M12 5v14M5 12h14" />
@@ -130,7 +130,7 @@
                         </td>
 
                         <td>
-                            <a class="ai-text-btn" href="{{ route('admin.statistics.show', $dataset) }}">
+                            <a class="ai-text-btn" href="{{ route('admin.dashboard.show', $dataset) }}">
                                 Detail
                                 <x-icon name="chevron-right" />
                             </a>

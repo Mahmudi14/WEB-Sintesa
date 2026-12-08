@@ -1,11 +1,11 @@
 {{-- Notifikasi berhasil --}}
-@if (session()->has('statistics_notice'))
-<div hidden data-message="{{ session('statistics_notice') }}" x-init="$store.ui.success($el.dataset.message)">
+@if (session()->has('dashboard_notice'))
+<div hidden data-message="{{ session('dashboard_notice') }}" x-init="$store.ui.success($el.dataset.message)">
 </div>
 
 <noscript>
     <p class="ai-inline-note" role="status">
-        {{ session('statistics_notice') }}
+        {{ session('dashboard_notice') }}
     </p>
 </noscript>
 @endif
