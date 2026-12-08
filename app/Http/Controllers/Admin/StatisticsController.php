@@ -439,4 +439,54 @@ class StatisticsController extends Controller
 
         return view('pages.admin.statistics.import-preview', compact('dataset', 'preview'));
     }
+    // Kontrol revisi dataset
+    private function locked(DashboardDataset $dataset, Request $request): DashboardDataset
+    {
+        $revision = $request->validate([
+            'revision' => 'required|integer|min:0',
+        ])['revision'];
+
+        $locked = DashboardDataset::query()->lockForUpdate()->findOrFail($dataset->id);
+
+        if ($locked->revision !== (int) $revision) {
+            Data::fail('Dataset telah berubah. Muat ulang halaman sebelum melanjutkan.', 'data');
+        }
+
+        return $locked;
+    }
+
+    // Arsipkan atau aktifkan kembali dataset
+    public function archive(Request $request, DashboardDataset $dataset): RedirectResponse
+    {
+        $archived = $request->validate([
+            'archived' => 'required|boolean',
+        ])['archived'];
+
+        DB::transaction(function () use ($request, $dataset, $archived) {
+            $locked = $this->locked($dataset, $request);
+            $locked->archived = (bool) $archived;
+            $locked->revision++;
+            $locked->save();
+        });
+
+        $this->clearPreview($request, $dataset);
+
+        return redirect()->route('admin.statistics.show', [
+            'dataset' => $dataset,
+            'tab' => 'metadata',
+        ])->with('statistics_notice', $archived
+            ? 'Dataset berhasil diarsipkan.'
+            : 'Dataset berhasil diaktifkan kembali.');
+    }
+
+    // Hapus dataset secara permanen
+    public function destroy(Request $request, DashboardDataset $dataset): RedirectResponse
+    {
+        DB::transaction(fn() => $this->locked($dataset, $request)->delete());
+
+        $this->clearPreview($request, $dataset);
+
+        return redirect()->route('admin.statistics.index')
+            ->with('statistics_notice', 'Dataset berhasil dihapus.');
+    }
 }

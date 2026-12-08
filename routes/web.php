@@ -207,5 +207,7 @@ Route::prefix('admin')
                     ->whereNumber('dataset')->name('import.show');
                 Route::patch('/{dataset}', 'update')
                     ->whereNumber('dataset')->name('update');
+                Route::patch('/{dataset}/archive', 'archive')->whereNumber('dataset')->name('archive');
+                Route::delete('/{dataset}', 'destroy')->whereNumber('dataset')->name('destroy');
             });
     });
