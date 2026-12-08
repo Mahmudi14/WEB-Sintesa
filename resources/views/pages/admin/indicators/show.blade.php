@@ -91,17 +91,20 @@ rsort($yearOptions, SORT_NUMERIC);
     BREADCRUMB
     ========================================== --}}
 
-    <div class="ai-crumb">
+    {{-- Back navigation --}}
+    <a class="ai-back" href="{{ route('admin.indicators.index') }}" x-on:click="
+        if (editing || metadataEditing) {
+            $event.preventDefault();
+            $store.ui.warning('Simpan atau batalkan perubahan terlebih dahulu.');
+        }
+    ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 19-7-7 7-7M5 12h14" />
+        </svg>
 
-        <a href="{{ route('admin.indicators.index') }}">
-            Indikator Strategis
-        </a>
-
-        <x-icon name="chevron-right" />
-
-        <span>Detail Tabel</span>
-
-    </div>
+        <span>Kembali ke Indikator Strategis</span>
+    </a>
 
 
     {{-- =========================================
@@ -939,18 +942,6 @@ rsort($yearOptions, SORT_NUMERIC);
                 </div>
 
                 @endforeach
-
-
-                {{-- AUTOMATIC SERIES --}}
-
-                <div>
-
-                    <span>Seri Data</span>
-
-                    <strong>{{ implode(', ', array_column($series, 'name')) ?: 'Belum ada seri' }}</strong>
-
-                </div>
-
 
                 {{-- SPREADSHEET URL --}}
 

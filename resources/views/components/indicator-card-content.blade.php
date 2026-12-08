@@ -336,12 +336,13 @@ STATISTICAL DATA
 </div>
 
 
-
 {{-- =========================================
 CARD FOOTER
 ========================================== --}}
 
 <footer class="sic-footer">
+
+    {{-- DATA INFORMATION --}}
 
     <div class="sic-footnote">
 
@@ -356,19 +357,20 @@ CARD FOOTER
     </div>
 
 
-    @if ($hasSpreadsheet)
+    {{-- CARD ACTIONS --}}
 
     <div class="sic-actions">
 
-        <a class="sic-data-link" href="{{ $spreadsheetUrl }}" target="_blank" rel="noopener noreferrer"
-            aria-label="Lihat data {{ $cardTitle }}">
 
-            <x-icon name="table" />
+        {{-- OPTIONAL EXTERNAL SPREADSHEET --}}
 
-            <span>Lihat Data</span>
+        @if ($hasSpreadsheet)
 
-            <svg class="sic-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <a class="sic-data-link sic-spreadsheet-link" href="{{ $spreadsheetUrl }}" target="_blank"
+            rel="noopener noreferrer" aria-label="Buka spreadsheet {{ $cardTitle }}">
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
 
                 <path d="M13 5h6v6M19 5l-9 9" />
 
@@ -376,10 +378,30 @@ CARD FOOTER
 
             </svg>
 
+            <span>Spreadsheet</span>
+
         </a>
 
-    </div>
+        @endif
 
-    @endif
+
+        {{-- PUBLIC SERIES DATA --}}
+
+        @unless ($preview)
+
+        <a class="sic-data-link sic-series-link" href="{{ route(
+                    'indikator.data',
+                    ['indicator' => $indicator['id']]
+                ) }}" aria-label="Lihat data seri {{ $cardTitle }}">
+
+            <x-icon name="table" />
+
+            <span>Data Seri</span>
+
+        </a>
+
+        @endunless
+
+    </div>
 
 </footer>

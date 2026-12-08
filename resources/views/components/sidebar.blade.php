@@ -59,17 +59,13 @@ $menus = [
     <nav class="sd-navigation" aria-label="Menu utama">
 
         @foreach ($menus as $menu)
-
         @php
-        $active = request()->routeIs($menu['route']);
+        $active = request()->routeIs($menu['route'], $menu['route'] . '.*');
         @endphp
 
-        <a href="{{ route($menu['route']) }}" @class([ 'sd-nav-link' , 'is-active'=> $active
-            ])
-            @if ($active) aria-current="page" @endif
-            title="{{ $menu['name'] }}"
-            aria-label="{{ $menu['name'] }}"
-            >
+        <a href="{{ route($menu['route']) }}" @class(['sd-nav-link', 'is-active'=> $active])
+            @if ($active) aria-current="page" @endif title="{{ $menu['name'] }}"
+            aria-label="{{ $menu['name'] }}">
 
             <x-icon :name="$menu['icon']" />
 
@@ -80,13 +76,10 @@ $menus = [
             </span>
 
             @if ($active)
-
             <span class="sd-active-dot sd-collapse-hide" aria-hidden="true"></span>
-
             @endif
 
         </a>
-
         @endforeach
 
     </nav>
@@ -99,7 +92,6 @@ $menus = [
         @can('access-admin')
 
         @if (Route::has('admin.dashboard'))
-
         <a href="{{ route('admin.dashboard') }}" class="sd-admin-link" title="Panel Admin"
             aria-label="Buka Panel Admin">
 
@@ -126,7 +118,6 @@ $menus = [
             </svg>
 
         </a>
-
         @endif
 
         @endcan

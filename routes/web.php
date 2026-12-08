@@ -18,6 +18,20 @@ Route::view('/', 'pages.portal.beranda')
 Route::get('/indikator', [PortalIndicatorController::class, 'index'])
     ->name('indikator');
 
+Route::get(
+    '/indikator/{indicator}/data',
+    [PortalIndicatorController::class, 'data']
+)
+    ->whereNumber('indicator')
+    ->name('indikator.data');
+
+Route::get(
+    '/indikator/{indicator}/download',
+    [PortalIndicatorController::class, 'download']
+)
+    ->whereNumber('indicator')
+    ->name('indikator.download');
+
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
 

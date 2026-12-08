@@ -2072,3 +2072,1030 @@
 .sic-card-expanded .sic-chart-area {
     min-height: 440px;
 }
+
+/* ==================================================
+   SINTESA - CARD ACTIONS
+================================================== */
+
+.sic-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+
+    gap: 6px;
+}
+
+.sic-card a.sic-spreadsheet-link {
+    color: var(--sic-blue);
+    background: #f7fafa;
+
+    border-color: #dce5e7;
+}
+
+.sic-card a.sic-spreadsheet-link span,
+.sic-card a.sic-spreadsheet-link svg {
+    color: var(--sic-blue);
+}
+
+.sic-card a.sic-spreadsheet-link:hover {
+    color: var(--sic-blue);
+    background: #edf4f4;
+
+    border-color: var(--sic-teal);
+}
+
+.sic-card a.sic-series-link {
+    color: #ffffff;
+    background: var(--sic-blue);
+
+    border-color: var(--sic-blue);
+}
+
+/* ==================================================
+   SINTESA - SERIES DATA PAGE
+================================================== */
+
+/* ==================================================
+   01. PAGE FOUNDATION
+================================================== */
+
+.sid-page {
+    min-width: 0;
+}
+
+/* ==================================================
+   02. BACK NAVIGATION
+================================================== */
+
+.sid-page .sid-back {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 7px;
+
+    margin-bottom: 16px;
+
+    color: var(--si-blue);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    text-decoration: none;
+
+    transition: color 0.15s ease;
+}
+
+.sid-back svg {
+    width: 16px;
+    height: 16px;
+
+    flex-shrink: 0;
+}
+
+.sid-page .sid-back:hover {
+    color: var(--si-navy);
+}
+
+/* ==================================================
+   03. DATA PANEL
+================================================== */
+
+.sid-panel {
+    width: 100%;
+    min-width: 0;
+
+    background: #ffffff;
+
+    border: 1px solid var(--si-line);
+    border-radius: 12px;
+
+    overflow: visible;
+}
+
+/* ==================================================
+   04. PANEL HEADER
+================================================== */
+
+.sid-panel-header {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+
+    padding: 18px;
+
+    border-bottom: 1px solid var(--si-line);
+
+    overflow: visible;
+}
+
+.sid-panel-title {
+    flex: 1;
+
+    min-width: 0;
+}
+
+.sid-panel-title h2 {
+    margin: 0;
+
+    color: var(--si-navy);
+
+    font-size: 17px;
+    font-weight: 700;
+
+    line-height: 1.4;
+}
+
+.sid-panel-title p {
+    margin: 4px 0 0;
+
+    color: var(--si-muted);
+
+    font-size: 11px;
+}
+
+/* ==================================================
+   05. CUSTOM YEAR FILTER
+================================================== */
+
+.sid-filter {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    min-width: 0;
+
+    margin-left: auto;
+
+    overflow: visible;
+}
+
+.sid-filter-label {
+    color: var(--si-muted);
+
+    font-size: 12px;
+    font-weight: 500;
+
+    white-space: nowrap;
+}
+
+.sid-filter .st-dropdown-compact {
+    width: 185px;
+    max-width: 100%;
+
+    flex: 0 1 185px;
+}
+
+.sid-filter .st-trigger {
+    min-height: 40px;
+    height: 40px;
+
+    padding: 8px 12px;
+
+    gap: 9px;
+
+    border-radius: 8px;
+}
+
+.sid-filter .st-value {
+    font-size: 12px;
+    font-weight: 650;
+
+    white-space: nowrap;
+}
+
+.sid-filter .st-trigger svg {
+    width: 16px;
+    height: 16px;
+
+    flex: 0 0 16px;
+}
+
+.sid-filter .st-menu {
+    min-width: 100%;
+    max-height: 280px;
+}
+
+.sid-filter .st-option {
+    min-height: 38px;
+
+    font-size: 12px;
+}
+
+/* Dropdown must remain above the sticky header */
+
+.sid-panel-header:has(.st-dropdown[data-open="true"]) {
+    z-index: 40;
+}
+
+/* ==================================================
+   06. SCROLLABLE TABLE AREA
+================================================== */
+
+.sid-table-scroll {
+    position: relative;
+
+    isolation: isolate;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    max-height: 560px;
+    max-height: min(65dvh, 560px);
+
+    overflow: auto;
+
+    overscroll-behavior: contain;
+
+    scrollbar-width: thin;
+
+    scrollbar-color: #9ab4b9 #edf2f2;
+}
+
+.sid-table-scroll:focus-visible {
+    outline: 2px solid var(--si-teal);
+    outline-offset: -2px;
+}
+
+/* ==================================================
+   07. TABLE SCROLLBAR
+================================================== */
+
+.sid-table-scroll::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+.sid-table-scroll::-webkit-scrollbar-track {
+    background: #edf2f2;
+}
+
+.sid-table-scroll::-webkit-scrollbar-thumb {
+    background: #9ab4b9;
+
+    border: 2px solid #edf2f2;
+    border-radius: 8px;
+}
+
+.sid-table-scroll::-webkit-scrollbar-thumb:hover {
+    background: #5f9598;
+}
+
+.sid-table-scroll::-webkit-scrollbar-corner {
+    background: #edf2f2;
+}
+
+/* ==================================================
+   08. TABLE FOUNDATION
+================================================== */
+
+.sid-table {
+    width: 100%;
+
+    min-width: var(--sid-table-min, 450px);
+
+    border-collapse: separate;
+    border-spacing: 0;
+
+    table-layout: fixed;
+
+    color: var(--si-navy);
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ==================================================
+   09. FREEZE COLUMN HEADERS
+================================================== */
+
+.sid-table thead th {
+    position: sticky;
+
+    top: 0;
+
+    z-index: 3;
+
+    padding: 13px 12px;
+
+    color: var(--si-blue);
+    background: #f3f7f7;
+
+    border-bottom: 1px solid #dce5e7;
+
+    box-shadow: 0 1px 0 #dce5e7;
+
+    font-size: 11px;
+    font-weight: 650;
+
+    text-align: right;
+    vertical-align: middle;
+
+    overflow-wrap: anywhere;
+}
+
+/* Region column width */
+
+.sid-table .sid-region-col {
+    width: 170px;
+
+    text-align: left;
+}
+
+/* Year column width */
+
+.sid-table .sid-year-col {
+    width: 70px;
+
+    text-align: center;
+}
+
+/* ==================================================
+   10. SERIES HEADER
+================================================== */
+
+.sid-series-name {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 6px;
+
+    min-width: 0;
+}
+
+.sid-series-name i {
+    width: 7px;
+    height: 7px;
+
+    flex: 0 0 7px;
+
+    background: var(--sid-color, #5f9598);
+
+    border-radius: 2px;
+}
+
+.sid-series-name span {
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+/* ==================================================
+   11. YEAR GROUP COLORS
+================================================== */
+
+/* Blue */
+
+.sid-year-tone-0 {
+    --sid-row-bg: #f0f7fa;
+    --sid-province-bg: #dcebf2;
+    --sid-accent: #1d546d;
+    --sid-row-hover: #c7e0eb;
+    --sid-cell-hover: #afd1e2;
+}
+
+/* Green */
+
+.sid-year-tone-1 {
+    --sid-row-bg: #f0f7f3;
+    --sid-province-bg: #dcede2;
+    --sid-accent: #367654;
+    --sid-row-hover: #c6e3d1;
+    --sid-cell-hover: #acd5bb;
+}
+
+/* Cream */
+
+.sid-year-tone-2 {
+    --sid-row-bg: #fcf8ef;
+    --sid-province-bg: #f2e8d1;
+    --sid-accent: #926a24;
+    --sid-row-hover: #eddcb8;
+    --sid-cell-hover: #e5cd99;
+}
+
+/* Purple */
+
+.sid-year-tone-3 {
+    --sid-row-bg: #f6f3fa;
+    --sid-province-bg: #e7e0f1;
+    --sid-accent: #70528f;
+    --sid-row-hover: #dcd0ed;
+    --sid-cell-hover: #cbb8e3;
+}
+
+/* ==================================================
+   12. TABLE BODY
+================================================== */
+
+.sid-table tbody th,
+.sid-table tbody td {
+    padding: 11px 12px;
+
+    background: var(--sid-row-bg, #ffffff);
+
+    border-bottom: 1px solid #e1e8e9;
+
+    vertical-align: middle;
+
+    transition:
+        background-color 0.12s ease,
+        color 0.12s ease;
+}
+
+.sid-table tbody tr:last-child > th,
+.sid-table tbody tr:last-child > td {
+    border-bottom: 0;
+}
+
+/* Region name */
+
+.sid-table .sid-region-name {
+    color: var(--si-navy);
+
+    font-weight: 550;
+
+    text-align: left;
+
+    overflow-wrap: anywhere;
+}
+
+/* Year value */
+
+.sid-table .sid-year-value {
+    color: var(--sid-accent, var(--si-muted));
+
+    font-weight: 600;
+
+    text-align: center;
+
+    font-variant-numeric: tabular-nums;
+}
+
+/* Statistical value */
+
+.sid-table .sid-number {
+    text-align: right;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+/* ==================================================
+   13. FREEZE REGION COLUMN
+================================================== */
+
+.sid-table tbody .sid-region-name {
+    position: sticky;
+
+    left: 0;
+
+    z-index: 2;
+
+    background: var(--sid-row-bg, #ffffff);
+
+    border-right: 1px solid #dce5e7;
+
+    box-shadow: 2px 0 5px rgba(6, 30, 41, 0.04);
+}
+
+/* ==================================================
+   14. FREEZE TOP-LEFT CORNER
+================================================== */
+
+.sid-table thead .sid-region-col {
+    position: sticky;
+
+    top: 0;
+    left: 0;
+
+    z-index: 4;
+
+    background: #edf3f3;
+
+    border-right: 1px solid #dce5e7;
+
+    box-shadow: 2px 0 5px rgba(6, 30, 41, 0.05);
+}
+
+/* ==================================================
+   15. PROVINCE ROW
+================================================== */
+
+.sid-table tbody .sid-province-row > th,
+.sid-table tbody .sid-province-row > td {
+    color: var(--sid-accent, var(--si-blue));
+
+    background: var(--sid-province-bg, #edf4f4);
+
+    border-top: 2px solid var(--sid-accent, #5f9598);
+    border-bottom: 1px solid #dce5e7;
+
+    font-weight: 700;
+}
+
+/* No top separator on the first row */
+
+.sid-table tbody .sid-province-row:first-child > th,
+.sid-table tbody .sid-province-row:first-child > td {
+    border-top: 0;
+}
+
+/* ==================================================
+   16. ROW AND CELL HOVER
+================================================== */
+
+@media (hover: hover) {
+    /* Highlight the complete row */
+
+    .sid-table tbody tr:hover > th,
+    .sid-table tbody tr:hover > td {
+        color: var(--si-navy);
+
+        background: var(--sid-row-hover, #e1eeee);
+    }
+
+    /* Highlight the frozen region column */
+
+    .sid-table tbody tr:hover > .sid-region-name {
+        color: var(--sid-accent, var(--si-blue));
+
+        box-shadow:
+            inset 4px 0 0 var(--sid-accent, #5f9598),
+            2px 0 5px rgba(6, 30, 41, 0.05);
+    }
+}
+
+/* ==================================================
+   17. TABLE FOOTER
+================================================== */
+
+.sid-panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+
+    min-width: 0;
+
+    padding: 16px 18px;
+
+    background: #ffffff;
+
+    border-top: 1px solid var(--si-line);
+
+    border-radius: 0 0 12px 12px;
+}
+
+/* ==================================================
+   18. FOOTER INFORMATION
+================================================== */
+
+.sid-footer-info {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+
+    gap: 3px;
+
+    min-width: 0;
+
+    color: var(--si-muted);
+
+    font-size: 11px;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+.sid-footer-info .sid-row-count {
+    margin-bottom: 2px;
+
+    color: var(--si-navy);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ==================================================
+   19. FOOTER ACTION BUTTONS
+================================================== */
+
+.sid-action-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+
+    flex-shrink: 0;
+
+    gap: 8px;
+
+    min-width: 0;
+}
+
+/* ==================================================
+   20. SHARED BUTTON
+================================================== */
+
+.sid-page a.sid-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    min-height: 40px;
+
+    padding: 0 14px;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 650;
+
+    line-height: 1.4;
+
+    white-space: nowrap;
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.15s ease;
+}
+
+.sid-btn svg {
+    width: 16px;
+    height: 16px;
+
+    flex: 0 0 16px;
+}
+
+.sid-btn .sid-external-icon {
+    width: 12px;
+    height: 12px;
+
+    flex-basis: 12px;
+}
+
+.sid-page a.sid-btn:focus-visible {
+    outline: 2px solid var(--si-teal);
+    outline-offset: 3px;
+}
+
+.sid-page a.sid-btn:active {
+    transform: scale(0.97);
+}
+
+/* ==================================================
+   21. PRIMARY DOWNLOAD BUTTON
+================================================== */
+
+.sid-page a.sid-btn-primary,
+.sid-page a.sid-btn-primary:visited {
+    color: #ffffff;
+
+    background: #1d546d;
+
+    border-color: #1d546d;
+
+    box-shadow: 0 3px 8px rgba(29, 84, 109, 0.12);
+}
+
+.sid-page a.sid-btn-primary span,
+.sid-page a.sid-btn-primary svg {
+    color: #ffffff;
+}
+
+.sid-page a.sid-btn-primary:hover {
+    color: #ffffff;
+
+    background: #103644;
+
+    border-color: #103644;
+
+    box-shadow: 0 4px 10px rgba(6, 30, 41, 0.2);
+}
+
+/* ==================================================
+   22. SPREADSHEET BUTTON
+================================================== */
+
+.sid-page a.sid-btn-outline,
+.sid-page a.sid-btn-outline:visited {
+    color: #1d546d;
+
+    background: #f7fafa;
+
+    border-color: #d5e1e3;
+}
+
+.sid-page a.sid-btn-outline span,
+.sid-page a.sid-btn-outline svg {
+    color: #1d546d;
+}
+
+.sid-page a.sid-btn-outline:hover {
+    color: #1d546d;
+
+    background: #e6efef;
+
+    border-color: #5f9598;
+
+    box-shadow: 0 3px 8px rgba(6, 30, 41, 0.08);
+}
+
+/* ==================================================
+   23. INDICATOR DESCRIPTION
+================================================== */
+
+.sid-description {
+    margin-top: 16px;
+
+    padding: 18px;
+
+    background: #ffffff;
+
+    border: 1px solid var(--si-line);
+    border-radius: 12px;
+}
+
+.sid-description h2 {
+    margin: 0 0 8px;
+
+    color: var(--si-navy);
+
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.sid-description p {
+    margin: 0;
+
+    color: var(--si-muted);
+
+    font-size: 12px;
+    line-height: 1.8;
+
+    white-space: pre-line;
+
+    overflow-wrap: anywhere;
+}
+
+/* ==================================================
+   24. EMPTY STATE
+================================================== */
+
+.sid-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    min-height: 260px;
+
+    padding: 24px;
+
+    color: var(--si-muted);
+
+    text-align: center;
+}
+
+.sid-empty svg {
+    width: 34px;
+    height: 34px;
+
+    color: var(--si-teal);
+}
+
+.sid-empty strong {
+    color: var(--si-navy);
+
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.sid-empty p {
+    margin: 0;
+
+    font-size: 12px;
+}
+
+/* ==================================================
+   25. TABLET RESPONSIVENESS
+================================================== */
+
+@media (max-width: 900px) {
+    .sid-panel-footer {
+        flex-wrap: wrap;
+    }
+}
+
+/* ==================================================
+   26. MOBILE RESPONSIVENESS
+================================================== */
+
+@media (max-width: 600px) {
+    /* Panel header */
+
+    .sid-panel-header {
+        flex-wrap: wrap;
+
+        gap: 12px;
+
+        padding: 12px;
+    }
+
+    .sid-panel-title h2 {
+        font-size: 16px;
+    }
+
+    /* Year filter */
+
+    .sid-filter {
+        gap: 7px;
+
+        margin-left: auto;
+    }
+
+    .sid-filter .st-dropdown-compact {
+        width: 165px;
+
+        flex-basis: 165px;
+    }
+
+    .sid-filter .st-trigger {
+        padding: 8px 10px;
+
+        gap: 7px;
+    }
+
+    /* Table */
+
+    .sid-table-scroll {
+        max-height: 480px;
+        max-height: min(60dvh, 480px);
+    }
+
+    .sid-table {
+        font-size: 11px;
+    }
+
+    .sid-table .sid-region-col {
+        width: 130px;
+    }
+
+    .sid-table .sid-year-col {
+        width: 60px;
+    }
+
+    .sid-table thead th {
+        padding: 11px 8px;
+
+        font-size: 11px;
+    }
+
+    .sid-table tbody th,
+    .sid-table tbody td {
+        padding: 10px 8px;
+    }
+
+    /* Footer */
+
+    .sid-panel-footer {
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 12px;
+
+        padding: 12px;
+    }
+
+    .sid-footer-info {
+        width: 100%;
+    }
+
+    /* Footer buttons */
+
+    .sid-action-buttons {
+        width: 100%;
+
+        gap: 8px;
+    }
+
+    .sid-page a.sid-btn {
+        flex: 1;
+
+        min-height: 40px;
+
+        padding: 0 10px;
+
+        font-size: 11px;
+    }
+
+    /* Description */
+
+    .sid-description {
+        padding: 14px;
+    }
+}
+
+/* ==================================================
+   27. SMALL MOBILE
+================================================== */
+
+@media (max-width: 380px) {
+    .sid-filter-label {
+        display: none;
+    }
+
+    .sid-filter .st-dropdown-compact {
+        width: 155px;
+
+        flex-basis: 155px;
+    }
+
+    .sid-page a.sid-btn {
+        gap: 5px;
+
+        padding: 0 8px;
+    }
+}
+
+/* ==================================================
+   28. REDUCED MOTION
+================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .sid-page .sid-back,
+    .sid-page a.sid-btn,
+    .sid-table tbody th,
+    .sid-table tbody td {
+        transition: none;
+    }
+
+    .sid-page a.sid-btn:active {
+        transform: none;
+    }
+}
+/* Back navigation */
+.ai-page .ai-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    color: var(--ai-blue);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.ai-back svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+
+.ai-page .ai-back:hover {
+    color: var(--ai-navy);
+}
+
+.ai-back:hover svg {
+    transform: translateX(-3px);
+}
+
+.ai-page .ai-back:focus-visible {
+    outline: 2px solid var(--ai-teal);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ai-back,
+    .ai-back svg {
+        transition: none;
+    }
+
+    .ai-back:hover svg {
+        transform: none;
+    }
+}
