@@ -1,14 +1,9 @@
 @extends('pages.layout.admin')
-
 @section('title', 'Dashboard Statistik')
-
 @section('content')
 
 <section class="ai-page" x-data="{}">
-    {{-- Header halaman --}}
-    <div class="ai-crumb">
-        <span>Dashboard Statistik</span>
-    </div>
+    <div class="ai-crumb"><span>Dashboard Statistik</span></div>
 
     <header class="ai-hero">
         <div>
@@ -16,7 +11,6 @@
             <h1>Dashboard Statistik<span>.</span></h1>
             <p>Kelola dataset dan visualisasi statistik sosial.</p>
         </div>
-
         <div class="ai-hero-count">
             <strong>{{ str_pad($totalDatasets, 2, '0', STR_PAD_LEFT) }}</strong>
             <span>Total Dataset</span>
@@ -24,9 +18,7 @@
     </header>
 
     <div class="ai-panel">
-        @include('pages.admin.dashboard._feedback')
-
-        {{-- Pencarian dan filter --}}
+        <x-admin.feedback notice="dashboard_notice" />
         <div class="ai-toolbar ai-detail-toolbar">
             <form class="ai-db-filter" method="GET" action="{{ route('admin.dashboard.index') }}">
                 <label class="ai-search">
@@ -34,37 +26,22 @@
                     <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari dataset..."
                         aria-label="Cari dataset">
                 </label>
-
                 <select class="ai-select" name="category" aria-label="Kategori dataset">
                     <option value="">Semua kategori</option>
-
                     @foreach ($categories as $category)
-                    <option value="{{ $category }}" @selected(request('category')===$category)>
-                        {{ $category }}
-                    </option>
+                    <option value="{{ $category }}" @selected(request('category')===$category)>{{ $category }}</option>
                     @endforeach
                 </select>
-
                 <select class="ai-select" name="status" aria-label="Status dataset">
                     <option value="">Semua status</option>
-
-                    @foreach ([
-                    'draft' => 'Draft',
-                    'published' => 'Dipublikasikan',
-                    'archived' => 'Diarsipkan',
-                    ] as $value => $label)
-                    <option value="{{ $value }}" @selected(request('status')===$value)>
-                        {{ $label }}
-                    </option>
+                    @foreach (['draft' => 'Draft', 'published' => 'Dipublikasikan', 'archived' => 'Diarsipkan'] as
+                    $value => $label)
+                    <option value="{{ $value }}" @selected(request('status')===$value)>{{ $label }}</option>
                     @endforeach
                 </select>
-
                 <button class="ai-btn ai-outline" type="submit">Filter</button>
-
                 @if (request()->filled('q') || request()->filled('category') || request()->filled('status'))
-                <a class="ai-text-btn" href="{{ route('admin.dashboard.index') }}">
-                    Reset
-                </a>
+                <a class="ai-text-btn" href="{{ route('admin.dashboard.index') }}">Reset</a>
                 @endif
             </form>
 
@@ -77,7 +54,6 @@
             </a>
         </div>
 
-        {{-- Tabel dataset --}}
         <div class="ai-table-scroll">
             <table class="ai-table ai-index-table">
                 <thead>
@@ -90,29 +66,17 @@
                         <th>Aksi</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     @forelse ($datasets as $dataset)
                     @php
-                    $status = $dataset->archived
-                    ? 'Diarsipkan'
-                    : ($dataset->published_at ? 'Terbit' : 'Draft');
+                    $status = $dataset->archived ? 'Diarsipkan' : ($dataset->published_at ? 'Terbit' : 'Draft');
                     @endphp
-
                     <tr>
-                        <td class="ai-center">
-                            {{ $datasets->firstItem() + $loop->index }}
-                        </td>
-
+                        <td class="ai-center">{{ $datasets->firstItem() + $loop->index }}</td>
                         <td>
                             <strong class="ai-table-name">{{ $dataset->name }}</strong>
-                            <span class="ai-table-code">
-                                {{ $dataset->unit === '%' ? 'Persen (%)' : $dataset->unit }}
-                            </span>
                         </td>
-
                         <td>{{ $dataset->category }}</td>
-
                         <td class="ai-nowrap">
                             @if ($dataset->min_year === null)
                             <span class="ai-muted">—</span>
@@ -122,16 +86,11 @@
                             {{ $dataset->min_year }}–{{ $dataset->max_year }}
                             @endif
                         </td>
-
                         <td>
-                            <span class="ai-status" data-status="{{ $status }}">
-                                {{ $status === 'Terbit' ? 'Dipublikasikan' : $status }}
-                            </span>
+                            <x-admin.status-badge :status="$status" />
                         </td>
-
                         <td>
-                            <a class="ai-text-btn" href="{{ route('admin.dashboard.show', $dataset) }}">
-                                Detail
+                            <a class="ai-text-btn" href="{{ route('admin.dashboard.show', $dataset) }}">Detail
                                 <x-icon name="chevron-right" />
                             </a>
                         </td>
@@ -153,17 +112,15 @@
             </table>
         </div>
 
-        {{-- Footer tabel --}}
         <div class="ai-table-footer">
             <span>
                 @if ($datasets->count() > 0)
-                Menampilkan {{ $datasets->firstItem() }}–{{ $datasets->lastItem() }}
-                dari {{ $datasets->total() }} dataset
+                Menampilkan {{ $datasets->firstItem() }}–{{ $datasets->lastItem() }} dari {{ $datasets->total() }}
+                dataset
                 @else
                 0 dataset
                 @endif
             </span>
-
             @if ($datasets->hasPages())
             {{ $datasets->links() }}
             @endif

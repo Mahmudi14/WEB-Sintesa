@@ -222,6 +222,30 @@ class DashboardController extends Controller
         );
     }
 
+    public function publish(
+        Request $request,
+        DashboardDataset $dataset
+    ): RedirectResponse {
+        $validated = $request->validate([
+            'revision' => 'required|integer|min:0',
+        ]);
+
+        $this->dashboardService->publish(
+            $dataset,
+            (int) $validated['revision']
+        );
+
+        $this->importPreviewService->clear(
+            $request->session(),
+            $dataset
+        );
+
+        return $this->detail(
+            $dataset,
+            'Dataset berhasil dipublikasikan.'
+        );
+    }
+
     public function archive(
         Request $request,
         DashboardDataset $dataset

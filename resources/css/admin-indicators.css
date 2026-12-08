@@ -2278,3 +2278,33 @@
         height: 350px;
     }
 }
+.ai-dashboard-detail {
+    overflow: visible;
+}
+
+.ai-dashboard-filter {
+    gap: 10px;
+}
+
+.ai-dashboard-filter .st-dropdown-compact {
+    width: 160px;
+}
+
+.ai-dashboard-filter .st-trigger {
+    min-height: 40px;
+    padding: 8px 12px;
+}
+
+.ai-dashboard-filter .st-value {
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .ai-dashboard-filter {
+        width: 100%;
+    }
+
+    .ai-dashboard-filter .st-dropdown-compact {
+        width: 150px;
+    }
+}

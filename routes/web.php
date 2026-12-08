@@ -97,6 +97,7 @@ Route::prefix('admin')
                             Route::post('/cancel', 'cancelImport')->name('cancel');
                         });
 
+                        Route::post('/publish', 'publish')->name('publish');
                         Route::patch('/archive', 'archive')->name('archive');
                     });
             });

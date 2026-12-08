@@ -187,7 +187,9 @@ class DashboardData
             ->select(
                 'o.*',
                 'r.name as region_name',
+                'r.is_province',
                 'p.name as period_name'
+
             )
             ->orderByDesc('o.year')
             ->orderByDesc('p.sort_order')

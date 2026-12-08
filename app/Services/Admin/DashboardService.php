@@ -150,6 +150,8 @@ class DashboardService
             );
         }
 
+        $payload['canPublish'] = $this->canPublish($dataset);
+
         if ($tab === 'preview') {
             $payload['chart'] = $this->dashboardAnalyzer->preview(
                 $dataset,
@@ -315,6 +317,51 @@ class DashboardService
         DB::transaction(
             fn() => $this->locked($dataset, $revision)->delete()
         );
+    }
+
+    public function publish(DashboardDataset $dataset, int $revision): void
+    {
+        DB::transaction(function () use ($dataset, $revision) {
+            $table = $this->locked(
+                $dataset,
+                $revision,
+                activeOnly: true
+            );
+
+            if ($table->published_at !== null) {
+                return;
+            }
+
+            if (! $this->hasValues($table)) {
+                DashboardData::fail(
+                    'Minimal satu nilai statistik harus tersedia sebelum publikasi.',
+                    'data'
+                );
+            }
+
+            $table->forceFill([
+                'published_at' => now(),
+                'revision' => $table->revision + 1,
+            ])->save();
+        });
+    }
+
+    public function canPublish(DashboardDataset $dataset): bool
+    {
+        return ! $dataset->archived
+            && $dataset->published_at === null
+            && $this->hasValues($dataset);
+    }
+
+    private function hasValues(DashboardDataset $dataset): bool
+    {
+        return DB::table('dashboard_values as v')
+            ->join('dashboard_series as s', 's.id', '=', 'v.series_id')
+            ->join('dashboard_observations as o', 'o.id', '=', 'v.observation_id')
+            ->where('s.dataset_id', $dataset->id)
+            ->where('o.dataset_id', $dataset->id)
+            ->whereNotNull('v.value')
+            ->exists();
     }
 
     private function locked(
