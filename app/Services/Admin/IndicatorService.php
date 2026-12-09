@@ -112,7 +112,6 @@ class IndicatorService
         Indicator $indicator,
         mixed $requestedYear,
         mixed $tab,
-        ?array $preview = null
     ): array {
         $years = IndicatorData::years($indicator);
 
@@ -139,15 +138,11 @@ class IndicatorService
 
         $year = (int) $year;
 
-        $selectedYear = $tab === 'data' && $requestedYear !== null
+        $selectedYear = $tab === 'data'
+            && $requestedYear !== null
+            && in_array($year, $years, true)
             ? $year
             : null;
-
-        abort_if(
-            $selectedYear !== null
-                && ! in_array($selectedYear, $years, true),
-            422
-        );
 
         if ($years && ! in_array($year, $years, true)) {
             $year = max($years);
@@ -193,7 +188,6 @@ class IndicatorService
             'publishedYears',
             'isPublished',
             'canPublish',
-            'preview',
             'chartMax'
         ));
 
@@ -391,6 +385,24 @@ class IndicatorService
             $indicator,
             $preview,
             $userId
+        );
+    }
+
+    public function getImportPreviewData(
+        Indicator $indicator,
+        array $preview
+    ): array {
+        $regions = IndicatorData::regions();
+
+        $previewData = $preview['data'];
+
+        krsort($previewData, SORT_NUMERIC);
+
+        return compact(
+            'indicator',
+            'preview',
+            'previewData',
+            'regions'
         );
     }
 

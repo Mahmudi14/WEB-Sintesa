@@ -291,26 +291,6 @@ $columnCount = 3 + (int) $hasPeriod + count($dimensions) + count($series);
 
             </div>
 
-            <div class="ai-table-footer">
-
-                <span>
-                    @if ($rows->count())
-                    Menampilkan
-                    {{ $rows->firstItem() }}–{{ $rows->lastItem() }}
-                    dari {{ $rows->total() }} baris
-                    @else
-                    0 baris data
-                    @endif
-
-                    · {{ count($series) }} seri
-                </span>
-
-                @if ($rows->hasPages())
-                {{ $rows->links() }}
-                @endif
-
-            </div>
-
         </div>
 
         @elseif ($tab === 'metadata')

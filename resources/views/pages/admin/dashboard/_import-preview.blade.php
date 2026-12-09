@@ -138,7 +138,6 @@ $summary = [
             dari {{ number_format($previewTotal, 0, ',', '.') }} baris
         </span>
 
-        <span>{{ $seriesCount }} seri statistik</span>
     </div>
 
     <div class="ai-inline-note">

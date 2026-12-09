@@ -62,7 +62,6 @@ $tabs = [
 @endphp
 
 <section class="ai-page" x-data="{
-        editing: false,
         metadataEditing: @js($editMetadata),
         importOpen: @js($errors->has('file'))
     }">
@@ -131,21 +130,24 @@ $tabs = [
 
                 <form class="ai-period ai-dashboard-filter" method="GET"
                     action="{{ route('admin.indicators.show', $indicator) }}" x-data="{
-            yearOptions: @js($dataYearOptions),
-            year: @js((string) ($selectedYear ?? '')),
+        yearOptions: @js($dataYearOptions),
+        year: @js((string) ($selectedYear ?? '')),
 
-            selectYear(value) {
-                this.year = value;
+        selectYear(value) {
+            this.year = value;
 
-                this.$nextTick(() => this.$el.requestSubmit());
-            }
-        }">
+            const input = this.$refs.yearInput;
+
+            input.value = value;
+            input.form.requestSubmit();
+        }
+    }">
 
                     <input type="hidden" name="tab" value="data">
 
                     @if ($years)
 
-                    <input type="hidden" name="year" x-bind:value="year">
+                    <input type="hidden" name="year" value="{{ $selectedYear ?? '' }}" x-ref="yearInput">
 
                     <span>Tahun</span>
 
@@ -232,8 +234,6 @@ $tabs = [
                 </form>
 
             </div>
-
-            @include('pages.admin.indicators._import-preview')
 
             <div class="sid-table-scroll ai-import-series-scroll" tabindex="0" role="region"
                 aria-label="Data statistik {{ $indicator->name }}">

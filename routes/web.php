@@ -57,15 +57,16 @@ Route::prefix('admin')
                         Route::patch('/', 'update')->name('update');
                         Route::delete('/', 'destroy')->name('destroy');
 
-                        Route::patch('/values', 'saveValues')->name('values');
                         Route::get('/template', 'template')->name('template');
-                        Route::get('/export', 'export')->name('export');
 
-                        Route::prefix('import')->name('import.')->group(function () {
-                            Route::post('/preview', 'previewImport')->name('preview');
-                            Route::post('/commit', 'commitImport')->name('commit');
-                            Route::post('/cancel', 'cancelImport')->name('cancel');
-                        });
+                        Route::prefix('import')
+                            ->name('import.')
+                            ->group(function () {
+                                Route::get('/preview', 'showImportPreview')->name('show');
+                                Route::post('/preview', 'previewImport')->name('preview');
+                                Route::post('/commit', 'commitImport')->name('commit');
+                                Route::post('/cancel', 'cancelImport')->name('cancel');
+                            });
 
                         Route::post('/publish', 'publish')->name('publish');
                         Route::patch('/archive', 'archive')->name('archive');

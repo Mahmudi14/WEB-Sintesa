@@ -63,38 +63,44 @@ class IndicatorController extends Controller
             (string) $request->user()->getAuthIdentifier()
         );
 
-        if (! $preview) {
-            return $this->detail(
-                $indicator,
-                'Tabel berhasil dibuat. Data Excel dapat ditambahkan kemudian.'
-            );
-        }
+        $route = $preview
+            ? 'admin.indicators.import.show'
+            : 'admin.indicators.show';
 
-        return $this->detail(
-            $indicator,
-            'Tabel berhasil dibuat dan file Excel tervalidasi. Periksa preview sebelum menyimpan data.',
-            'data',
-            max(array_keys($preview['data']))
-        );
+        $message = $preview
+            ? 'Tabel berhasil dibuat. Periksa preview sebelum menyimpan data.'
+            : 'Tabel berhasil dibuat sebagai draft. Data Excel dapat ditambahkan kemudian.';
+
+        return redirect()
+            ->route($route, $indicator)
+            ->with('indicator_notice', $message);
     }
 
     public function show(
         Request $request,
         Indicator $indicator
-    ): View {
-        $preview = $this->importPreviewService->active(
-            $request->session(),
-            $indicator,
-            (string) $request->user()->getAuthIdentifier()
-        );
+    ): View|RedirectResponse {
+        $tab = $request->query('tab', 'data');
+
+        if ($tab === 'data') {
+            $preview = $this->importPreviewService->active(
+                $request->session(),
+                $indicator,
+                (string) $request->user()->getAuthIdentifier()
+            );
+
+            if ($preview) {
+                return redirect()
+                    ->route('admin.indicators.import.show', $indicator);
+            }
+        }
 
         return view(
             'pages.admin.indicators.show',
             $this->indicatorService->getShowData(
                 $indicator,
                 $request->query('year'),
-                $request->query('tab', 'data'),
-                $preview
+                $tab
             )
         );
     }
@@ -206,9 +212,38 @@ class IndicatorController extends Controller
             (string) $request->user()->getAuthIdentifier()
         );
 
-        return $this->detail(
+        return redirect()
+            ->route('admin.indicators.import.show', $indicator)
+            ->with(
+                'indicator_notice',
+                'File Excel berhasil dianalisis.'
+            );
+    }
+
+    public function showImportPreview(
+        Request $request,
+        Indicator $indicator
+    ): View|RedirectResponse {
+        $preview = $this->importPreviewService->active(
+            $request->session(),
             $indicator,
-            'File tervalidasi. Periksa preview sebelum menyimpan.'
+            (string) $request->user()->getAuthIdentifier()
+        );
+
+        if (! $preview) {
+            return redirect()
+                ->route('admin.indicators.show', $indicator)
+                ->withErrors([
+                    'file' => 'Preview tidak tersedia atau telah kedaluwarsa.',
+                ]);
+        }
+
+        return view(
+            'pages.admin.indicators.import-preview',
+            $this->indicatorService->getImportPreviewData(
+                $indicator,
+                $preview
+            )
         );
     }
 
@@ -217,7 +252,7 @@ class IndicatorController extends Controller
         Indicator $indicator
     ): RedirectResponse {
         $validated = $request->validate([
-            'token' => 'required|string|max:100',
+            'token' => 'required|string|size:48',
             'revision' => 'required|integer|min:0',
         ]);
 
@@ -238,9 +273,15 @@ class IndicatorController extends Controller
             $rules['approve_overwrite'] = 'accepted';
         }
 
-        if ($rules) {
-            $request->validate($rules);
+        if (! $rules) {
+            $rules['confirm'] = 'accepted';
         }
+
+        $request->validate($rules, [
+            'approve_series.accepted' => 'Setujui penambahan seri statistik.',
+            'approve_overwrite.accepted' => 'Setujui pembaruan nilai statistik.',
+            'confirm.accepted' => 'Setujui hasil preview sebelum menyimpan data.',
+        ]);
 
         $this->indicatorService->commitImport(
             $indicator,
@@ -255,9 +296,7 @@ class IndicatorController extends Controller
 
         return $this->detail(
             $indicator,
-            'Import berhasil. Data statistik telah disimpan.',
-            'data',
-            max(array_keys($preview['data']))
+            'Import berhasil. Data statistik telah disimpan.'
         );
     }
 
@@ -265,14 +304,19 @@ class IndicatorController extends Controller
         Request $request,
         Indicator $indicator
     ): RedirectResponse {
-        $this->importPreviewService->clear(
+        $validated = $request->validate([
+            'token' => 'required|string|size:48',
+        ]);
+
+        $this->importPreviewService->cancel(
             $request->session(),
-            $indicator
+            $indicator,
+            $validated['token']
         );
 
         return $this->detail(
             $indicator,
-            'Preview import dibatalkan.'
+            'Import data statistik dibatalkan.'
         );
     }
 
