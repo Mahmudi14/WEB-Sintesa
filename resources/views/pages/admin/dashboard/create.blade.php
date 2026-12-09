@@ -4,6 +4,12 @@
 
 @section('content')
 
+@php
+$limits = config('sintesa_dashboard.import');
+
+$maxMb = $limits['max_file_kb'] / 1024;
+@endphp
+
 <section class="ai-page ai-create-page" x-data="excelUpload">
 
     <div class="ai-crumb">
@@ -22,7 +28,7 @@
 
             <h1>Tambah Dataset<span>.</span></h1>
 
-            <p>Lengkapi informasi dataset statistik yang akan divisualisasikan.</p>
+            <p>Lengkapi metadata dan data statistik baru.</p>
         </div>
     </header>
 
@@ -33,7 +39,8 @@
 
         <div class="ai-section-head">
             <h2>Informasi Dataset</h2>
-            <p>Kolom bertanda * wajib diisi.</p>
+
+            <p>Lengkapi identitas dataset. Kolom bertanda * wajib diisi.</p>
         </div>
 
         <x-admin.feedback notice="dashboard_notice" />
@@ -43,17 +50,21 @@
         <section class="ai-create-upload">
 
             <div class="ai-section-head ai-flex">
+
                 <div>
                     <h2>Data Statistik</h2>
-                    <p>Tambahkan dataset menggunakan file Excel.</p>
+
+                    <p>Tambahkan data statistik menggunakan file Excel.</p>
                 </div>
 
                 <span class="ai-optional-label">Opsional</span>
+
             </div>
 
             <div class="ai-template-box">
 
                 <div class="ai-template-info">
+
                     <div class="ai-template-icon">
                         <x-icon name="table" />
                     </div>
@@ -62,36 +73,115 @@
                         <strong>Template Excel</strong>
 
                         <p>
-                            Sesuaikan tahun, periode, dimensi,
-                            dan nama seri sesuai kebutuhan dataset.
+                            Unduh template, sesuaikan tahun, periode,
+                            dimensi, dan nama seri, kemudian isi data statistik.
                         </p>
                     </div>
+
                 </div>
 
                 <div class="ai-template-actions">
+
                     <a class="ai-btn ai-outline" href="{{ route('admin.dashboard.create.template') }}">
 
                         <x-icon name="download" />
-                        Unduh Template
+
+                        Download Template
 
                     </a>
+
                 </div>
 
             </div>
 
-            <x-admin.excel-upload title="Upload Dataset Excel"
-                description="Gunakan workbook dengan satu worksheet dan header pada baris pertama." :max-mb="5" />
+            <x-admin.excel-upload description="Gunakan template yang telah diisi dengan data statistik."
+                :max-mb="$maxMb" />
+
+            <div class="ai-inline-note">
+
+                <strong>Ketentuan file Excel</strong>
+
+                <ul class="ai-import-rules">
+
+                    <li>
+                        Gunakan satu sheet dengan header pada baris pertama.
+                    </li>
+
+                    <li>
+                        Header wajib memuat Wilayah, Tahun,
+                        dan minimal satu nama seri.
+                    </li>
+
+                    <li>
+                        Kolom Periode bersifat opsional.
+                        Jika tidak tersedia, data dianggap tahunan.
+                    </li>
+
+                    <li>
+                        Gunakan nama bulan, triwulan, semester,
+                        atau format 01 - Nama Periode untuk periode khusus.
+                    </li>
+
+                    <li>
+                        Gunakan awalan Dimensi: pada header
+                        untuk menentukan dimensi tambahan numerik.
+                    </li>
+
+                    <li>
+                        Maksimal {{ $limits['max_series'] }} seri data
+                        dan {{ $limits['max_dimensions'] }} dimensi tambahan.
+                    </li>
+
+                    <li>
+                        Maksimal
+                        {{ number_format($limits['max_rows'], 0, ',', '.') }}
+                        baris data,
+                        {{ $limits['max_columns'] }} kolom,
+                        dan
+                        {{ number_format($limits['max_cells'] ?? 60000, 0, ',', '.') }}
+                        sel termasuk header.
+                    </li>
+
+                    <li>
+                        Kombinasi wilayah, tahun, periode,
+                        dan dimensi tidak boleh duplikat.
+                    </li>
+
+                    <li>
+                        Gunakan nilai angka pada seri,
+                        bukan rumus Excel.
+                    </li>
+
+                    <li>
+                        Jangan menggunakan merge cell.
+                    </li>
+
+                    <li>
+                        Periode, dimensi, dan seri statistik
+                        dianalisis secara otomatis.
+                    </li>
+
+                </ul>
+
+            </div>
 
         </section>
 
         <div class="ai-form-footer">
+
             <a class="ai-btn ai-outline" href="{{ route('admin.dashboard.index') }}">
+
                 Batal
+
             </a>
 
-            <button class="ai-btn ai-primary" type="submit">
+            <button class="ai-btn ai-primary" type="submit"
+                x-text="fileName ? 'Simpan & Preview Data' : 'Simpan Dataset'">
+
                 Simpan Dataset
+
             </button>
+
         </div>
 
     </form>

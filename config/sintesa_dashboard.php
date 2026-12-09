@@ -52,6 +52,7 @@ return [
         'max_file_kb' => 5120,
         'max_rows' => 10000,
         'max_columns' => 30,
+        'max_cells' => 60000,
         'max_series' => 20,
         'max_dimensions' => 3,
         'max_zip_entries' => 2000,
