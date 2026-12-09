@@ -6,6 +6,7 @@
 @import "./auth.css";
 @import "./admin.css";
 @import "./admin-indicators.css";
+@import "./kalender.css";
 @import "./ui-feedback.css";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

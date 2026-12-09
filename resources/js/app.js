@@ -13,6 +13,7 @@ import indicatorPage, { indicatorCard } from "./pages/indikator.js";
 import dashboardPage from "./pages/dashboard.js";
 import dashboardPreview from "./pages/dashboard-preview.js";
 import adminIndex from "./pages/admin-index.js";
+import calendarPage from "./pages/kalender.js";
 
 import registerUI from "./stores/ui.js";
 
@@ -27,6 +28,7 @@ Alpine.data("indicatorPage", indicatorPage);
 Alpine.data("indicatorCard", indicatorCard);
 Alpine.data("dashboardPage", dashboardPage);
 Alpine.data("dashboardPreview", dashboardPreview);
+Alpine.data("calendarPage", calendarPage);
 
 registerUI(Alpine);
 

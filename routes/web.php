@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\IndicatorController as AdminIndicatorController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Portal\DashboardController as PortalDashboardController;
 use App\Http\Controllers\Portal\IndicatorController as PortalIndicatorController;
+use App\Http\Controllers\Admin\CalendarController as AdminCalendarController;
+use App\Http\Controllers\Portal\CalendarController as PortalCalendarController;
 use Illuminate\Support\Facades\Route;
 
 // Portal
@@ -20,7 +22,8 @@ Route::prefix('indikator')
 
 Route::get('/dashboard', [PortalDashboardController::class, 'index'])->name('dashboard');
 
-Route::view('/kalender', 'pages.portal.placeholder', ['title' => 'Kalender'])->name('kalender');
+Route::get('/kalender', [PortalCalendarController::class, 'index'])
+    ->name('kalender');
 Route::view('/fenomena', 'pages.portal.placeholder', ['title' => 'Fenomena'])->name('fenomena');
 Route::view('/resources', 'pages.portal.placeholder', ['title' => 'Data & Resources'])->name('resources');
 
@@ -100,6 +103,35 @@ Route::prefix('admin')
 
                         Route::post('/publish', 'publish')->name('publish');
                         Route::patch('/archive', 'archive')->name('archive');
+                    });
+            });
+
+        Route::prefix('calendar')
+            ->name('calendar.')
+            ->controller(AdminCalendarController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+
+                Route::get('/create/template', 'template')
+                    ->name('template');
+
+                Route::prefix('import')
+                    ->name('import.')
+                    ->group(function () {
+                        Route::get('/preview', 'showImportPreview')->name('show');
+                        Route::post('/preview', 'previewImport')->name('preview');
+                        Route::post('/commit', 'commitImport')->name('commit');
+                        Route::post('/cancel', 'cancelImport')->name('cancel');
+                    });
+
+                Route::prefix('{event}')
+                    ->where(['event' => '[0-9]+'])
+                    ->group(function () {
+                        Route::get('/', 'show')->name('show');
+                        Route::patch('/', 'update')->name('update');
+                        Route::delete('/', 'destroy')->name('destroy');
                     });
             });
     });
