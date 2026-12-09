@@ -85,8 +85,10 @@ class IndicatorData
         return $values;
     }
 
-    public static function table(Indicator $indicator): array
-    {
+    public static function table(
+        Indicator $indicator,
+        ?int $year = null
+    ): array {
         $rows = DB::table('indicator_values as v')
             ->join(
                 'indicator_series as s',
@@ -101,6 +103,10 @@ class IndicatorData
                 'v.region_id'
             )
             ->where('s.indicator_id', $indicator->id)
+            ->when(
+                $year !== null,
+                fn($query) => $query->where('v.year', $year)
+            )
             ->select([
                 'v.year',
                 'v.region_id',
@@ -114,7 +120,7 @@ class IndicatorData
             ->orderBy('v.region_id')
             ->get();
 
-        $values = self::valuesByYear($indicator);
+        $values = self::valuesByYear($indicator, $year);
 
         return compact('rows', 'values');
     }
@@ -341,7 +347,8 @@ class IndicatorData
     }
 
     private static function valuesByYear(
-        Indicator $indicator
+        Indicator $indicator,
+        ?int $year = null
     ): array {
         $records = DB::table('indicator_values as v')
             ->join(
@@ -351,6 +358,10 @@ class IndicatorData
                 'v.indicator_series_id'
             )
             ->where('s.indicator_id', $indicator->id)
+            ->when(
+                $year !== null,
+                fn($query) => $query->where('v.year', $year)
+            )
             ->orderBy('v.year')
             ->select([
                 'v.year',

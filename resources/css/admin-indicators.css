@@ -2726,11 +2726,11 @@
     position: relative;
     z-index: 32;
 }
-.ai-indicator-data-toolbar {
-    justify-content: flex-end;
-}
 .sid-table-scroll {
     max-height: 560px;
     max-height: min(65dvh, 560px);
     overflow: auto;
+}
+.ai-detail-toolbar {
+    justify-content: space-between;
 }

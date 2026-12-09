@@ -116,6 +116,16 @@ class IndicatorService
     ): array {
         $years = IndicatorData::years($indicator);
 
+        rsort($years, SORT_NUMERIC);
+
+        if (! in_array($tab, ['data', 'metadata', 'preview'], true)) {
+            $tab = 'data';
+        }
+
+        $requestedYear = $requestedYear === ''
+            ? null
+            : $requestedYear;
+
         $year = $requestedYear
             ?? ($years ? max($years) : (int) date('Y'));
 
@@ -129,12 +139,18 @@ class IndicatorService
 
         $year = (int) $year;
 
+        $selectedYear = $tab === 'data' && $requestedYear !== null
+            ? $year
+            : null;
+
+        abort_if(
+            $selectedYear !== null
+                && ! in_array($selectedYear, $years, true),
+            422
+        );
+
         if ($years && ! in_array($year, $years, true)) {
             $year = max($years);
-        }
-
-        if (! in_array($tab, ['data', 'metadata', 'preview'], true)) {
-            $tab = 'data';
         }
 
         $series = IndicatorData::series($indicator);
@@ -169,6 +185,7 @@ class IndicatorService
             'indicator',
             'years',
             'year',
+            'selectedYear',
             'tab',
             'series',
             'regions',
@@ -183,7 +200,10 @@ class IndicatorService
         if ($tab === 'data') {
             $payload = array_merge(
                 $payload,
-                IndicatorData::table($indicator)
+                IndicatorData::table(
+                    $indicator,
+                    $selectedYear
+                )
             );
         }
 

@@ -37,6 +37,17 @@ array_unique(array_map('intval', $years))
 
 rsort($yearOptions, SORT_NUMERIC);
 
+$dataYearOptions = array_merge(
+[['value' => '', 'label' => 'Semua Tahun']],
+array_map(
+fn ($value) => [
+'value' => (string) $value,
+'label' => (string) $value,
+],
+$years
+)
+);
+
 $yearTones = array_flip($yearOptions);
 
 $columnCount = 2 + count($series);
@@ -116,14 +127,41 @@ $tabs = [
 
         <div class="ai-tab-body ai-indicator-data">
 
-            <div class="ai-toolbar ai-detail-toolbar ai-indicator-data-toolbar">
+            <div class="ai-toolbar ai-detail-toolbar">
+
+                <form class="ai-period ai-dashboard-filter" method="GET"
+                    action="{{ route('admin.indicators.show', $indicator) }}" x-data="{
+            yearOptions: @js($dataYearOptions),
+            year: @js((string) ($selectedYear ?? '')),
+
+            selectYear(value) {
+                this.year = value;
+
+                this.$nextTick(() => this.$el.requestSubmit());
+            }
+        }">
+
+                    <input type="hidden" name="tab" value="data">
+
+                    @if ($years)
+
+                    <input type="hidden" name="year" x-bind:value="year">
+
+                    <span>Tahun</span>
+
+                    <x-stat-dropdown options="yearOptions" value="year" select="selectYear" label="Pilih tahun data"
+                        :initial="$selectedYear ?? 'Semua Tahun'" :calendar="true" :compact="true" />
+
+                    @endif
+
+                </form>
 
                 <div class="ai-toolbar-actions">
 
                     <a class="ai-btn ai-outline" href="{{ route('admin.indicators.template', [
-                                'indicator' => $indicator,
-                                'year' => $years ? max($years) : (int) date('Y'),
-                            ]) }}">
+                'indicator' => $indicator,
+                'year' => $selectedYear ?? $year,
+            ]) }}">
 
                         <x-icon name="download" />
 
@@ -289,18 +327,6 @@ $tabs = [
                     </tbody>
 
                 </table>
-
-            </div>
-
-            <div class="ai-table-footer">
-
-                <span>
-                    {{ number_format($rows->count(), 0, ',', '.') }} baris data
-
-                    · {{ count($years) }} tahun
-
-                    · {{ count($series) }} seri
-                </span>
 
             </div>
 
