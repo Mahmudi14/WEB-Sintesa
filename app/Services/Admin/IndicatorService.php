@@ -3,9 +3,9 @@
 namespace App\Services\Admin;
 
 use App\Models\Indicator;
-use App\Services\Statistics\IndicatorData;
 use App\Services\Excel\IndicatorExcel;
 use App\Services\ImportPreviewService;
+use App\Services\Statistics\IndicatorData;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\DB;
 
@@ -26,79 +26,86 @@ class IndicatorService
 
     public function getIndexData(array $filters = []): array
     {
-        $query = Indicator::query();
-
-        $search = trim($filters['q'] ?? '');
-
-        if ($search !== '') {
-            $query->where(fn($query) => $query
-                ->where('name', 'like', "%{$search}%")
-                ->orWhere('short', 'like', "%{$search}%")
-                ->orWhere('category', 'like', "%{$search}%"));
-        }
-
-        if (! empty($filters['category'])) {
-            $query->where('category', $filters['category']);
-        }
-
-        $publicationQuery = fn($query) => $query
-            ->selectRaw('1')
-            ->from('indicator_publications')
-            ->whereColumn('indicator_id', 'indicators.id');
-
-        $query->select('indicators.*')
-            ->selectSub(
-                DB::table('indicator_publications')
-                    ->selectRaw('COUNT(*)')
-                    ->whereColumn('indicator_id', 'indicators.id'),
-                'publication_count'
-            );
-
-        match ($filters['status'] ?? null) {
-            'archived' => $query->where('archived', true),
-
-            'published' => $query
-                ->where('archived', false)
-                ->whereExists($publicationQuery),
-
-            'draft' => $query
-                ->where('archived', false)
-                ->whereNotExists($publicationQuery),
-
-            default => null,
-        };
-
-        $tables = $query
-            ->orderBy('name')
-            ->orderBy('id')
-            ->paginate(20)
-            ->withQueryString();
-
-        $ids = $tables->getCollection()->modelKeys();
-
-        $ranges = array_fill_keys($ids, []);
-
-        $records = DB::table('indicator_values as v')
+        $ranges = DB::table('indicator_values as v')
             ->join(
                 'indicator_series as s',
                 's.id',
                 '=',
                 'v.indicator_series_id'
             )
-            ->whereIn('s.indicator_id', $ids)
-            ->select('s.indicator_id', 'v.year')
-            ->distinct()
-            ->orderBy('v.year')
+            ->select('s.indicator_id')
+            ->selectRaw('MIN(v.year) as min_year')
+            ->selectRaw('MAX(v.year) as max_year')
+            ->groupBy('s.indicator_id');
+
+        $tables = Indicator::query()
+            ->leftJoinSub($ranges, 'ranges', function ($join) {
+                $join->on(
+                    'ranges.indicator_id',
+                    '=',
+                    'indicators.id'
+                );
+            })
+            ->select([
+                'indicators.id',
+                'indicators.name',
+                'indicators.short',
+                'indicators.category',
+                'indicators.archived',
+                'ranges.min_year',
+                'ranges.max_year',
+            ])
+            ->selectSub(
+                DB::table('indicator_publications')
+                    ->selectRaw('COUNT(*)')
+                    ->whereColumn(
+                        'indicator_id',
+                        'indicators.id'
+                    ),
+                'publication_count'
+            )
+            ->orderBy('indicators.name')
+            ->orderBy('indicators.id')
             ->get();
 
-        foreach ($records as $record) {
-            $ranges[$record->indicator_id][] = (int) $record->year;
-        }
+        $catalog = $tables->map(function ($table) {
+            $status = match (true) {
+                $table->archived => 'archived',
+                $table->publication_count > 0 => 'published',
+                default => 'draft',
+            };
 
-        return array_merge(
-            $this->options(),
-            compact('tables', 'ranges')
-        );
+            $period = match (true) {
+                $table->min_year === null => '—',
+                $table->min_year == $table->max_year => (string) $table->min_year,
+                default => "{$table->min_year}–{$table->max_year}",
+            };
+
+            return [
+                'id' => $table->id,
+                'name' => $table->name,
+                'short' => $table->short,
+                'category' => $table->category,
+                'period' => $period,
+                'status' => $status,
+
+                'statusLabel' => match ($status) {
+                    'published' => 'Dipublikasikan',
+                    'archived' => 'Diarsipkan',
+                    default => 'Draft',
+                },
+
+                'url' => route(
+                    'admin.indicators.show',
+                    $table
+                ),
+            ];
+        })->values()->all();
+
+        return array_merge($this->options(), [
+            'catalog' => $catalog,
+            'initialFilters' => $filters,
+        ]);
     }
 
     public function getShowData(
@@ -113,10 +120,10 @@ class IndicatorService
             ?? ($years ? max($years) : (int) date('Y'));
 
         abort_unless(
-            is_scalar($year) &&
-                preg_match('/^\d{4}$/D', (string) $year) &&
-                $year >= 1900 &&
-                $year <= 2100,
+            is_scalar($year)
+                && preg_match('/^\d{4}$/D', (string) $year)
+                && $year >= 1900
+                && $year <= 2100,
             422
         );
 
@@ -132,13 +139,23 @@ class IndicatorService
 
         $series = IndicatorData::series($indicator);
         $regions = IndicatorData::regions();
-        $cells = IndicatorData::cells($indicator, $year);
+
+        $cells = $tab === 'preview'
+            ? IndicatorData::cells($indicator, $year)
+            : [];
 
         $publishedYears = DB::table('indicator_publications')
             ->where('indicator_id', $indicator->id)
             ->pluck('year')
             ->map(fn($year) => (int) $year)
             ->all();
+
+        $isPublished = ! $indicator->archived
+            && ! empty($publishedYears);
+
+        $canPublish = $tab === 'metadata'
+            && ! $isPublished
+            && $this->latestPublishableYear($indicator) !== null;
 
         $chartMax = max([
             1,
@@ -148,7 +165,7 @@ class IndicatorService
             ),
         ]);
 
-        return array_merge($this->options(), compact(
+        $payload = array_merge($this->options(), compact(
             'indicator',
             'years',
             'year',
@@ -157,9 +174,20 @@ class IndicatorService
             'regions',
             'cells',
             'publishedYears',
+            'isPublished',
+            'canPublish',
             'preview',
             'chartMax'
         ));
+
+        if ($tab === 'data') {
+            $payload = array_merge(
+                $payload,
+                IndicatorData::table($indicator)
+            );
+        }
+
+        return $payload;
     }
 
     public function create(
@@ -177,7 +205,10 @@ class IndicatorService
             $indicator = Indicator::create($metadata)->refresh();
 
             $preview = $filePath
-                ? $this->indicatorExcel->preview($indicator, $filePath)
+                ? $this->indicatorExcel->preview(
+                    $indicator,
+                    $filePath
+                )
                 : null;
 
             if ($preview !== null) {
@@ -198,12 +229,19 @@ class IndicatorService
         array $metadata,
         int $revision
     ): void {
-        DB::transaction(function () use ($indicator, $metadata, $revision) {
-            $table = $this->locked($indicator, $revision);
+        DB::transaction(function () use (
+            $indicator,
+            $metadata,
+            $revision
+        ) {
+            $table = $this->locked(
+                $indicator,
+                $revision
+            );
 
             if (
-                IndicatorData::years($table) &&
-                $table->unit !== $metadata['unit']
+                IndicatorData::years($table)
+                && $table->unit !== $metadata['unit']
             ) {
                 IndicatorData::fail(
                     'Satuan tidak boleh diubah setelah data dimasukkan. Buat tabel baru jika definisinya berubah.'
@@ -211,6 +249,11 @@ class IndicatorService
             }
 
             $table->fill($metadata);
+
+            if (! $table->isDirty()) {
+                return;
+            }
+
             $table->revision++;
             $table->save();
         });
@@ -228,7 +271,10 @@ class IndicatorService
             $cells,
             $revision
         ) {
-            $table = $this->locked($indicator, $revision);
+            $table = $this->locked(
+                $indicator,
+                $revision
+            );
 
             if (! in_array($year, IndicatorData::years($table), true)) {
                 IndicatorData::fail(
@@ -248,30 +294,41 @@ class IndicatorService
                 'id'
             );
 
-            $old = IndicatorData::cells($table, $year);
+            $old = IndicatorData::cells(
+                $table,
+                $year
+            );
 
             $count = 0;
 
             foreach ($cells as $regionId => $row) {
                 if (! isset($regions[$regionId])) {
-                    IndicatorData::fail('Wilayah tidak valid.');
+                    IndicatorData::fail(
+                        'Wilayah tidak valid.'
+                    );
                 }
 
                 foreach ($row as $seriesId => $value) {
                     if (! isset($series[$seriesId])) {
-                        IndicatorData::fail('Seri tidak termasuk tabel ini.');
+                        IndicatorData::fail(
+                            'Seri tidak termasuk tabel ini.'
+                        );
                     }
+
+                    $label = $regions[$regionId]->name
+                        . ' / '
+                        . $series[$seriesId]->name;
 
                     $value = IndicatorData::number(
                         $value,
                         $table->unit,
-                        $regions[$regionId]->name . ' / ' . $series[$seriesId]->name
+                        $label
                     );
 
                     $oldValue = IndicatorData::number(
                         $old[$regionId][$seriesId] ?? null,
                         $table->unit,
-                        'lama'
+                        $label
                     );
 
                     if ($oldValue === $value) {
@@ -297,8 +354,6 @@ class IndicatorService
             return $count;
         });
     }
-
-
 
     public function previewImport(
         Session $session,
@@ -329,7 +384,10 @@ class IndicatorService
             $preview,
             $revision
         ) {
-            $table = $this->locked($indicator, $revision);
+            $table = $this->locked(
+                $indicator,
+                $revision
+            );
 
             if ($table->revision !== (int) $preview['revision']) {
                 IndicatorData::fail(
@@ -337,7 +395,10 @@ class IndicatorService
                 );
             }
 
-            $this->indicatorExcel->apply($table, $preview);
+            $this->indicatorExcel->apply(
+                $table,
+                $preview
+            );
 
             $table->revision++;
             $table->save();
@@ -348,49 +409,45 @@ class IndicatorService
         Indicator $indicator,
         int $revision
     ): void {
-        DB::transaction(function () use ($indicator, $revision) {
-            $table = $this->locked($indicator, $revision);
+        DB::transaction(function () use (
+            $indicator,
+            $revision
+        ) {
+            $table = $this->locked(
+                $indicator,
+                $revision
+            );
 
-            if ($table->archived) {
+            $alreadyPublished = $this->hasPublication(
+                $table
+            );
+
+            if ($alreadyPublished && ! $table->archived) {
+                return;
+            }
+
+            $latestYear = $this->latestPublishableYear(
+                $table
+            );
+
+            if ($latestYear === null) {
                 IndicatorData::fail(
-                    'Aktifkan kembali tabel sebelum publikasi.'
+                    'Minimal satu nilai statistik harus tersedia sebelum publikasi.'
                 );
             }
 
-            $alreadyPublished = DB::table('indicator_publications')
-                ->where('indicator_id', $table->id)
-                ->exists();
+            $table->archived = false;
+            $table->revision++;
+            $table->save();
 
             if ($alreadyPublished) {
                 return;
             }
 
-            $latestYear = DB::table('indicator_values as v')
-                ->join(
-                    'indicator_series as s',
-                    's.id',
-                    '=',
-                    'v.indicator_series_id'
-                )
-                ->where('s.indicator_id', $table->id)
-                ->whereNotNull('v.value')
-                ->max('v.year');
-
-            if ($latestYear === null) {
-                IndicatorData::fail(
-                    'Minimal satu nilai statistik harus tersedia.'
-                );
-            }
-
-            $latestYear = (int) $latestYear;
-
             $snapshot = IndicatorData::snapshot(
                 $table,
                 $latestYear
             );
-
-            $table->revision++;
-            $table->save();
 
             $snapshot['revision'] = $table->revision;
 
@@ -420,7 +477,14 @@ class IndicatorService
             $archived,
             $revision
         ) {
-            $table = $this->locked($indicator, $revision);
+            $table = $this->locked(
+                $indicator,
+                $revision
+            );
+
+            if ($table->archived === $archived) {
+                return;
+            }
 
             $table->archived = $archived;
             $table->revision++;
@@ -433,8 +497,38 @@ class IndicatorService
         int $revision
     ): void {
         DB::transaction(
-            fn() => $this->locked($indicator, $revision)->delete()
+            fn() => $this->locked(
+                $indicator,
+                $revision
+            )->delete()
         );
+    }
+
+    private function hasPublication(
+        Indicator $indicator
+    ): bool {
+        return DB::table('indicator_publications')
+            ->where('indicator_id', $indicator->id)
+            ->exists();
+    }
+
+    private function latestPublishableYear(
+        Indicator $indicator
+    ): ?int {
+        $year = DB::table('indicator_values as v')
+            ->join(
+                'indicator_series as s',
+                's.id',
+                '=',
+                'v.indicator_series_id'
+            )
+            ->where('s.indicator_id', $indicator->id)
+            ->whereNotNull('v.value')
+            ->max('v.year');
+
+        return $year === null
+            ? null
+            : (int) $year;
     }
 
     private function locked(

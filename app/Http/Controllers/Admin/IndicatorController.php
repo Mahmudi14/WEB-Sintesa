@@ -10,6 +10,7 @@ use App\Services\Excel\IndicatorExcel;
 use App\Services\ImportPreviewService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -25,8 +26,18 @@ class IndicatorController extends Controller
     {
         $filters = $request->validate([
             'q' => 'nullable|string|max:255',
-            'category' => 'nullable|string|max:100',
-            'status' => 'nullable|string|max:30',
+
+            'category' => [
+                'nullable',
+                'string',
+                Rule::in(config('sintesa_indicators.categories', [])),
+            ],
+
+            'status' => [
+                'nullable',
+                'string',
+                Rule::in(['draft', 'published', 'archived']),
+            ],
         ]);
 
         return view(
@@ -98,6 +109,11 @@ class IndicatorController extends Controller
             (int) $request->validated('revision')
         );
 
+        $this->importPreviewService->clear(
+            $request->session(),
+            $indicator
+        );
+
         return $this->detail(
             $indicator,
             'Metadata berhasil disimpan.',
@@ -126,9 +142,18 @@ class IndicatorController extends Controller
             (int) $validated['revision']
         );
 
+        if ($changed > 0) {
+            $this->importPreviewService->clear(
+                $request->session(),
+                $indicator
+            );
+        }
+
         return $this->detail(
             $indicator,
-            "{$changed} sel berhasil diperbarui.",
+            $changed > 0
+                ? "{$changed} sel berhasil diperbarui."
+                : 'Tidak ada perubahan data.',
             'data',
             $year
         );
@@ -230,7 +255,7 @@ class IndicatorController extends Controller
 
         return $this->detail(
             $indicator,
-            'Import berhasil. Data tersimpan sebagai draft perubahan.',
+            'Import berhasil. Data statistik telah disimpan.',
             'data',
             max(array_keys($preview['data']))
         );
@@ -260,9 +285,15 @@ class IndicatorController extends Controller
             $this->revision($request)
         );
 
+        $this->importPreviewService->clear(
+            $request->session(),
+            $indicator
+        );
+
         return $this->detail(
             $indicator,
-            'Tabel berhasil dipublikasikan. Seluruh tahun data tersedia pada portal publik.'
+            'Tabel berhasil dipublikasikan. Seluruh tahun data tersedia pada portal publik.',
+            'metadata'
         );
     }
 
@@ -283,11 +314,16 @@ class IndicatorController extends Controller
             (int) $validated['revision']
         );
 
+        $this->importPreviewService->clear(
+            $request->session(),
+            $indicator
+        );
+
         return $this->detail(
             $indicator,
             $archived
-                ? 'Tabel diarsipkan.'
-                : 'Tabel diaktifkan kembali; publikasi sebelumnya tampil kembali.',
+                ? 'Tabel berhasil diarsipkan.'
+                : 'Tabel berhasil diaktifkan kembali.',
             'metadata'
         );
     }

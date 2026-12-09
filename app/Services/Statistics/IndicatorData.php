@@ -85,6 +85,40 @@ class IndicatorData
         return $values;
     }
 
+    public static function table(Indicator $indicator): array
+    {
+        $rows = DB::table('indicator_values as v')
+            ->join(
+                'indicator_series as s',
+                's.id',
+                '=',
+                'v.indicator_series_id'
+            )
+            ->join(
+                'stat_regions as r',
+                'r.id',
+                '=',
+                'v.region_id'
+            )
+            ->where('s.indicator_id', $indicator->id)
+            ->select([
+                'v.year',
+                'v.region_id',
+                'r.name as region_name',
+                'r.is_province',
+                'r.sort_order',
+            ])
+            ->distinct()
+            ->orderByDesc('v.year')
+            ->orderBy('r.sort_order')
+            ->orderBy('v.region_id')
+            ->get();
+
+        $values = self::valuesByYear($indicator);
+
+        return compact('rows', 'values');
+    }
+
     public static function number(
         mixed $value,
         string $unit,

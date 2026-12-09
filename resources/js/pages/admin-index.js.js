@@ -3,7 +3,7 @@ const normalize = (value) =>
         .toLocaleLowerCase("id-ID")
         .trim();
 
-export default function adminDashboard() {
+export default function adminIndex() {
     return {
         catalog: [],
         categoryOptions: [],
@@ -17,15 +17,28 @@ export default function adminDashboard() {
         perPage: 20,
 
         init() {
-            const data = JSON.parse(this.$el.dataset.dashboardIndex);
+            const data = JSON.parse(this.$el.dataset.adminIndex);
 
             this.catalog = data.catalog ?? [];
             this.categoryOptions = data.categories ?? [];
             this.statusOptions = data.statuses ?? [];
 
             this.query = data.filters?.q ?? "";
-            this.category = data.filters?.category ?? "";
-            this.status = data.filters?.status ?? "";
+
+            const category = data.filters?.category ?? "";
+            const status = data.filters?.status ?? "";
+
+            this.category = this.categoryOptions.some(
+                (option) => option.value === category,
+            )
+                ? category
+                : "";
+
+            this.status = this.statusOptions.some(
+                (option) => option.value === status,
+            )
+                ? status
+                : "";
 
             this.$watch("query", () => {
                 this.page = 1;
@@ -33,15 +46,17 @@ export default function adminDashboard() {
         },
 
         matches(text) {
+            const normalized = normalize(text);
+
             return normalize(this.query)
                 .split(/\s+/)
-                .every((word) => normalize(text).includes(word));
+                .every((word) => normalized.includes(word));
         },
 
         get filtered() {
             return this.catalog.filter((item) => {
                 const matchesQuery = this.matches(
-                    `${item.name} ${item.category}`,
+                    `${item.name} ${item.short ?? ""} ${item.category}`,
                 );
 
                 const matchesCategory =

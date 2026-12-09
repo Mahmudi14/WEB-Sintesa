@@ -12,7 +12,7 @@ import adminLayout from "./layouts/admin.js";
 import indicatorPage, { indicatorCard } from "./pages/indikator.js";
 import dashboardPage from "./pages/dashboard.js";
 import dashboardPreview from "./pages/dashboard-preview.js";
-import adminDashboard from "./pages/admin-dashboard.js";
+import adminIndex from "./pages/admin-index.js";
 
 import registerUI from "./stores/ui.js";
 
@@ -21,7 +21,7 @@ Alpine.data("dropdown", dropdown);
 Alpine.data("excelUpload", excelUpload);
 
 Alpine.data("adminLayout", adminLayout);
-Alpine.data("adminDashboard", adminDashboard);
+Alpine.data("adminIndex", adminIndex);
 
 Alpine.data("indicatorPage", indicatorPage);
 Alpine.data("indicatorCard", indicatorCard);
