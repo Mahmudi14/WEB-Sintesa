@@ -24,8 +24,10 @@ Route::get('/dashboard', [PortalDashboardController::class, 'index'])->name('das
 
 Route::get('/kalender', [PortalCalendarController::class, 'index'])
     ->name('kalender');
-Route::view('/fenomena', 'pages.portal.placeholder', ['title' => 'Fenomena'])->name('fenomena');
-Route::view('/resources', 'pages.portal.placeholder', ['title' => 'Data & Resources'])->name('resources');
+Route::view('/fenomena', 'pages.portal.fenomena')
+    ->name('fenomena');
+Route::view('/resources', 'pages.portal.resources')
+    ->name('resources');
 
 // Authentication
 Route::controller(LoginController::class)->group(function () {

@@ -115,78 +115,109 @@ class CalendarService
 
     public function getIndexData(array $filters): array
     {
-        $query = CalendarEvent::query();
-
-        $q = trim($filters['q'] ?? '');
-        $year = $filters['year'] ?? null;
-        $month = $filters['month'] ?? null;
-
-        if ($q !== '') {
-            $this->search($query, $q);
-        }
-
-        if ($year) {
-            $start = CarbonImmutable::create(
-                (int) $year,
-                (int) ($month ?: 1),
-                1
-            );
-
-            $end = $month
-                ? $start->endOfMonth()
-                : $start->endOfYear();
-
-            $query->overlapping(
-                $start->toDateString(),
-                $end->toDateString()
-            );
-        }
-
-        $bounds = CalendarEvent::query()
-            ->selectRaw(
-                'MIN(start_date) as first_date,
-                MAX(COALESCE(end_date, start_date)) as last_date'
-            )
-            ->first();
-
         $currentYear = now('Asia/Makassar')->year;
 
-        $first = $bounds->first_date
-            ? (int) substr($bounds->first_date, 0, 4)
-            : $currentYear;
-
-        $last = $bounds->last_date
-            ? (int) substr($bounds->last_date, 0, 4)
-            : $currentYear;
-
-        $years = range(
-            max(
-                $last,
-                $currentYear,
-                (int) ($year ?: $currentYear)
-            ),
-            min(
-                $first,
-                $currentYear,
-                (int) ($year ?: $currentYear)
-            )
-        );
-
-        $events = $query
+        $events = CalendarEvent::query()
+            ->select([
+                'id',
+                'title',
+                'start_date',
+                'end_date',
+                'location',
+            ])
             ->orderByDesc('start_date')
             ->orderByDesc('id')
-            ->paginate(20)
-            ->withQueryString();
+            ->get();
 
-        $months = self::MONTHS;
+        $year = array_key_exists('year', $filters)
+            ? (string) ($filters['year'] ?? '')
+            : (string) $currentYear;
+
+        $month = $year !== ''
+            ? (string) ($filters['month'] ?? '')
+            : '';
+
+        $firstYear = min(
+            $currentYear,
+            $events->min(
+                fn($event) => $event->start_date->year
+            ) ?? $currentYear,
+            (int) ($year ?: $currentYear)
+        );
+
+        $lastYear = max(
+            $currentYear,
+            $events->max(
+                fn($event) => (
+                    $event->end_date ?? $event->start_date
+                )->year
+            ) ?? $currentYear,
+            (int) ($year ?: $currentYear)
+        );
+
+        $years = range($lastYear, $firstYear);
+
+        $catalog = $events->map(function (CalendarEvent $event) {
+            return [
+                'id' => $event->id,
+
+                'name' => $event->title,
+
+                'startDate' => $event->start_date
+                    ->toDateString(),
+
+                'endDate' => (
+                    $event->end_date ?? $event->start_date
+                )->toDateString(),
+
+                'period' => $event->dateLabel(),
+
+                'location' => $event->location,
+
+                'url' => route('admin.calendar.show', $event),
+            ];
+        })->all();
+
+        $yearOptions = [
+            [
+                'value' => '',
+                'label' => 'Semua Tahun',
+            ],
+
+            ...array_map(
+                fn($year) => [
+                    'value' => (string) $year,
+                    'label' => (string) $year,
+                ],
+                $years
+            ),
+        ];
+
+        $monthOptions = [
+            [
+                'value' => '',
+                'label' => 'Semua Bulan',
+            ],
+        ];
+
+        foreach (self::MONTHS as $index => $label) {
+            $monthOptions[] = [
+                'value' => (string) ($index + 1),
+                'label' => $label,
+            ];
+        }
+
+        $initialFilters = [
+            'q' => $filters['q'] ?? '',
+            'year' => $year,
+            'month' => $month,
+        ];
 
         return compact(
-            'events',
-            'q',
-            'year',
-            'month',
-            'years',
-            'months'
+            'catalog',
+            'yearOptions',
+            'monthOptions',
+            'initialFilters'
         );
     }
 
@@ -290,6 +321,13 @@ class CalendarService
             ];
         }
 
+        $weeks = $this->calendarWeeks(
+            $days,
+            $events,
+            $monthStart,
+            $monthEnd
+        );
+
         return compact(
             'today',
             'q',
@@ -299,10 +337,99 @@ class CalendarService
             'events',
             'results',
             'days',
+            'weeks',
             'weekCount',
             'selectedDate',
             'selectedEvent'
         );
+    }
+
+    private function calendarWeeks(
+        array $days,
+        iterable $events,
+        string $monthStart,
+        string $monthEnd
+    ): array {
+        $weeks = [];
+
+        foreach (array_chunk($days, 7) as $week) {
+            $first = max(
+                $week[0]['date'],
+                $monthStart
+            );
+
+            $last = min(
+                $week[6]['date'],
+                $monthEnd
+            );
+
+            $positions = array_flip(
+                array_column($week, 'date')
+            );
+
+            $segments = [];
+            $laneEnds = [];
+
+            foreach ($events as $event) {
+                $eventStart = $event->start_date->toDateString();
+
+                $eventEnd = (
+                    $event->end_date ?? $event->start_date
+                )->toDateString();
+
+                if (
+                    $eventStart > $last ||
+                    $eventEnd < $first
+                ) {
+                    continue;
+                }
+
+                $start = max($eventStart, $first);
+                $end = min($eventEnd, $last);
+
+                $startColumn = $positions[$start] + 1;
+                $endColumn = $positions[$end] + 1;
+
+                $lane = 0;
+
+                while (
+                    isset($laneEnds[$lane]) &&
+                    $laneEnds[$lane] >= $startColumn
+                ) {
+                    $lane++;
+                }
+
+                $laneEnds[$lane] = $endColumn;
+
+                $segments[] = [
+                    'id' => $event->id,
+                    'title' => $event->title,
+                    'label' => $event->dateLabel(),
+
+                    'column' => $startColumn,
+                    'span' => $endColumn - $startColumn + 1,
+                    'row' => $lane + 2,
+
+                    'multiple' => $eventStart !== $eventEnd,
+
+                    'startsHere' => $start === $eventStart,
+                    'endsHere' => $end === $eventEnd,
+
+                    'url' => route('kalender', [
+                        'event' => $event->id,
+                        'date' => $start,
+                    ]),
+                ];
+            }
+
+            $weeks[] = [
+                'days' => $week,
+                'segments' => $segments,
+                'lanes' => max(2, count($laneEnds)),
+            ];
+        }
+
+        return $weeks;
     }
 
     public function searchPortal(string $q): array
@@ -336,16 +463,25 @@ class CalendarService
 
             $isExactDate = $range[0] === $range[1];
 
+            $isYear = preg_match('/^\d{4}$/D', $q);
+
+            $label = match (true) {
+                $isExactDate => $date->translatedFormat('j F Y'),
+                (bool) $isYear => $date->format('Y'),
+                default => $date->translatedFormat('F Y'),
+            };
+
             $items[] = [
-                'title' => $isExactDate
-                    ? $date->translatedFormat('j F Y')
-                    : $date->translatedFormat('F Y'),
+                'title' => $label,
 
                 'label' => 'Buka kalender',
 
-                'url' => route('kalender', $isExactDate
-                    ? ['date' => $range[0]]
-                    : ['month' => $date->format('Y-m')]),
+                'url' => route(
+                    'kalender',
+                    $isExactDate
+                        ? ['date' => $range[0]]
+                        : ['month' => $date->format('Y-m')]
+                ),
             ];
         }
 
@@ -358,7 +494,9 @@ class CalendarService
 
             $items[] = [
                 'title' => $event->title,
+
                 'label' => $event->dateLabel(),
+
                 'url' => route('kalender', [
                     'event' => $event->id,
                     'date' => $date,
@@ -470,7 +608,7 @@ class CalendarService
         }
 
         if (preg_match(
-            '/^(\d{4})-(\d{2})$/D',
+            '/^(\d{4})-(\d{1,2})$/D',
             $q
         )) {
             $date = self::parseDate($q . '-01');
@@ -486,6 +624,7 @@ class CalendarService
         return $date
             ? [
                 $date,
+
                 CarbonImmutable::parse($date)
                     ->endOfMonth()
                     ->toDateString(),

@@ -5,31 +5,41 @@
 @section('content')
 
 @php
-$title = $event
-? 'Detail Agenda'
-: 'Tambah Agenda';
+$title = $event ? 'Detail Agenda' : 'Tambah Agenda';
 
-$mode = !$event && (
-request()->query('mode') === 'excel'
-|| $errors->has('file')
-) ? 'excel' : 'manual';
-
-$editing = !$event || $errors->hasAny([
+$manualErrors = $errors->hasAny([
 'title',
 'start_date',
 'end_date',
 'location',
 'description',
 ]);
+
+$mode = !$event && !$manualErrors && (
+request()->query('mode') === 'excel'
+|| $errors->has('file')
+) ? 'excel' : 'manual';
+
+$editing = !$event || $manualErrors;
+
+$startDate = old(
+'start_date',
+$event?->start_date?->toDateString() ?? ''
+);
+
+$endDate = old(
+'end_date',
+$event?->end_date?->toDateString() ?? ''
+);
 @endphp
 
-<section class="ai-page ai-create-page" x-data="{
+<section class="ai-page ai-create-page cal-form-page" x-data="{
         mode: @js($mode),
-        editing: @js($editing)
+        editing: @js($editing),
+        startDate: @js($startDate)
     }">
 
     <div class="ai-crumb">
-
         <a href="{{ route('admin.calendar.index') }}">
             Kalender
         </a>
@@ -37,25 +47,18 @@ $editing = !$event || $errors->hasAny([
         <x-icon name="chevron-right" />
 
         <span>{{ $title }}</span>
-
     </div>
 
     <header class="ai-hero">
-
         <div>
-
-            <p class="ai-kicker">
-                Pengelolaan agenda statistik
-            </p>
+            <p class="ai-kicker">Pengelolaan agenda statistik</p>
 
             <h1>{{ $title }}<span>.</span></h1>
 
             <p>
-                {{ $event?->title ?? 'Tambahkan jadwal kegiatan statistik.' }}
+                {{ $event?->title ?? 'Tambahkan jadwal rilis dan kegiatan statistik.' }}
             </p>
-
         </div>
-
     </header>
 
     <div class="ai-panel ai-form-panel">
@@ -64,19 +67,21 @@ $editing = !$event || $errors->hasAny([
 
         @unless ($event)
 
-        <nav class="ai-tabs" aria-label="Metode input agenda">
+        <nav class="ai-tabs cal-admin-tabs" aria-label="Metode input agenda">
 
-            <button type="button" class="ai-db-tab" x-bind:class="{
-                        'is-active': mode === 'manual'
-                    }" x-on:click="mode = 'manual'">
+            <button type="button" class="ai-db-tab" x-bind:class="{ 'is-active': mode === 'manual' }"
+                x-bind:aria-pressed="mode === 'manual'" x-on:click="mode = 'manual'">
+
+                <x-icon name="calendar" />
 
                 Input Manual
 
             </button>
 
-            <button type="button" class="ai-db-tab" x-bind:class="{
-                        'is-active': mode === 'excel'
-                    }" x-on:click="mode = 'excel'">
+            <button type="button" class="ai-db-tab" x-bind:class="{ 'is-active': mode === 'excel' }"
+                x-bind:aria-pressed="mode === 'excel'" x-on:click="mode = 'excel'">
+
+                <x-icon name="table" />
 
                 Import Excel
 
@@ -86,22 +91,19 @@ $editing = !$event || $errors->hasAny([
 
         @endunless
 
-        <div class="cal-admin-form" x-show="mode === 'manual'">
+        <div class="cal-admin-form" x-show="mode === 'manual'" @if ($mode==='excel' ) x-cloak @endif>
 
             @if ($event)
 
             <div x-show="!editing" x-cloak>
 
                 <div class="ai-section-head ai-flex">
-
                     <div>
-
                         <h2>Informasi Agenda</h2>
 
                         <p>
-                            Agenda sudah tersedia pada portal publik.
+                            Kelola informasi agenda yang tersedia pada portal.
                         </p>
-
                     </div>
 
                     <button type="button" class="ai-btn ai-outline" x-on:click="editing = true">
@@ -109,62 +111,47 @@ $editing = !$event || $errors->hasAny([
                         Edit Agenda
 
                     </button>
-
                 </div>
 
                 <dl class="cal-admin-detail">
 
-                    <div>
-
+                    <div class="ai-span">
                         <dt>Judul Agenda</dt>
-
                         <dd>{{ $event->title }}</dd>
-
                     </div>
 
                     <div>
-
                         <dt>Tanggal</dt>
-
                         <dd>{{ $event->dateLabel() }}</dd>
-
                     </div>
 
                     <div>
-
                         <dt>Lokasi</dt>
-
                         <dd>{{ $event->location ?? '—' }}</dd>
-
                     </div>
 
-                    <div>
-
+                    <div class="ai-span">
                         <dt>Deskripsi</dt>
-
                         <dd>{{ $event->description ?? '—' }}</dd>
-
                     </div>
 
                 </dl>
 
                 <div class="ai-form-footer">
 
-                    <a class="ai-btn ai-outline" href="{{ route('kalender', [
-                                'event' => $event->id,
-                            ]) }}">
+                    <a class="ai-btn ai-outline" href="{{ route('kalender', ['event' => $event->id]) }}">
 
                         Lihat di Portal
 
                     </a>
 
                     <form method="POST" action="{{ route('admin.calendar.destroy', $event) }}" x-on:submit="$store.ui.confirmForm($event, {
-                                type: 'danger',
-                                title: 'Hapus agenda?',
-                                message: 'Agenda akan dihapus dari kalender publik secara permanen.',
-                                confirmText: 'Hapus Agenda',
-                                cancelText: 'Batal'
-                            })">
+                            type: 'danger',
+                            title: 'Hapus agenda?',
+                            message: 'Agenda akan dihapus dari kalender publik secara permanen.',
+                            confirmText: 'Hapus Agenda',
+                            cancelText: 'Batal'
+                        })">
 
                         @csrf
                         @method('DELETE')
@@ -192,26 +179,23 @@ $editing = !$event || $errors->hasAny([
                 @endif
 
                 <div class="ai-section-head">
+                    <h2>
+                        {{ $event ? 'Edit Agenda' : 'Informasi Agenda' }}
+                    </h2>
 
-                    <h2>Informasi Agenda</h2>
-
-                    <p>Kolom bertanda * wajib diisi.</p>
-
+                    <p>
+                        Lengkapi informasi agenda. Kolom bertanda * wajib diisi.
+                    </p>
                 </div>
 
-                <div class="ai-form-grid" x-data="{
-                        startDate: @js(old(
-                            'start_date',
-                            $event?->start_date?->toDateString()
-                        ))
-                    }">
+                <div class="ai-form-grid cal-form-grid">
 
                     <label class="ai-field ai-span">
 
                         <span>Judul Agenda *</span>
 
                         <input type="text" name="title" value="{{ old('title', $event?->title) }}" maxlength="255"
-                            required placeholder="Masukkan judul agenda">
+                            placeholder="Masukkan judul agenda" required>
 
                         @error('title')
                         <small class="text-red-600">{{ $message }}</small>
@@ -223,10 +207,8 @@ $editing = !$event || $errors->hasAny([
 
                         <span>Tanggal Mulai *</span>
 
-                        <input type="date" name="start_date" value="{{ old(
-                                'start_date',
-                                $event?->start_date?->toDateString()
-                            ) }}" min="1900-01-01" max="2100-12-31" x-model="startDate" required>
+                        <input type="date" name="start_date" value="{{ $startDate }}" min="1900-01-01" max="2100-12-31"
+                            x-model="startDate" required>
 
                         @error('start_date')
                         <small class="text-red-600">{{ $message }}</small>
@@ -236,16 +218,13 @@ $editing = !$event || $errors->hasAny([
 
                     <label class="ai-field">
 
-                        <span>Tanggal Selesai</span>
+                        <span>
+                            Tanggal Selesai
+                            <small class="cal-field-optional">(Opsional)</small>
+                        </span>
 
-                        <input type="date" name="end_date" value="{{ old(
-                                'end_date',
-                                $event?->end_date?->toDateString()
-                            ) }}" x-bind:min="startDate || '1900-01-01'" max="2100-12-31">
-
-                        <small class="ai-field-hint">
-                            Kosongkan jika hanya satu hari.
-                        </small>
+                        <input type="date" name="end_date" value="{{ $endDate }}" min="1900-01-01" max="2100-12-31"
+                            x-bind:min="startDate || '1900-01-01'">
 
                         @error('end_date')
                         <small class="text-red-600">{{ $message }}</small>
@@ -253,12 +232,19 @@ $editing = !$event || $errors->hasAny([
 
                     </label>
 
+                    <p class="ai-field-hint ai-span cal-date-hint">
+                        Kosongkan tanggal selesai jika agenda berlangsung satu hari.
+                    </p>
+
                     <label class="ai-field ai-span">
 
-                        <span>Lokasi</span>
+                        <span>
+                            Lokasi
+                            <small class="cal-field-optional">(Opsional)</small>
+                        </span>
 
                         <input type="text" name="location" value="{{ old('location', $event?->location) }}"
-                            maxlength="255" placeholder="Masukkan lokasi kegiatan (opsional)">
+                            maxlength="255" placeholder="Masukkan lokasi kegiatan">
 
                         @error('location')
                         <small class="text-red-600">{{ $message }}</small>
@@ -268,16 +254,27 @@ $editing = !$event || $errors->hasAny([
 
                     <label class="ai-field ai-span">
 
-                        <span>Deskripsi</span>
+                        <span>
+                            Deskripsi
+                            <small class="cal-field-optional">(Opsional)</small>
+                        </span>
 
-                        <textarea name="description" rows="4" maxlength="5000"
-                            placeholder="Masukkan informasi agenda (opsional)">{{ old('description', $event?->description) }}</textarea>
+                        <textarea name="description" rows="3" maxlength="5000"
+                            placeholder="Masukkan deskripsi agenda">{{ old('description', $event?->description) }}</textarea>
 
                         @error('description')
                         <small class="text-red-600">{{ $message }}</small>
                         @enderror
 
                     </label>
+
+                </div>
+
+                <div class="ai-inline-note">
+
+                    {{ $event
+                    ? 'Perubahan agenda langsung ditampilkan pada kalender publik setelah disimpan.'
+                    : 'Agenda langsung ditampilkan pada kalender publik setelah disimpan.' }}
 
                 </div>
 
@@ -293,9 +290,7 @@ $editing = !$event || $errors->hasAny([
 
                     <button class="ai-btn ai-primary" type="submit">
 
-                        {{ $event
-                        ? 'Simpan Perubahan'
-                        : 'Simpan Agenda' }}
+                        {{ $event ? 'Simpan Perubahan' : 'Simpan Agenda' }}
 
                     </button>
 
@@ -314,25 +309,24 @@ $editing = !$event || $errors->hasAny([
             @csrf
 
             <div class="ai-section-head">
-
                 <h2>Import Agenda</h2>
 
                 <p>
-                    Tambahkan beberapa agenda sekaligus
-                    menggunakan file Excel.
+                    Tambahkan beberapa agenda sekaligus menggunakan file Excel.
                 </p>
-
             </div>
 
-            @if ($hasPreview)
+            @if ($hasPreview ?? false)
 
-            <div class="ai-inline-note">
+            <div class="ai-inline-note cal-preview-notice">
 
-                Masih terdapat preview import yang aktif.
+                <span>Masih terdapat preview import yang aktif.</span>
 
                 <a class="ai-text-btn" href="{{ route('admin.calendar.import.show') }}">
 
                     Lanjutkan Preview
+
+                    <x-icon name="chevron-right" />
 
                 </a>
 
@@ -349,13 +343,12 @@ $editing = !$event || $errors->hasAny([
                     </div>
 
                     <div>
-
                         <strong>Template Excel</strong>
 
                         <p>
-                            Unduh template, kemudian isi daftar agenda.
+                            Unduh template, kemudian isi daftar agenda
+                            sesuai format yang tersedia.
                         </p>
-
                     </div>
 
                 </div>
@@ -383,12 +376,21 @@ $editing = !$event || $errors->hasAny([
                 <ul class="ai-import-rules">
 
                     <li>
-                        Gunakan satu sheet dengan lima kolom sesuai template.
+                        Gunakan satu sheet dengan header pada baris pertama.
+                    </li>
+
+                    <li>
+                        Header wajib sesuai dengan lima kolom pada template.
                     </li>
 
                     <li>
                         Satu baris mewakili satu agenda.
-                        Maksimal 1.000 baris data.
+                        Maksimal {{ number_format(
+                        \App\Services\Excel\CalendarExcel::MAX_ROWS,
+                        0,
+                        ',',
+                        '.'
+                        ) }} baris data.
                     </li>
 
                     <li>
@@ -396,8 +398,8 @@ $editing = !$event || $errors->hasAny([
                     </li>
 
                     <li>
-                        Gunakan tanggal Excel atau format
-                        DD/MM/YYYY maupun YYYY-MM-DD.
+                        Gunakan tanggal Excel atau format DD/MM/YYYY
+                        maupun YYYY-MM-DD.
                     </li>
 
                     <li>
@@ -405,8 +407,8 @@ $editing = !$event || $errors->hasAny([
                     </li>
 
                     <li>
-                        Lokasi, deskripsi, dan tanggal selesai
-                        boleh dikosongkan.
+                        Tanggal selesai, lokasi, dan deskripsi
+                        dapat dikosongkan.
                     </li>
 
                     <li>

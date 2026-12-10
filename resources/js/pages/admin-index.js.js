@@ -3,15 +3,117 @@ const normalize = (value) =>
         .toLocaleLowerCase("id-ID")
         .trim();
 
+const pad = (value) => String(value).padStart(2, "0");
+
+const validYear = (year) =>
+    Number.isInteger(Number(year)) &&
+    Number(year) >= 1900 &&
+    Number(year) <= 2100;
+
+const validMonth = (month) =>
+    Number.isInteger(Number(month)) &&
+    Number(month) >= 1 &&
+    Number(month) <= 12;
+
+const monthRange = (year, month) => {
+    if (!validYear(year) || !validMonth(month)) {
+        return null;
+    }
+
+    const lastDay = new Date(
+        Date.UTC(Number(year), Number(month), 0),
+    ).getUTCDate();
+
+    return [
+        `${year}-${pad(month)}-01`,
+        `${year}-${pad(month)}-${pad(lastDay)}`,
+    ];
+};
+
+const yearRange = (year) =>
+    validYear(year) ? [`${year}-01-01`, `${year}-12-31`] : null;
+
+const exactDate = (year, month, day) => {
+    const range = monthRange(year, month);
+
+    if (!range || Number(day) < 1 || Number(day) > Number(range[1].slice(-2))) {
+        return null;
+    }
+
+    const date = `${year}-${pad(month)}-${pad(day)}`;
+
+    return [date, date];
+};
+
+const overlaps = (item, range) =>
+    !range || (item.startDate <= range[1] && item.endDate >= range[0]);
+
+const calendarRange = (value, months) => {
+    const query = normalize(value);
+
+    let match;
+
+    match = query.match(/^(\d{4})$/);
+
+    if (match) {
+        return yearRange(match[1]);
+    }
+
+    match = query.match(/^(\d{4})-(\d{1,2})$/);
+
+    if (match) {
+        return monthRange(match[1], match[2]);
+    }
+
+    match = query.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+
+    if (match) {
+        return exactDate(match[1], match[2], match[3]);
+    }
+
+    match = query.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+
+    if (match) {
+        return exactDate(match[3], match[2], match[1]);
+    }
+
+    match = query.match(/^(?:(\d{1,2})\s+)?(\p{L}+)\s+(\d{4})$/u);
+
+    if (!match) {
+        return null;
+    }
+
+    const month = months.find(
+        (item) => item.value && normalize(item.label) === match[2],
+    );
+
+    if (!month) {
+        return null;
+    }
+
+    return match[1]
+        ? exactDate(match[3], month.value, match[1])
+        : monthRange(match[3], month.value);
+};
+
 export default function adminIndex() {
     return {
         catalog: [],
+
         categoryOptions: [],
         statusOptions: [],
+
+        yearOptions: [],
+        allMonthOptions: [],
+
+        calendar: false,
 
         query: "",
         category: "",
         status: "",
+
+        year: "",
+        month: "",
 
         page: 1,
         perPage: 20,
@@ -20,29 +122,56 @@ export default function adminIndex() {
             const data = JSON.parse(this.$el.dataset.adminIndex);
 
             this.catalog = data.catalog ?? [];
+
+            this.calendar = data.calendar === true;
+
             this.categoryOptions = data.categories ?? [];
+
             this.statusOptions = data.statuses ?? [];
+
+            this.yearOptions = data.years ?? [];
+
+            this.allMonthOptions = data.months ?? [];
 
             this.query = data.filters?.q ?? "";
 
-            const category = data.filters?.category ?? "";
-            const status = data.filters?.status ?? "";
+            this.category = this.resolveOption(
+                this.categoryOptions,
+                data.filters?.category,
+            );
 
-            this.category = this.categoryOptions.some(
-                (option) => option.value === category,
-            )
-                ? category
-                : "";
+            this.status = this.resolveOption(
+                this.statusOptions,
+                data.filters?.status,
+            );
 
-            this.status = this.statusOptions.some(
-                (option) => option.value === status,
-            )
-                ? status
-                : "";
+            this.year = this.resolveOption(
+                this.yearOptions,
+                data.filters?.year,
+            );
+
+            this.month = this.resolveOption(
+                this.monthOptions,
+                data.filters?.month,
+            );
 
             this.$watch("query", () => {
                 this.page = 1;
             });
+        },
+
+        resolveOption(options, value) {
+            const selected = String(value ?? "");
+
+            return options.some((option) => option.value === selected)
+                ? selected
+                : "";
+        },
+
+        get monthOptions() {
+            return this.year
+                ? this.allMonthOptions
+                : this.allMonthOptions.filter((option) => option.value === "");
         },
 
         matches(text) {
@@ -54,9 +183,30 @@ export default function adminIndex() {
         },
 
         get filtered() {
+            const periodRange =
+                this.calendar && this.year
+                    ? this.month
+                        ? monthRange(this.year, this.month)
+                        : yearRange(this.year)
+                    : null;
+
+            const searchRange = this.calendar
+                ? calendarRange(this.query, this.allMonthOptions)
+                : null;
+
             return this.catalog.filter((item) => {
+                if (this.calendar) {
+                    const matchesQuery = searchRange
+                        ? overlaps(item, searchRange)
+                        : this.matches(
+                              `${item.name} ${item.location ?? ""} ${item.period ?? ""}`,
+                          );
+
+                    return matchesQuery && overlaps(item, periodRange);
+                }
+
                 const matchesQuery = this.matches(
-                    `${item.name} ${item.short ?? ""} ${item.category}`,
+                    `${item.name} ${item.short ?? ""} ${item.category ?? ""}`,
                 );
 
                 const matchesCategory =
@@ -94,16 +244,38 @@ export default function adminIndex() {
         },
 
         get hasFilters() {
-            return Boolean(this.query.trim() || this.category || this.status);
+            return Boolean(
+                this.query.trim() ||
+                this.category ||
+                this.status ||
+                this.year ||
+                this.month,
+            );
         },
 
         setCategory(value) {
-            this.category = String(value);
+            this.category = this.resolveOption(this.categoryOptions, value);
+
             this.page = 1;
         },
 
         setStatus(value) {
-            this.status = String(value);
+            this.status = this.resolveOption(this.statusOptions, value);
+
+            this.page = 1;
+        },
+
+        setYear(value) {
+            this.year = this.resolveOption(this.yearOptions, value);
+
+            this.month = this.resolveOption(this.monthOptions, this.month);
+
+            this.page = 1;
+        },
+
+        setMonth(value) {
+            this.month = this.resolveOption(this.monthOptions, value);
+
             this.page = 1;
         },
 

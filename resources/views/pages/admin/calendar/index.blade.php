@@ -1,34 +1,47 @@
-<div>
-    <!-- Simplicity is the ultimate sophistication. - Leonardo da Vinci -->
-</div>
 @extends('pages.layout.admin')
 
 @section('title', 'Kalender')
 
 @section('content')
 
-<section class="ai-page" x-data="{}">
+<section class="ai-page" x-data="adminIndex" data-admin-index="{{ json_encode([
+        'calendar' => true,
+        'catalog' => $catalog,
+        'years' => $yearOptions,
+        'months' => $monthOptions,
+        'filters' => $initialFilters,
+    ], JSON_THROW_ON_ERROR) }}">
 
     <div class="ai-crumb">
+
         <span>Kalender</span>
+
     </div>
 
     <header class="ai-hero">
 
         <div>
-            <p class="ai-kicker">Pengelolaan agenda statistik</p>
+
+            <p class="ai-kicker">
+                Pengelolaan agenda statistik
+            </p>
 
             <h1>Kalender<span>.</span></h1>
 
             <p>Kelola jadwal rilis dan kegiatan statistik.</p>
+
         </div>
 
         <div class="ai-hero-count">
-            <strong>
-                {{ str_pad($events->total(), 2, '0', STR_PAD_LEFT) }}
+
+            <strong x-cloak x-text="String(count).padStart(2, '0')">
+
+                00
+
             </strong>
 
             <span>Agenda Ditampilkan</span>
+
         </div>
 
     </header>
@@ -39,80 +52,41 @@
 
         <div class="ai-toolbar ai-detail-toolbar">
 
-            <form class="ai-db-filter ai-index-filter" method="GET" action="{{ route('admin.calendar.index') }}" x-data="{
-                    selectedYear: @js((string) ($year ?? ''))
-                }">
+            <div class="ai-db-filter ai-index-filter">
 
                 <label class="ai-search">
 
                     <x-icon name="search" />
 
-                    <input type="search" name="q" value="{{ $q }}" maxlength="255"
-                        placeholder="Cari kegiatan atau tanggal..." aria-label="Cari agenda">
+                    <input type="search" x-model="query" placeholder="Cari kegiatan atau tanggal..."
+                        aria-label="Cari agenda" maxlength="255" autocomplete="off">
 
                 </label>
 
-                <select class="ai-select" name="year" aria-label="Tahun" x-model="selectedYear" x-on:change="
-                        selectedYear = $el.value;
+                <div class="cal-admin-year">
 
-                        if (!selectedYear) {
-                            $refs.month.value = '';
-                        }
+                    <x-stat-dropdown options="yearOptions" value="year" select="setYear" label="Tahun agenda"
+                        :initial="$initialFilters['year'] ?: 'Semua Tahun'" :calendar="true" />
 
-                        $el.form.requestSubmit();
-                    ">
+                </div>
 
-                    <option value="">Semua Tahun</option>
+                <div class="cal-admin-month">
 
-                    @foreach ($years as $item)
+                    <x-stat-dropdown options="monthOptions" value="month" select="setMonth" label="Bulan agenda"
+                        :initial="$initialFilters['month']
+                            ? \App\Services\CalendarService::MONTHS[
+                                (int) $initialFilters['month'] - 1
+                            ]
+                            : 'Semua Bulan'" :calendar="true" />
 
-                    <option value="{{ $item }}" @selected((string) $year===(string) $item)>
+                </div>
 
-                        {{ $item }}
-
-                    </option>
-
-                    @endforeach
-
-                </select>
-
-                <select class="ai-select" name="month" aria-label="Bulan" x-ref="month" x-bind:disabled="!selectedYear"
-                    x-on:change="$el.form.requestSubmit()">
-
-                    <option value="">Semua Bulan</option>
-
-                    @foreach ($months as $index => $label)
-
-                    <option value="{{ $index + 1 }}" @selected((string) $month===(string) ($index + 1))>
-
-                        {{ $label }}
-
-                    </option>
-
-                    @endforeach
-
-                </select>
-
-                <button class="ai-btn ai-outline" type="submit">
-                    Cari
-                </button>
-
-                @if ($q !== '' || $year || $month)
-
-                <a class="ai-btn ai-outline" href="{{ route('admin.calendar.index') }}">
-
-                    Reset
-
-                </a>
-
-                @endif
-
-            </form>
+            </div>
 
             <a class="ai-btn ai-primary" href="{{ route('admin.calendar.create') }}">
 
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                    aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" aria-hidden="true">
 
                     <path d="M12 5v14M5 12h14" />
 
@@ -126,105 +100,180 @@
 
         <div class="ai-table-scroll">
 
-            <table class="ai-table ai-index-table">
+            <table class="ai-table ai-index-table ai-fixed-table">
+
+                <colgroup>
+                    <col style="width: 6%">
+                    <col style="width: 39%">
+                    <col style="width: 25%">
+                    <col style="width: 20%">
+                    <col style="width: 10%">
+                </colgroup>
 
                 <thead>
 
                     <tr>
+
                         <th class="ai-center">No.</th>
+
                         <th>Judul Agenda</th>
+
                         <th>Tanggal</th>
+
                         <th>Lokasi</th>
+
                         <th>Aksi</th>
+
                     </tr>
 
                 </thead>
 
-                <tbody>
+                <tbody x-cloak>
 
-                    @forelse ($events as $event)
+                    <template x-for="(item, index) in rows" x-bind:key="item.id">
 
-                    <tr>
+                        <tr>
 
-                        <td class="ai-center">
-                            {{ $events->firstItem() + $loop->index }}
-                        </td>
+                            <td class="ai-center" x-text="offset + index + 1">
+                            </td>
 
-                        <td>
+                            <td>
 
-                            <strong class="ai-table-name">
-                                {{ $event->title }}
-                            </strong>
+                                <strong class="ai-table-name" x-text="item.name">
+                                </strong>
 
-                        </td>
+                            </td>
 
-                        <td class="ai-nowrap">
-                            {{ $event->dateLabel() }}
-                        </td>
+                            <td class="ai-nowrap" x-text="item.period">
+                            </td>
 
-                        <td>
-                            {{ $event->location ?? '—' }}
-                        </td>
+                            <td x-text="item.location || '—'">
+                            </td>
 
-                        <td>
+                            <td>
 
-                            <a class="ai-text-btn" href="{{ route('admin.calendar.show', $event) }}">
+                                <a class="ai-text-btn" x-bind:href="item.url">
 
-                                Detail
+                                    Detail
 
-                                <x-icon name="chevron-right" />
+                                    <x-icon name="chevron-right" />
 
-                            </a>
+                                </a>
 
-                        </td>
+                            </td>
 
-                    </tr>
+                        </tr>
 
-                    @empty
+                    </template>
 
-                    <tr>
+                    <tr x-show="count === 0">
 
                         <td colspan="5" class="ai-empty">
 
-                            <strong>Agenda tidak ditemukan</strong>
+                            <div x-show="catalog.length > 0">
 
-                            <p>
-                                Tambahkan agenda atau ubah pencarian.
-                            </p>
+                                <strong>
+                                    Agenda tidak ditemukan
+                                </strong>
+
+                                <p>
+                                    Coba ubah kata kunci atau filter.
+                                </p>
+
+                            </div>
+
+                            <div x-show="catalog.length === 0">
+
+                                <strong>
+                                    Belum ada agenda
+                                </strong>
+
+                                <p>
+                                    Tambahkan agenda untuk mulai
+                                    mengelola jadwal kegiatan statistik.
+                                </p>
+
+                            </div>
 
                         </td>
 
                     </tr>
-
-                    @endforelse
 
                 </tbody>
 
             </table>
 
+            <noscript>
+
+                <p class="ai-inline-note">
+
+                    Aktifkan JavaScript untuk menampilkan
+                    dan menyaring daftar agenda.
+
+                </p>
+
+            </noscript>
+
         </div>
 
-        <div class="ai-table-footer">
+        <div class="ai-table-footer" x-cloak>
 
-            <span>
+            <span role="status" aria-live="polite">
 
-                @if ($events->count())
+                <template x-if="count > 0">
 
-                Menampilkan
-                {{ $events->firstItem() }}–{{ $events->lastItem() }}
-                dari {{ $events->total() }} agenda
+                    <span>
 
-                @else
+                        Menampilkan
 
-                0 agenda
+                        <span x-text="firstItem"></span>–<span x-text="lastItem"></span>
 
-                @endif
+                        dari <span x-text="count"></span> agenda
+
+                    </span>
+
+                </template>
+
+                <template x-if="count === 0">
+
+                    <span>0 agenda</span>
+
+                </template>
 
             </span>
 
-            @if ($events->hasPages())
-            {{ $events->links() }}
-            @endif
+            <nav class="ai-live-pagination" aria-label="Navigasi halaman agenda" x-show="totalPages > 1">
+
+                <button class="ai-pagination-btn" type="button" aria-label="Halaman sebelumnya"
+                    x-bind:disabled="page === 1" x-on:click="setPage(page - 1)">
+
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                        aria-hidden="true">
+
+                        <path d="m15 18-6-6 6-6" />
+
+                    </svg>
+
+                </button>
+
+                <span class="ai-pagination-info">
+
+                    <strong x-text="page"></strong>
+
+                    /
+
+                    <span x-text="totalPages"></span>
+
+                </span>
+
+                <button class="ai-pagination-btn" type="button" aria-label="Halaman berikutnya"
+                    x-bind:disabled="page === totalPages" x-on:click="setPage(page + 1)">
+
+                    <x-icon name="chevron-right" />
+
+                </button>
+
+            </nav>
 
         </div>
 

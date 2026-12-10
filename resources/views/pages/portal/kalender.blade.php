@@ -175,45 +175,63 @@
 
             <div class="cal-heading-row">
 
-                <h2>
+                <a class="cal-current-date" href="{{ route('kalender', [
+                'date' => $today->toDateString(),
+            ]) }}" title="Kembali ke tanggal sekarang">
 
-                    {{ $month->locale('id')->translatedFormat('F Y') }}
+                    <x-icon name="calendar" />
 
-                </h2>
+                    <span>
+                        {{ $today->locale('id')->translatedFormat('j F Y') }}
+                    </span>
+
+                </a>
 
                 <nav class="cal-navigation" aria-label="Navigasi kalender">
 
                     @if ($month->format('Y-m') !== '1900-01')
 
                     <a class="cal-btn cal-prev" aria-label="Bulan sebelumnya" href="{{ route('kalender', [
-                                'month' => $month->subMonth()->format('Y-m'),
-                            ]) }}">
+                    'month' => $month->subMonth()->format('Y-m'),
+                ]) }}">
 
                         <x-icon name="chevron-right" />
 
                     </a>
 
+                    @else
+
+                    <button class="cal-btn cal-prev" type="button" aria-label="Bulan sebelumnya" disabled>
+
+                        <x-icon name="chevron-right" />
+
+                    </button>
+
                     @endif
 
-                    <a class="cal-btn cal-today" href="{{ route('kalender', [
-                            'date' => $today->toDateString(),
-                        ]) }}" title="Kembali ke tanggal sekarang">
+                    <h2 class="cal-month-title">
 
-                        <x-icon name="calendar" />
+                        {{ $month->locale('id')->translatedFormat('F Y') }}
 
-                        {{ $today->locale('id')->translatedFormat('j F Y') }}
-
-                    </a>
+                    </h2>
 
                     @if ($month->format('Y-m') !== '2100-12')
 
                     <a class="cal-btn" aria-label="Bulan berikutnya" href="{{ route('kalender', [
-                                'month' => $month->addMonth()->format('Y-m'),
-                            ]) }}">
+                    'month' => $month->addMonth()->format('Y-m'),
+                ]) }}">
 
                         <x-icon name="chevron-right" />
 
                     </a>
+
+                    @else
+
+                    <button class="cal-btn" type="button" aria-label="Bulan berikutnya" disabled>
+
+                        <x-icon name="chevron-right" />
+
+                    </button>
 
                     @endif
 
@@ -221,86 +239,107 @@
 
             </div>
 
-            <div class="cal-grid">
+            <div class="cal-grid-scroll">
 
-                @foreach ([
-                'Sen',
-                'Sel',
-                'Rab',
-                'Kam',
-                'Jum',
-                'Sab',
-                'Min',
-                ] as $label)
+                <div class="cal-grid">
 
-                <div @class([ 'cal-weekday' , 'is-weekend'=> $loop->index >= 5,
-                    ])>
+                    @foreach ([
+                    'Sen',
+                    'Sel',
+                    'Rab',
+                    'Kam',
+                    'Jum',
+                    'Sab',
+                    'Min',
+                    ] as $label)
 
-                    {{ $label }}
+                    <div @class([ 'cal-weekday' , 'is-weekend'=> $loop->index >= 5,
+                        ])>
+
+                        {{ $label }}
+
+                    </div>
+
+                    @endforeach
+
+                    @foreach ($weeks as $week)
+
+                    <div class="cal-week" style="--cal-lanes: {{ $week['lanes'] }};">
+
+                        @foreach ($week['days'] as $day)
+
+                        @if ($day['inMonth'])
+
+                        <a @class([ 'cal-day' , 'is-weekend'=> $day['weekend'],
+                            'is-today' => $day['today'],
+                            'is-selected' => $day['date'] === $selectedDate,
+                            ])
+                            style="grid-column: {{ $loop->iteration }};"
+                            href="{{ route('kalender', [
+                            'date' => $day['date'],
+                            ]) }}"
+                            @if ($day['today'])
+                            aria-current="date"
+                            @endif
+                            aria-label="{{ \Carbon\CarbonImmutable::parse(
+                            $day['date']
+                            )->locale('id')->translatedFormat('j F Y') }}">
+
+                            <span class="cal-day-number">
+
+                                {{ $day['number'] }}
+
+                            </span>
+
+                        </a>
+
+                        @else
+
+                        <div class="cal-day is-outside" style="grid-column: {{ $loop->iteration }};" aria-hidden="true">
+
+                            <span class="cal-day-number">
+
+                                {{ $day['number'] }}
+
+                            </span>
+
+                        </div>
+
+                        @endif
+
+                        @endforeach
+
+                        @foreach ($week['segments'] as $segment)
+
+                        <a @class([ 'cal-event' , 'is-continuing-left'=> !$segment['startsHere'],
+                            'is-continuing-right' => !$segment['endsHere'],
+                            'is-active' => $selectedEvent?->id === $segment['id'],
+                            ])
+                            style="
+                            --event-hue: {{ ((int) $segment['id'] * 137 + 48) % 360 }};
+                            grid-column: {{ $segment['column'] }} / span {{ $segment['span'] }};
+                            grid-row: {{ $segment['row'] }};
+                            "
+                            href="{{ $segment['url'] }}"
+                            title="{{ $segment['title'] }} — {{ $segment['label'] }}"
+                            aria-label="{{ $segment['title'] }}, {{ $segment['label'] }}">
+
+                            <span class="cal-event-title">
+                                {{ $segment['title'] }}
+                            </span>
+
+                        </a>
+
+                        @endforeach
+
+                    </div>
+
+                    @endforeach
 
                 </div>
 
-                @endforeach
-
-                @foreach ($days as $day)
-
-                @if ($day['inMonth'])
-
-                <a href="{{ route('kalender', [
-                                'date' => $day['date'],
-                            ]) }}" @class([ 'cal-day' , 'is-weekend'=> $day['weekend'],
-                    'is-today' => $day['today'],
-                    'is-selected' => $day['date'] === $selectedDate,
-                    ])
-                    @if ($day['today'])
-                    aria-current="date"
-                    @endif
-                    aria-label="{{ \Carbon\CarbonImmutable::parse(
-                    $day['date']
-                    )->locale('id')->translatedFormat('j F Y') }},
-                    {{ $day['count'] }} agenda">
-
-                    <span class="cal-day-number">
-                        {{ $day['number'] }}
-                    </span>
-
-                    @if ($day['count'])
-
-                    <span class="cal-marker">
-
-                        <i></i>
-
-                        {{ $day['count'] }} agenda
-
-                    </span>
-
-                    @endif
-
-                </a>
-
-                @else
-
-                <div class="cal-day is-outside" aria-hidden="true">
-
-                    <span class="cal-day-number">
-                        {{ $day['number'] }}
-                    </span>
-
-                </div>
-
-                @endif
-
-                @endforeach
-
             </div>
 
-            <div class="cal-legend">
-
-                <span class="cal-dot"></span>
-
-                Terdapat agenda
-
-            </div>
 
         </div>
 
@@ -350,7 +389,7 @@
                     'date' => $eventDate,
                     ]) }}">
 
-                    <span class="cal-date-badge">
+                    <span class="cal-date-badge" style="--event-hue: {{ ((int) $event->id * 137 + 48) % 360 }};">
 
                         <strong>
                             {{ $badgeDate->format('d') }}
