@@ -5,7 +5,7 @@
 @section('content')
 
 @php
-$types = [
+$categories = [
 'Publikasi' => [
 'icon' => 'phenomenon',
 'color' => 'blue',
@@ -14,126 +14,82 @@ $types = [
 'icon' => 'table',
 'color' => 'green',
 ],
-'Pedoman' => [
+'Metadata' => [
 'icon' => 'phenomenon',
-'color' => 'amber',
-],
-'Referensi' => [
-'icon' => 'folder',
 'color' => 'purple',
+],
+'Dokumen' => [
+'icon' => 'folder',
+'color' => 'amber',
 ],
 ];
 
 $resources = [
 [
 'id' => 1,
-'title' => 'Statistik Kesejahteraan Rakyat Sulawesi Barat',
-'type' => 'Publikasi',
-'topic' => 'Kesejahteraan',
+'title' => 'Statistik Kesejahteraan Rakyat',
+'category' => 'Publikasi',
 'year' => 2026,
-'format' => 'TXT',
-'description' => 'Ringkasan kondisi sosial dan kesejahteraan masyarakat Sulawesi Barat, mencakup pendidikan, kesehatan,
-perumahan, dan konsumsi rumah tangga.',
+'description' => 'Ringkasan kondisi sosial dan kesejahteraan masyarakat Sulawesi Barat.',
+'url' => 'https://example.com',
 ],
 [
 'id' => 2,
-'title' => 'Dataset Kemiskinan Kabupaten',
-'type' => 'Dataset',
-'topic' => 'Kemiskinan',
+'title' => 'Keadaan Angkatan Kerja',
+'category' => 'Publikasi',
 'year' => 2026,
-'format' => 'CSV',
-'description' => 'Contoh dataset persentase penduduk miskin menurut kabupaten di Provinsi Sulawesi Barat.',
-'content' => implode("\n", [
-'Wilayah,Tahun,Persentase Penduduk Miskin',
-'Majene,2026,12.50',
-'Polewali Mandar,2026,14.20',
-'Mamasa,2026,13.40',
-'Mamuju,2026,6.80',
-'Pasangkayu,2026,5.90',
-'Mamuju Tengah,2026,7.30',
-]),
+'description' => 'Informasi mengenai angkatan kerja, pengangguran, dan karakteristik penduduk bekerja.',
+'url' => 'https://example.com',
 ],
 [
 'id' => 3,
-'title' => 'Statistik Ketenagakerjaan Sulawesi Barat',
-'type' => 'Publikasi',
-'topic' => 'Ketenagakerjaan',
+'title' => 'Data Kemiskinan Kabupaten',
+'category' => 'Dataset',
 'year' => 2026,
-'format' => 'TXT',
-'description' => 'Gambaran kondisi angkatan kerja, pengangguran, dan karakteristik penduduk bekerja di Sulawesi Barat.',
+'description' => 'Data persentase penduduk miskin menurut kabupaten di Sulawesi Barat.',
+'url' => 'https://example.com',
 ],
 [
 'id' => 4,
-'title' => 'Pedoman Analisis Indikator Sosial',
-'type' => 'Pedoman',
-'topic' => 'Umum',
+'title' => 'Metadata Indikator Sosial',
+'category' => 'Metadata',
 'year' => 2026,
-'format' => 'TXT',
-'description' => 'Panduan membaca, membandingkan, dan menginterpretasikan indikator statistik sosial dalam kegiatan
-analisis.',
+'description' => 'Informasi konsep, definisi, satuan, dan metode penghitungan indikator statistik sosial.',
+'url' => 'https://example.com',
 ],
 [
 'id' => 5,
 'title' => 'Dataset Indeks Pembangunan Manusia',
-'type' => 'Dataset',
-'topic' => 'Pembangunan Manusia',
+'category' => 'Dataset',
 'year' => 2026,
-'format' => 'CSV',
-'description' => 'Contoh data perkembangan Indeks Pembangunan Manusia menurut kabupaten di Sulawesi Barat.',
-'content' => implode("\n", [
-'Wilayah,Tahun,IPM',
-'Majene,2026,72.10',
-'Polewali Mandar,2026,70.20',
-'Mamasa,2026,68.50',
-'Mamuju,2026,74.80',
-'Pasangkayu,2026,72.40',
-'Mamuju Tengah,2026,69.70',
-]),
+'description' => 'Data Indeks Pembangunan Manusia menurut kabupaten di Sulawesi Barat.',
+'url' => 'https://example.com',
 ],
 [
 'id' => 6,
-'title' => 'Konsep dan Definisi Statistik Sosial',
-'type' => 'Referensi',
-'topic' => 'Umum',
+'title' => 'Pedoman Analisis Statistik Sosial',
+'category' => 'Dokumen',
 'year' => 2026,
-'format' => 'TXT',
-'description' => 'Kumpulan konsep, definisi, satuan, dan istilah yang digunakan dalam statistik sosial.',
+'description' => 'Panduan membaca, membandingkan, dan menginterpretasikan indikator statistik sosial.',
+'url' => 'https://example.com',
 ],
 [
 'id' => 7,
-'title' => 'Indikator Pendidikan Sulawesi Barat',
-'type' => 'Dataset',
-'topic' => 'Pendidikan',
+'title' => 'Konsep dan Definisi Statistik Sosial',
+'category' => 'Metadata',
 'year' => 2026,
-'format' => 'CSV',
-'description' => 'Contoh data rata-rata lama sekolah dan harapan lama sekolah menurut kabupaten.',
-'content' => implode("\n", [
-'Wilayah,Tahun,RLS,HLS',
-'Majene,2026,8.50,13.20',
-'Polewali Mandar,2026,8.10,12.90',
-'Mamasa,2026,7.80,12.60',
-'Mamuju,2026,9.20,13.80',
-'Pasangkayu,2026,8.90,13.10',
-'Mamuju Tengah,2026,8.30,12.70',
-]),
+'description' => 'Kumpulan konsep, definisi, dan istilah yang digunakan dalam statistik sosial.',
+'url' => 'https://example.com',
 ],
 [
 'id' => 8,
 'title' => 'Profil Kesehatan Masyarakat',
-'type' => 'Publikasi',
-'topic' => 'Kesehatan',
+'category' => 'Publikasi',
 'year' => 2025,
-'format' => 'TXT',
-'description' => 'Ringkasan informasi kondisi kesehatan masyarakat dan akses terhadap fasilitas pelayanan kesehatan.',
+'description' => 'Ringkasan kondisi kesehatan masyarakat dan akses pelayanan kesehatan.',
+'url' => 'https://example.com',
 ],
 ];
-
-$topics = collect($resources)
-->pluck('topic')
-->unique()
-->sort()
-->values()
-->all();
 
 $years = collect($resources)
 ->pluck('year')
@@ -142,127 +98,96 @@ $years = collect($resources)
 ->values()
 ->all();
 
-$currentYear = now('Asia/Makassar')->year;
-
-$defaultYear = in_array($currentYear, $years)
-? $currentYear
-: max($years);
+$sources = [
+[
+'name' => 'Badan Pusat Statistik',
+'description' => 'Publikasi dan data statistik resmi',
+'type' => 'API / Publikasi',
+'icon' => 'phenomenon',
+],
+[
+'name' => 'Google Sheets',
+'description' => 'Sumber data dan tabel kerja',
+'type' => 'Dataset',
+'icon' => 'table',
+],
+[
+'name' => 'Dokumen Statistik',
+'description' => 'Pedoman, metadata, dan bahan rujukan',
+'type' => 'Dokumen',
+'icon' => 'folder',
+],
+];
 @endphp
 
 <section class="si-page rs-page" x-data="{
         items: [],
-        types: [],
-        topics: [],
         years: [],
 
         query: '',
-        type: '',
-        topic: '',
+        category: '',
         year: '',
 
         opened: null,
 
         init() {
-            const data = JSON.parse(
-                this.$el.dataset.resources
-            );
+            const data = JSON.parse(this.$el.dataset.resources);
 
             this.items = data.items;
-            this.types = data.types;
-            this.topics = data.topics;
             this.years = data.years;
-
-            this.year = String(data.defaultYear);
         },
 
-        options(values, label) {
+        get yearOptions() {
             return [
-                { value: '', label },
-                ...values.map(value => ({
-                    value: String(value),
-                    label: String(value)
+                {
+                    value: '',
+                    label: 'Semua Tahun'
+                },
+                ...this.years.map(year => ({
+                    value: String(year),
+                    label: String(year)
                 }))
             ];
         },
 
-        get typeOptions() {
-            return this.options(
-                this.types,
-                'Semua Jenis'
-            );
-        },
-
-        get topicOptions() {
-            return this.options(
-                this.topics,
-                'Semua Topik'
-            );
-        },
-
-        get yearOptions() {
-            return this.options(
-                this.years,
-                'Semua Tahun'
-            );
-        },
-
-        matches(item) {
+        get filtered() {
             const words = this.query
                 .toLocaleLowerCase('id-ID')
                 .trim()
                 .split(/\s+/);
 
-            const text = [
-                item.title,
-                item.description,
-                item.type,
-                item.topic,
-                item.year,
-                item.format
-            ].join(' ').toLocaleLowerCase('id-ID');
+            return this.items.filter(item => {
+                const text = [
+                    item.title,
+                    item.category,
+                    item.description,
+                    item.year
+                ].join(' ').toLocaleLowerCase('id-ID');
 
-            return words.every(word => text.includes(word))
-                && (!this.type || item.type === this.type)
-                && (!this.topic || item.topic === this.topic)
-                && (!this.year || String(item.year) === this.year);
-        },
-
-        get filtered() {
-            return this.items.filter(
-                item => this.matches(item)
-            );
+                return words.every(word => text.includes(word))
+                    && (!this.category || item.category === this.category)
+                    && (!this.year || String(item.year) === this.year);
+            });
         },
 
         get visibleIds() {
-            return this.filtered.map(
-                item => item.id
-            );
+            return this.filtered.map(item => item.id);
         },
 
         get count() {
             return this.filtered.length;
         },
 
-        countType(type) {
-            return this.items.filter(item =>
-                item.type === type
-                && (!this.year || String(item.year) === this.year)
-            ).length;
-        },
-
-        setType(value) {
-            this.type = value;
-            this.opened = null;
-        },
-
-        toggleType(value) {
-            this.setType(
-                this.type === value ? '' : value
+        get hasFilters() {
+            return Boolean(
+                this.query.trim()
+                || this.category
+                || this.year
             );
         },
 
-        setTopic(value) {
-            this.topic = value;
+        setCategory(value) {
+            this.category = value;
             this.opened = null;
         },
 
@@ -272,26 +197,18 @@ $defaultYear = in_array($currentYear, $years)
         },
 
         toggleDetail(id) {
-            this.opened = this.opened === id
-                ? null
-                : id;
+            this.opened = this.opened === id ? null : id;
         },
 
         resetFilters() {
             this.query = '';
-            this.type = '';
-            this.topic = '';
+            this.category = '';
             this.year = '';
             this.opened = null;
         }
     }" data-resources="{{ json_encode([
-        'items' => collect($resources)->map(
-            fn ($item) => collect($item)->except('content')->all()
-        )->values()->all(),
-        'types' => array_keys($types),
-        'topics' => $topics,
+        'items' => $resources,
         'years' => $years,
-        'defaultYear' => $defaultYear,
     ], JSON_THROW_ON_ERROR) }}">
 
     <header class="si-heading">
@@ -303,11 +220,11 @@ $defaultYear = in_array($currentYear, $years)
                 Statistik sosial / Sulawesi Barat
             </p>
 
-            <h1>Data & Resources<span>.</span></h1>
+            <h1>Data &amp; Resources<span>.</span></h1>
 
             <p class="si-intro">
-                Akses publikasi, dataset, dan referensi
-                pendukung statistik sosial dalam satu tempat.
+                Katalog sumber data, publikasi, metadata,
+                dan bahan rujukan statistik sosial.
             </p>
 
         </div>
@@ -321,17 +238,7 @@ $defaultYear = in_array($currentYear, $years)
             <div class="si-summary-content">
 
                 <strong x-text="String(count).padStart(2, '0')">
-
-                    {{ str_pad(
-                    count(array_filter(
-                    $resources,
-                    fn ($item) => $item['year'] === $defaultYear
-                    )),
-                    2,
-                    '0',
-                    STR_PAD_LEFT
-                    ) }}
-
+                    {{ str_pad(count($resources), 2, '0', STR_PAD_LEFT) }}
                 </strong>
 
                 <span>Resource ditampilkan</span>
@@ -342,337 +249,398 @@ $defaultYear = in_array($currentYear, $years)
 
     </header>
 
-    <div class="rs-categories">
+    <nav class="rs-tabs" aria-label="Kategori resource">
 
-        @foreach ($types as $name => $config)
+        <button type="button" class="rs-tab" x-bind:class="{ 'is-active': category === '' }"
+            x-bind:aria-pressed="category === ''" x-on:click="setCategory('')">
 
-        <button type="button" class="rs-category" data-color="{{ $config['color'] }}"
-            x-bind:class="{ 'is-active': type === @js($name) }" x-bind:aria-pressed="type === @js($name)"
-            x-on:click="toggleType(@js($name))">
+            Semua Resources
 
-            <span class="rs-category-icon">
+        </button>
 
-                <x-icon :name="$config['icon']" />
+        @foreach ($categories as $name => $config)
 
-            </span>
+        <button type="button" class="rs-tab" x-bind:class="{ 'is-active': category === @js($name) }"
+            x-bind:aria-pressed="category === @js($name)" x-on:click="setCategory(@js($name))">
 
-            <span class="rs-category-copy">
-
-                <span>{{ $name }}</span>
-
-                <strong x-text="
-                    String(countType(@js($name))).padStart(2, '0')
-                ">
-                    00
-                </strong>
-
-            </span>
-
-            <x-icon name="chevron-right" class="rs-category-arrow" />
+            {{ $name }}
 
         </button>
 
         @endforeach
 
-    </div>
+    </nav>
 
-    <div class="si-toolbar rs-toolbar">
+    <section class="rs-panel">
 
-        <label class="si-search">
+        <div class="rs-panel-heading">
 
-            <x-icon name="search" />
+            <div>
 
-            <input type="search" x-model="query" x-on:input="opened = null"
-                placeholder="Cari publikasi, dataset, atau referensi..." aria-label="Cari resource" autocomplete="off"
-                maxlength="255">
+                <h2>Katalog Sumber</h2>
 
-        </label>
-
-        <div class="rs-filters">
-
-            <div class="rs-filter">
-
-                <x-stat-dropdown options="typeOptions" value="type" select="setType" label="Jenis resource"
-                    initial="Semua Jenis" />
-
-            </div>
-
-            <div class="rs-filter">
-
-                <x-stat-dropdown options="topicOptions" value="topic" select="setTopic" label="Topik statistik"
-                    initial="Semua Topik" />
-
-            </div>
-
-            <div class="rs-filter rs-filter-year">
-
-                <x-stat-dropdown options="yearOptions" value="year" select="setYear" label="Tahun resource"
-                    :initial="$defaultYear" :calendar="true" />
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="rs-list-heading">
-
-        <div>
-
-            <h2>Daftar Resource</h2>
-
-            <p role="status" aria-live="polite">
-
-                <span x-text="count">0</span>
-                resource ditemukan
-
-            </p>
-
-        </div>
-
-        <button type="button" class="rs-reset" x-show="query || type || topic || year" x-on:click="resetFilters()"
-            x-cloak>
-
-            <x-icon name="refresh" />
-
-            Reset Filter
-
-        </button>
-
-    </div>
-
-    <div class="rs-grid" x-cloak>
-
-        @foreach ($resources as $item)
-
-        @php
-        $config = $types[$item['type']];
-
-        $filename = 'dummy-' .
-        \Illuminate\Support\Str::slug($item['title']) .
-        '-' . $item['year'] .
-        '.' . strtolower($item['format']);
-
-        $content = $item['content'] ?? implode("\n\n", [
-        'DOKUMEN SIMULASI SINTESA',
-        $item['title'],
-        'Jenis: ' . $item['type'],
-        'Topik: ' . $item['topic'],
-        'Tahun: ' . $item['year'],
-        $item['description'],
-        'Dokumen ini hanya untuk pengujian aplikasi dan bukan publikasi resmi BPS.',
-        ]);
-
-        if ($item['format'] === 'CSV') {
-        $mime = 'text/csv';
-
-        $downloadContent =
-        "DATA DUMMY - BUKAN DATA RESMI BPS\n"
-        . $content;
-        } else {
-        $mime = 'text/plain';
-
-        $downloadContent = $content;
-        }
-
-        $downloadUrl = 'data:' . $mime
-        . ';charset=utf-8;base64,'
-        . base64_encode($downloadContent);
-        @endphp
-
-        <article class="rs-card" data-color="{{ $config['color'] }}" x-show="visibleIds.includes({{ $item['id'] }})"
-            x-bind:class="{ 'is-open': opened === {{ $item['id'] }} }">
-
-            <div class="rs-card-header">
-
-                <div class="rs-file-icon">
-
-                    <x-icon :name="$config['icon']" />
-
-                    <small>{{ $item['format'] }}</small>
-
-                </div>
-
-                <span class="rs-file-meta">
-
-                    {{ $item['format'] }}
-
-                    <i></i>
-
-                    {{ $item['year'] }}
-
-                </span>
-
-            </div>
-
-            <div class="rs-card-content">
-
-                <div class="rs-card-meta">
-
-                    <span class="rs-type">
-
-                        {{ $item['type'] }}
-
-                    </span>
-
-                    <span class="rs-meta-dot"></span>
-
-                    <span class="rs-topic">
-
-                        {{ $item['topic'] }}
-
-                    </span>
-
-                </div>
-
-                <h3>{{ $item['title'] }}</h3>
-
-                <p class="rs-description">
-
-                    {{ $item['description'] }}
-
+                <p>
+                    Daftar sumber data dan referensi statistik sosial.
                 </p>
 
             </div>
-
-            <div class="rs-detail" id="resource-detail-{{ $item['id'] }}" x-show="opened === {{ $item['id'] }}" x-cloak>
-
-                <h4>Informasi Resource</h4>
-
-                <dl class="rs-detail-grid">
-
-                    <div>
-
-                        <dt>Jenis</dt>
-
-                        <dd>{{ $item['type'] }}</dd>
-
-                    </div>
-
-                    <div>
-
-                        <dt>Topik</dt>
-
-                        <dd>{{ $item['topic'] }}</dd>
-
-                    </div>
-
-                    <div>
-
-                        <dt>Tahun</dt>
-
-                        <dd>{{ $item['year'] }}</dd>
-
-                    </div>
-
-                    <div>
-
-                        <dt>Format Contoh</dt>
-
-                        <dd>{{ $item['format'] }}</dd>
-
-                    </div>
-
-                    <div class="rs-detail-span">
-
-                        <dt>Sumber</dt>
-
-                        <dd>Data simulasi SINTESA</dd>
-
-                    </div>
-
-                </dl>
-
-                @if ($item['format'] === 'CSV')
-
-                <div class="rs-preview">
-
-                    <h4>Preview Data Dummy</h4>
-
-                    <pre>{{ $content }}</pre>
-
-                </div>
-
-                @endif
-
-            </div>
-
-            <footer class="rs-card-footer">
-
-                <button type="button" class="rs-detail-btn" x-on:click="toggleDetail({{ $item['id'] }})"
-                    x-bind:aria-expanded="opened === {{ $item['id'] }}"
-                    aria-controls="resource-detail-{{ $item['id'] }}">
-
-                    <span x-text="
-                        opened === {{ $item['id'] }}
-                            ? 'Tutup Detail'
-                            : 'Lihat Detail'
-                    "></span>
-
-                    <span class="rs-detail-arrow" x-bind:class="{
-                            'is-open': opened === {{ $item['id'] }}
-                        }">
-
-                        <x-icon name="chevron-down" />
-
-                    </span>
-
-                </button>
-
-                <a class="rs-download" href="{{ $downloadUrl }}" download="{{ $filename }}"
-                    aria-label="Unduh contoh {{ $item['title'] }}">
-
-                    <x-icon name="download" />
-
-                    Unduh Contoh
-
-                </a>
-
-            </footer>
-
-        </article>
-
-        @endforeach
-
-    </div>
-
-    <div class="si-empty" x-show="count === 0" x-cloak>
-
-        <div class="si-empty-icon">
 
             <x-icon name="folder" />
 
         </div>
 
-        <strong>Resource tidak ditemukan</strong>
+        <div class="si-toolbar rs-toolbar">
 
-        <p>
-            Coba gunakan kata kunci atau filter lainnya.
-        </p>
+            <label class="si-search">
 
-        <button type="button" x-on:click="resetFilters()">
+                <x-icon name="search" />
 
-            Hapus Filter
+                <input type="search" x-model="query" x-on:input="opened = null" placeholder="Cari resource..."
+                    aria-label="Cari resource" autocomplete="off" maxlength="255">
 
-        </button>
+            </label>
 
-    </div>
+            <div class="rs-year-filter">
 
-    <div class="rs-notice">
+                <x-stat-dropdown options="yearOptions" value="year" select="setYear" label="Pilih tahun"
+                    initial="Semua Tahun" :calendar="true" />
 
-        <x-icon name="phenomenon" />
-
-        <div>
-
-            <strong>Informasi simulasi</strong>
-
-            <p>
-                Seluruh publikasi, dataset, dan referensi pada halaman
-                ini merupakan data dummy untuk pengujian aplikasi,
-                bukan informasi resmi BPS.
-            </p>
+            </div>
 
         </div>
+
+        <div class="rs-table-scroll">
+
+            <table class="rs-table">
+
+                <colgroup>
+                    <col style="width: 52%">
+                    <col style="width: 18%">
+                    <col style="width: 14%">
+                    <col style="width: 16%">
+                </colgroup>
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">Nama Resource</th>
+
+                        <th scope="col">Kategori</th>
+
+                        <th scope="col">Periode</th>
+
+                        <th scope="col" class="rs-center">Aksi</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody x-cloak>
+
+                    @foreach ($resources as $item)
+
+                    @php
+                    $config = $categories[$item['category']];
+                    @endphp
+
+                    <tr class="rs-data-row" data-color="{{ $config['color'] }}"
+                        x-show="visibleIds.includes({{ $item['id'] }})" x-bind:class="{
+                            'is-open': opened === {{ $item['id'] }}
+                        }">
+
+                        <td>
+
+                            <button type="button" class="rs-resource" x-on:click="toggleDetail({{ $item['id'] }})"
+                                x-bind:aria-expanded="opened === {{ $item['id'] }}"
+                                aria-controls="resource-detail-{{ $item['id'] }}">
+
+                                <span class="rs-file-icon">
+
+                                    <x-icon :name="$config['icon']" />
+
+                                </span>
+
+                                <span class="rs-resource-copy">
+
+                                    <strong>{{ $item['title'] }}</strong>
+
+                                    <small>{{ $item['description'] }}</small>
+
+                                </span>
+
+                            </button>
+
+                        </td>
+
+                        <td>
+
+                            <span class="rs-category">
+                                {{ $item['category'] }}
+                            </span>
+
+                        </td>
+
+                        <td class="rs-nowrap">
+
+                            {{ $item['year'] }}
+
+                        </td>
+
+                        <td>
+
+                            <div class="rs-actions">
+
+                                <a class="rs-visit" href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer"
+                                    aria-label="Kunjungi {{ $item['title'] }} (tab baru)">
+
+                                    Kunjungi
+
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+                                        <path d="M7 17 17 7M7 7h10v10" />
+
+                                    </svg>
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    <tr class="rs-detail-row" id="resource-detail-{{ $item['id'] }}" x-show="
+                            opened === {{ $item['id'] }}
+                            && visibleIds.includes({{ $item['id'] }})
+                        " x-cloak>
+
+                        <td colspan="4">
+
+                            <div class="rs-detail">
+
+                                <div class="rs-detail-heading">
+
+                                    <h3>Informasi Resource</h3>
+
+                                    <button type="button" class="rs-detail-close" aria-label="Tutup detail"
+                                        x-on:click="opened = null">
+
+                                        <x-icon name="close" />
+
+                                    </button>
+
+                                </div>
+
+                                <dl class="rs-detail-grid">
+
+                                    <div class="rs-detail-span">
+
+                                        <dt>Nama Resource</dt>
+
+                                        <dd>{{ $item['title'] }}</dd>
+
+                                    </div>
+
+                                    <div>
+
+                                        <dt>Kategori</dt>
+
+                                        <dd>{{ $item['category'] }}</dd>
+
+                                    </div>
+
+                                    <div>
+
+                                        <dt>Periode</dt>
+
+                                        <dd>{{ $item['year'] }}</dd>
+
+                                    </div>
+
+                                    <div class="rs-detail-span">
+
+                                        <dt>Deskripsi</dt>
+
+                                        <dd>{{ $item['description'] }}</dd>
+
+                                    </div>
+
+                                    <div class="rs-detail-span">
+
+                                        <dt>Sumber</dt>
+
+                                        <dd>Data simulasi SINTESA</dd>
+
+                                    </div>
+
+                                </dl>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    @endforeach
+
+                    <tr x-show="count === 0">
+
+                        <td colspan="4">
+
+                            <div class="rs-empty">
+
+                                <x-icon name="folder" />
+
+                                <strong>
+                                    Resource tidak ditemukan
+                                </strong>
+
+                                <p>
+                                    Coba gunakan kata kunci atau filter lainnya.
+                                </p>
+
+                                <button type="button" class="rs-reset" x-on:click="resetFilters()">
+
+                                    Reset Filter
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="rs-table-footer" x-cloak>
+
+            <span role="status" aria-live="polite">
+
+                Menampilkan
+
+                <strong x-text="count"></strong>
+
+                dari
+
+                <strong x-text="items.length"></strong>
+
+                resource
+
+            </span>
+
+            <button type="button" class="rs-reset" x-show="hasFilters" x-on:click="resetFilters()">
+
+                <x-icon name="refresh" />
+
+                Reset Filter
+
+            </button>
+
+        </div>
+
+    </section>
+
+    <div class="rs-support-grid">
+
+        <section class="rs-panel">
+
+            <div class="rs-panel-heading">
+
+                <div>
+
+                    <h2>Sumber Data</h2>
+
+                    <p>
+                        Sumber yang dapat diintegrasikan ke SINTESA.
+                    </p>
+
+                </div>
+
+                <x-icon name="folder" />
+
+            </div>
+
+            <div class="rs-source-list">
+
+                @foreach ($sources as $source)
+
+                <div class="rs-source-item">
+
+                    <span class="rs-source-icon">
+
+                        <x-icon :name="$source['icon']" />
+
+                    </span>
+
+                    <div class="rs-source-copy">
+
+                        <strong>{{ $source['name'] }}</strong>
+
+                        <small>{{ $source['description'] }}</small>
+
+                    </div>
+
+                    <span class="rs-source-type">
+
+                        {{ $source['type'] }}
+
+                    </span>
+
+                </div>
+
+                @endforeach
+
+            </div>
+
+        </section>
+
+        <section class="rs-panel">
+
+            <div class="rs-panel-heading">
+
+                <div>
+
+                    <h2>Catatan Penggunaan</h2>
+
+                    <p>
+                        Informasi pendukung pemanfaatan data.
+                    </p>
+
+                </div>
+
+                <x-icon name="phenomenon" />
+
+            </div>
+
+            <div class="rs-note">
+
+                <p>
+                    Perhatikan periode, cakupan wilayah,
+                    sumber data, satuan, serta metodologi
+                    sebelum menggunakan resource dalam
+                    analisis statistik.
+                </p>
+
+                <div class="rs-note-divider"></div>
+
+                <strong>Informasi Simulasi</strong>
+
+                <p>
+                    Seluruh resource pada halaman ini
+                    merupakan data dummy untuk pengujian
+                    SINTESA, bukan informasi resmi BPS.
+                </p>
+
+            </div>
+
+        </section>
 
     </div>
 
@@ -680,7 +648,7 @@ $defaultYear = in_array($currentYear, $years)
 
         <p>
             Aktifkan JavaScript untuk menggunakan
-            pencarian dan filter Data & Resources.
+            pencarian dan filter resource.
         </p>
 
     </noscript>
@@ -703,97 +671,254 @@ $defaultYear = in_array($currentYear, $years)
         margin-bottom: 0;
     }
 
-    .rs-page [data-color="blue"] {
-        --rs-color: #28568b;
-        --rs-soft: #e1ebf5;
-        --rs-accent: #568ac4;
-    }
-
-    .rs-page [data-color="green"] {
-        --rs-color: #286044;
-        --rs-soft: #e0efe6;
-        --rs-accent: #5d9c78;
-    }
-
-    .rs-page [data-color="amber"] {
-        --rs-color: #80550b;
-        --rs-soft: #f8eccd;
-        --rs-accent: #c99736;
-    }
-
-    .rs-page [data-color="purple"] {
-        --rs-color: #63428b;
-        --rs-soft: #eae2f5;
-        --rs-accent: #9473bf;
-    }
-
-    .rs-categories {
-        display: grid;
-
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-
-        gap: 12px;
-    }
-
-    .rs-category {
+    .rs-tabs {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
 
-        gap: 12px;
+        gap: 8px;
 
         min-width: 0;
+    }
 
-        padding: 16px;
+    .rs-tab {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        min-height: 35px;
+
+        padding: 7px 16px;
 
         background: #fff;
 
         border: 1px solid var(--si-line);
-        border-radius: 12px;
+        border-radius: 20px;
 
-        text-align: left;
+        color: var(--si-muted);
+
+        font-size: 12px;
+        font-weight: 500;
+
+        white-space: nowrap;
 
         cursor: pointer;
 
         transition:
             background 0.15s ease,
             border-color 0.15s ease,
-            box-shadow 0.15s ease;
+            color 0.15s ease;
     }
 
-    .rs-category:hover {
-        border-color: var(--rs-accent);
+    .rs-tab:hover {
+        background: #edf4f4;
+
+        border-color: var(--si-teal);
+
+        color: var(--si-blue);
     }
 
-    .rs-category.is-active {
-        background: var(--rs-soft);
+    .rs-tab.is-active {
+        background: var(--si-blue);
 
-        border-color: var(--rs-accent);
+        border-color: var(--si-blue);
 
-        box-shadow: inset 0 0 0 1px var(--rs-accent);
+        color: #fff;
     }
 
-    .rs-category-icon {
+    .rs-panel {
+        min-width: 0;
+
+        padding: 18px;
+
+        background: #fff;
+
+        border: 1px solid var(--si-line);
+        border-radius: 12px;
+    }
+
+    .rs-panel-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+
+        gap: 12px;
+
+        margin-bottom: 16px;
+    }
+
+    .rs-panel-heading h2 {
+        margin: 0;
+
+        color: var(--si-navy);
+
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .rs-panel-heading p {
+        margin: 5px 0 0;
+
+        color: var(--si-muted);
+
+        font-size: 11px;
+
+        line-height: 1.6;
+    }
+
+    .rs-panel-heading>svg {
+        flex-shrink: 0;
+
+        width: 20px;
+        height: 20px;
+
+        color: var(--si-teal);
+    }
+
+    .rs-toolbar {
+        gap: 10px;
+
+        padding: 0;
+        margin-bottom: 16px;
+
+        background: transparent;
+
+        border: 0;
+        border-radius: 0;
+    }
+
+    .rs-toolbar .si-search {
+        flex: 1 1 auto;
+
+        height: 40px;
+    }
+
+    .rs-year-filter {
+        flex: 0 0 170px;
+
+        min-width: 0;
+    }
+
+    .rs-year-filter .st-trigger {
+        min-height: 40px;
+    }
+
+    .rs-table-scroll {
+        min-width: 0;
+
+        overflow-x: auto;
+
+        scrollbar-width: thin;
+        scrollbar-color: #cbd9de transparent;
+    }
+
+    .rs-table {
+        width: 100%;
+        min-width: 640px;
+
+        border-collapse: collapse;
+
+        table-layout: fixed;
+
+        text-align: left;
+    }
+
+    .rs-table thead {
+        background: #f5f8f8;
+    }
+
+    .rs-table th {
+        padding: 11px 12px;
+
+        border-bottom: 1px solid #dce5e7;
+
+        color: var(--si-muted);
+
+        font-size: 10px;
+        font-weight: 700;
+
+        letter-spacing: 0.3px;
+
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .rs-table th:first-child {
+        border-top-left-radius: 6px;
+    }
+
+    .rs-table th:last-child {
+        border-top-right-radius: 6px;
+    }
+
+    .rs-table td {
+        padding: 12px;
+
+        border-bottom: 1px solid #edf1f2;
+
+        color: var(--si-muted);
+
+        font-size: 12px;
+
+        vertical-align: middle;
+    }
+
+    .rs-data-row {
+        transition: background 0.15s ease;
+    }
+
+    .rs-data-row:hover {
+        background: #f7fafa;
+    }
+
+    .rs-data-row.is-open {
+        background: #edf4f4;
+    }
+
+    .rs-resource {
+        display: flex;
+        align-items: center;
+
+        gap: 11px;
+
+        width: 100%;
+        min-width: 0;
+
+        padding: 0;
+
+        background: transparent;
+
+        border: 0;
+
+        color: var(--si-navy);
+
+        text-align: left;
+
+        cursor: pointer;
+    }
+
+    .rs-file-icon {
         display: grid;
         place-items: center;
 
-        flex: 0 0 42px;
+        flex: 0 0 34px;
 
-        width: 42px;
-        height: 42px;
+        width: 34px;
+        height: 34px;
 
-        background: var(--rs-soft);
+        background: var(--rs-soft, #edf4f4);
 
-        border-radius: 10px;
+        border-radius: 7px;
 
-        color: var(--rs-color);
+        color: var(--rs-color, var(--si-blue));
     }
 
-    .rs-category-icon svg {
-        width: 21px;
-        height: 21px;
+    .rs-file-icon svg {
+        width: 19px;
+        height: 19px;
     }
 
-    .rs-category-copy {
+    .rs-resource-copy {
         display: grid;
 
         flex: 1;
@@ -803,74 +928,238 @@ $defaultYear = in_array($currentYear, $years)
         min-width: 0;
     }
 
-    .rs-category-copy>span {
-        color: var(--si-muted);
-
-        font-size: 12px;
-        font-weight: 550;
-    }
-
-    .rs-category-copy strong {
+    .rs-resource-copy strong {
         color: var(--si-navy);
 
-        font-size: 25px;
-        font-weight: 700;
+        font-size: 12px;
+        font-weight: 650;
 
-        line-height: 1.2;
+        line-height: 1.5;
+
+        overflow-wrap: anywhere;
     }
 
-    .rs-category-arrow {
+    .rs-resource:hover strong {
+        color: var(--si-blue);
+    }
+
+    .rs-resource-copy small {
+        overflow: hidden;
+
+        color: var(--si-muted);
+
+        font-size: 10px;
+
+        line-height: 1.5;
+
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .rs-page [data-color="blue"] {
+        --rs-color: #28568b;
+        --rs-soft: #e4eef7;
+    }
+
+    .rs-page [data-color="green"] {
+        --rs-color: #286044;
+        --rs-soft: #e0efe6;
+    }
+
+    .rs-page [data-color="purple"] {
+        --rs-color: #63428b;
+        --rs-soft: #eae2f5;
+    }
+
+    .rs-page [data-color="amber"] {
+        --rs-color: #80550b;
+        --rs-soft: #f8eccd;
+    }
+
+    .rs-category {
+        display: inline-flex;
+        align-items: center;
+
+        padding: 4px 9px;
+
+        background: var(--rs-soft);
+
+        border-radius: 5px;
+
+        color: var(--rs-color);
+
+        font-size: 10px;
+        font-weight: 600;
+
+        white-space: nowrap;
+    }
+
+    .rs-center {
+        text-align: center;
+    }
+
+    .rs-nowrap {
+        white-space: nowrap;
+    }
+
+    .rs-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .rs-visit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        gap: 6px;
+
+        min-height: 32px;
+
+        padding: 6px 11px;
+
+        background: #fff;
+
+        border: 1px solid #cbd9de;
+        border-radius: 6px;
+
+        color: var(--si-blue);
+
+        font-size: 11px;
+        font-weight: 600;
+
+        text-decoration: none;
+        white-space: nowrap;
+
+        transition:
+            background 0.15s ease,
+            border-color 0.15s ease,
+            color 0.15s ease;
+    }
+
+    .rs-visit svg {
         flex-shrink: 0;
 
-        width: 14px;
-        height: 14px;
-
-        color: #8ca5ad;
+        width: 13px;
+        height: 13px;
     }
 
-    .rs-toolbar {
-        flex-wrap: wrap;
+    .rs-visit:hover {
+        background: var(--si-blue);
+
+        border-color: var(--si-blue);
+
+        color: #fff;
+    }
+
+    .rs-detail-row>td {
+        padding: 0 12px 12px;
+
+        background: #edf4f4;
+    }
+
+    .rs-detail {
+        display: grid;
+
+        gap: 14px;
+
+        min-width: 0;
+
+        padding: 16px;
+
+        background: #fff;
+
+        border: 1px solid var(--si-line);
+        border-radius: 8px;
+    }
+
+    .rs-detail-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
 
         gap: 10px;
     }
 
-    .rs-toolbar .si-search {
-        flex: 1 1 240px;
+    .rs-detail-heading h3 {
+        margin: 0;
+
+        color: var(--si-blue);
+
+        font-size: 13px;
+        font-weight: 700;
     }
 
-    .rs-filters {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
+    .rs-detail-close {
+        display: grid;
+        place-items: center;
 
-        flex: 1 1 auto;
+        flex-shrink: 0;
 
-        gap: 8px;
+        width: 28px;
+        height: 28px;
 
+        background: #fff;
+
+        border: 1px solid var(--si-line);
+        border-radius: 6px;
+
+        color: var(--si-blue);
+
+        cursor: pointer;
+    }
+
+    .rs-detail-close:hover {
+        background: #edf4f4;
+
+        border-color: var(--si-teal);
+    }
+
+    .rs-detail-close svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .rs-detail-grid {
+        display: grid;
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 14px;
+
+        margin: 0;
+    }
+
+    .rs-detail-grid>div {
         min-width: 0;
     }
 
-    .rs-filter {
-        flex: 1 1 150px;
+    .rs-detail-grid dt {
+        color: var(--si-muted);
 
-        min-width: 0;
+        font-size: 11px;
+        font-weight: 500;
     }
 
-    .rs-filter-year {
-        flex: 0 1 125px;
-    }
+    .rs-detail-grid dd {
+        margin: 5px 0 0;
 
-    .rs-filter .st-trigger {
-        min-height: 46px;
+        color: var(--si-navy);
 
-        padding: 8px 12px;
-    }
-
-    .rs-filter .st-value {
         font-size: 12px;
+        font-weight: 500;
+
+        line-height: 1.6;
+
+        overflow-wrap: anywhere;
     }
 
-    .rs-list-heading {
+    .rs-detail-span {
+        grid-column: 1 / -1;
+    }
+
+    .rs-table-footer {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -878,24 +1167,17 @@ $defaultYear = in_array($currentYear, $years)
 
         gap: 10px;
 
-        padding: 3px 0;
-    }
-
-    .rs-list-heading h2 {
-        margin: 0;
-
-        color: var(--si-navy);
-
-        font-size: 16px;
-        font-weight: 700;
-    }
-
-    .rs-list-heading p {
-        margin: 4px 0 0;
+        padding-top: 14px;
 
         color: var(--si-muted);
 
-        font-size: 12px;
+        font-size: 11px;
+    }
+
+    .rs-table-footer strong {
+        color: var(--si-blue);
+
+        font-weight: 650;
     }
 
     .rs-reset {
@@ -904,12 +1186,12 @@ $defaultYear = in_array($currentYear, $years)
 
         gap: 6px;
 
-        padding: 7px 10px;
+        padding: 6px 10px;
 
         background: #fff;
 
         border: 1px solid var(--si-line);
-        border-radius: 7px;
+        border-radius: 6px;
 
         color: var(--si-blue);
 
@@ -926,182 +1208,140 @@ $defaultYear = in_array($currentYear, $years)
     }
 
     .rs-reset svg {
-        width: 14px;
-        height: 14px;
+        width: 13px;
+        height: 13px;
     }
 
-    .rs-grid {
-        display: grid;
-
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-
-        align-items: start;
-
-        gap: 12px;
-
-        min-width: 0;
-    }
-
-    .rs-card {
-        display: flex;
-        flex-direction: column;
-
-        gap: 14px;
-
-        min-width: 0;
-
-        min-height: 240px;
-
-        padding: 18px;
-
-        background: #fff;
-
-        border: 1px solid var(--si-line);
-        border-radius: 12px;
-
-        transition:
-            border-color 0.15s ease,
-            box-shadow 0.15s ease;
-    }
-
-    .rs-card:hover {
-        border-color: #b7ced1;
-
-        box-shadow: 0 3px 12px #061e2908;
-    }
-
-    .rs-card.is-open {
-        border-color: var(--si-teal);
-    }
-
-    .rs-card-header {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-
-        gap: 10px;
-    }
-
-    .rs-file-icon {
-        position: relative;
-
+    .rs-empty {
         display: grid;
         justify-items: center;
 
-        gap: 4px;
+        gap: 8px;
 
-        width: 54px;
+        padding: 35px 15px;
 
-        padding: 9px 6px;
-
-        background: var(--rs-soft);
-
-        border-radius: 9px;
-
-        color: var(--rs-color);
+        text-align: center;
     }
 
-    .rs-file-icon svg {
-        width: 25px;
-        height: 25px;
+    .rs-empty>svg {
+        width: 32px;
+        height: 32px;
+
+        color: var(--si-teal);
     }
 
-    .rs-file-icon small {
-        font-size: 9px;
-        font-weight: 700;
+    .rs-empty strong {
+        color: var(--si-navy);
 
-        letter-spacing: 0.5px;
+        font-size: 13px;
+        font-weight: 650;
     }
 
-    .rs-file-meta {
-        display: inline-flex;
-        align-items: center;
-
-        gap: 6px;
-
-        padding: 5px 7px;
-
-        background: #f7f9f9;
-
-        border: 1px solid var(--si-line);
-        border-radius: 5px;
+    .rs-empty p {
+        margin: 0;
 
         color: var(--si-muted);
 
-        font-size: 10px;
-        font-weight: 500;
+        font-size: 12px;
     }
 
-    .rs-file-meta i,
-    .rs-meta-dot {
-        display: inline-block;
+    .rs-support-grid {
+        display: grid;
 
-        flex: 0 0 3px;
+        grid-template-columns:
+            minmax(0, 1.5fr) minmax(0, 1fr);
 
-        width: 3px;
-        height: 3px;
-
-        background: #a3b6bc;
-
-        border-radius: 50%;
+        gap: 14px;
     }
 
-    .rs-card-content {
+    .rs-source-list {
+        display: grid;
+    }
+
+    .rs-source-item {
+        display: flex;
+        align-items: center;
+
+        gap: 10px;
+
+        min-width: 0;
+
+        padding: 10px 0;
+
+        border-bottom: 1px solid #edf1f2;
+    }
+
+    .rs-source-item:first-child {
+        padding-top: 0;
+    }
+
+    .rs-source-item:last-child {
+        padding-bottom: 0;
+
+        border-bottom: 0;
+    }
+
+    .rs-source-icon {
+        display: grid;
+        place-items: center;
+
+        flex: 0 0 32px;
+
+        width: 32px;
+        height: 32px;
+
+        background: #edf4f4;
+
+        border-radius: 7px;
+
+        color: var(--si-blue);
+    }
+
+    .rs-source-icon svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .rs-source-copy {
         display: grid;
 
         flex: 1;
 
-        align-content: start;
-
-        gap: 9px;
+        gap: 3px;
 
         min-width: 0;
     }
 
-    .rs-card-meta {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
+    .rs-source-copy strong {
+        color: var(--si-navy);
 
-        gap: 7px;
-    }
-
-    .rs-type {
-        display: inline-flex;
-        align-items: center;
-
-        padding: 4px 8px;
-
-        background: var(--rs-soft);
-
-        border-radius: 4px;
-
-        color: var(--rs-color);
-
-        font-size: 10px;
+        font-size: 12px;
         font-weight: 650;
     }
 
-    .rs-topic {
+    .rs-source-copy small {
         color: var(--si-muted);
 
-        font-size: 11px;
-    }
-
-    .rs-card h3 {
-        margin: 0;
-
-        color: var(--si-navy);
-
-        font-size: 16px;
-        font-weight: 700;
+        font-size: 10px;
 
         line-height: 1.5;
-
-        overflow-wrap: anywhere;
     }
 
-    .rs-description {
+    .rs-source-type {
+        color: var(--si-muted);
+
+        font-size: 10px;
+
+        white-space: nowrap;
+    }
+
+    .rs-note {
+        display: grid;
+
+        gap: 8px;
+    }
+
+    .rs-note p {
         margin: 0;
 
         color: var(--si-muted);
@@ -1109,215 +1349,21 @@ $defaultYear = in_array($currentYear, $years)
         font-size: 12px;
 
         line-height: 1.8;
-
-        overflow-wrap: anywhere;
     }
 
-    .rs-card-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-
-        gap: 10px;
-
-        margin-top: auto;
-        padding-top: 12px;
-
-        border-top: 1px solid #edf1f2;
-    }
-
-    .rs-detail-btn {
-        display: inline-flex;
-        align-items: center;
-
-        gap: 6px;
-
+    .rs-note strong {
         color: var(--si-blue);
 
         font-size: 12px;
         font-weight: 650;
-
-        cursor: pointer;
     }
 
-    .rs-detail-btn:hover {
-        color: var(--si-navy);
-    }
+    .rs-note-divider {
+        height: 1px;
 
-    .rs-detail-btn svg {
-        width: 14px;
-        height: 14px;
-    }
+        margin: 5px 0;
 
-    .rs-detail-arrow {
-        display: inline-flex;
-
-        transition: transform 0.15s ease;
-    }
-
-    .rs-detail-arrow.is-open {
-        transform: rotate(180deg);
-    }
-
-    .rs-download {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-
-        gap: 7px;
-
-        min-height: 33px;
-
-        padding: 7px 11px;
-
-        background: var(--si-blue);
-
-        border: 1px solid var(--si-blue);
-        border-radius: 6px;
-
-        color: #fff;
-
-        font-size: 11px;
-        font-weight: 600;
-
-        text-decoration: none;
-        white-space: nowrap;
-
-        transition:
-            background 0.15s ease,
-            border-color 0.15s ease;
-    }
-
-    .rs-download:hover {
-        background: var(--si-navy);
-
-        border-color: var(--si-navy);
-
-        color: #fff;
-    }
-
-    .rs-download svg {
-        width: 14px;
-        height: 14px;
-    }
-
-    .rs-detail {
-        display: grid;
-
-        gap: 12px;
-
-        min-width: 0;
-
-        padding: 14px;
-
-        background: #f7f9f9;
-
-        border: 1px solid var(--si-line);
-        border-radius: 8px;
-    }
-
-    .rs-detail h4 {
-        margin: 0;
-
-        color: var(--si-blue);
-
-        font-size: 12px;
-        font-weight: 700;
-    }
-
-    .rs-detail-grid {
-        display: grid;
-
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-
-        gap: 12px;
-
-        margin: 0;
-    }
-
-    .rs-detail-grid dt {
-        color: var(--si-muted);
-
-        font-size: 10px;
-        font-weight: 500;
-    }
-
-    .rs-detail-grid dd {
-        margin: 4px 0 0;
-
-        color: var(--si-navy);
-
-        font-size: 12px;
-        font-weight: 550;
-
-        overflow-wrap: anywhere;
-    }
-
-    .rs-detail-span {
-        grid-column: 1 / -1;
-    }
-
-    .rs-preview {
-        display: grid;
-
-        gap: 8px;
-
-        min-width: 0;
-    }
-
-    .rs-preview pre {
-        margin: 0;
-
-        padding: 10px;
-
-        background: #fff;
-
-        border: 1px solid var(--si-line);
-        border-radius: 6px;
-
-        color: var(--si-navy);
-
-        font-size: 10px;
-
-        line-height: 1.7;
-
-        overflow-x: auto;
-    }
-
-    .rs-notice {
-        display: flex;
-        align-items: flex-start;
-
-        gap: 10px;
-
-        padding: 12px 15px;
-
-        background: #edf4f4;
-
-        border: 1px solid #dce8e9;
-        border-radius: 8px;
-
-        color: var(--si-blue);
-
-        font-size: 11px;
-
-        line-height: 1.6;
-    }
-
-    .rs-notice>svg {
-        flex-shrink: 0;
-
-        width: 17px;
-        height: 17px;
-    }
-
-    .rs-notice strong {
-        font-weight: 650;
-    }
-
-    .rs-notice p {
-        margin: 3px 0 0;
+        background: var(--si-line);
     }
 
     .rs-page button:focus-visible,
@@ -1326,14 +1372,9 @@ $defaultYear = in_array($currentYear, $years)
         outline-offset: 2px;
     }
 
-    @media (max-width: 1100px) {
-        .rs-categories {
-            grid-template-columns:
-                repeat(2, minmax(0, 1fr));
-        }
-
-        .rs-toolbar .si-search {
-            flex-basis: 100%;
+    @media (max-width: 900px) {
+        .rs-support-grid {
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 
@@ -1342,79 +1383,63 @@ $defaultYear = in_array($currentYear, $years)
             gap: 10px;
         }
 
-        .rs-categories {
-            gap: 8px;
-        }
-
-        .rs-category {
-            gap: 9px;
-
+        .rs-panel {
             padding: 12px;
         }
 
-        .rs-category-icon {
-            flex-basis: 34px;
+        .rs-tabs {
+            flex-wrap: nowrap;
 
-            width: 34px;
-            height: 34px;
+            gap: 6px;
+
+            padding-bottom: 3px;
+
+            overflow-x: auto;
+
+            scrollbar-width: thin;
         }
 
-        .rs-category-icon svg {
-            width: 18px;
-            height: 18px;
-        }
+        .rs-tab {
+            flex-shrink: 0;
 
-        .rs-category-copy>span {
+            min-height: 32px;
+
+            padding: 6px 12px;
+
             font-size: 11px;
         }
 
-        .rs-category-copy strong {
-            font-size: 21px;
+        .rs-panel-heading {
+            margin-bottom: 12px;
         }
 
-        .rs-category-arrow {
-            display: none;
+        .rs-panel-heading h2 {
+            font-size: 14px;
         }
 
-        .rs-filters {
-            display: grid;
-
-            grid-template-columns:
-                repeat(2, minmax(0, 1fr));
-
-            width: 100%;
+        .rs-toolbar {
+            flex-wrap: wrap;
         }
 
-        .rs-filter .st-trigger {
-            min-height: 40px;
+        .rs-toolbar .si-search {
+            flex: 1 1 100%;
         }
 
-        .rs-filter-year {
-            grid-column: 1 / -1;
+        .rs-year-filter {
+            flex: 1 1 100%;
         }
 
-        .rs-grid {
-            grid-template-columns: minmax(0, 1fr);
+        .rs-table th,
+        .rs-table td {
+            padding: 9px;
+        }
 
+        .rs-support-grid {
             gap: 10px;
         }
 
-        .rs-card {
-            min-height: 0;
-
-            padding: 14px;
-        }
-
-        .rs-card h3 {
-            font-size: 15px;
-        }
-
-        .rs-description {
-            font-size: 12px;
-        }
-
-        .rs-file-icon {
-            width: 48px;
+        .rs-source-type {
+            font-size: 9px;
         }
     }
 </style>
