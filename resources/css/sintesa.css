@@ -1750,3 +1750,303 @@
         scrollbar-color: #5f9598 transparent;
     }
 }
+.sd-profile {
+    position: relative;
+
+    flex-shrink: 0;
+
+    min-width: 0;
+}
+
+.sd-profile-trigger {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    min-width: 0;
+
+    padding: 5px 8px;
+
+    background: transparent;
+
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    color: var(--sd-navy);
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.sd-profile-trigger:hover,
+.sd-profile-trigger.is-open {
+    background: #f3f7f7;
+
+    border-color: var(--sd-line);
+}
+
+.sd-profile-trigger .sd-region-mark {
+    flex-shrink: 0;
+}
+
+.sd-profile-copy {
+    display: grid;
+
+    gap: 2px;
+
+    min-width: 0;
+    max-width: 150px;
+}
+
+.sd-profile-copy strong,
+.sd-profile-copy small {
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    line-height: 1.4;
+}
+
+.sd-profile-copy strong {
+    color: var(--sd-navy);
+
+    font-size: 12px;
+    font-weight: 670;
+}
+
+.sd-profile-copy small {
+    color: var(--sd-muted);
+
+    font-size: 10px;
+}
+
+.sd-profile-trigger .sd-profile-chevron {
+    width: 13px;
+    height: 13px;
+
+    color: var(--sd-muted);
+
+    transition: transform 0.18s ease;
+}
+
+.sd-profile-trigger.is-open .sd-profile-chevron {
+    transform: rotate(180deg);
+}
+
+.sd-profile-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 50;
+
+    width: 260px;
+    max-width: calc(100vw - 30px);
+
+    padding: 6px;
+
+    background: #fff;
+
+    border: 1px solid var(--sd-line);
+    border-radius: 12px;
+
+    box-shadow: 0 10px 30px #061e2914;
+}
+
+.sd-profile-header {
+    display: grid;
+
+    gap: 4px;
+
+    min-width: 0;
+
+    padding: 12px;
+
+    border-bottom: 1px solid var(--sd-line);
+}
+
+.sd-profile-header strong {
+    color: var(--sd-navy);
+
+    font-size: 13px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+}
+
+.sd-profile-header small {
+    color: var(--sd-muted);
+
+    font-size: 11px;
+
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+.sd-profile-actions {
+    display: grid;
+
+    gap: 3px;
+
+    padding-top: 6px;
+}
+
+.sd-profile-item {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 9px;
+
+    background: transparent;
+
+    border: 0;
+    border-radius: 7px;
+
+    color: var(--sd-blue);
+
+    text-align: left;
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition: background 0.15s ease;
+}
+
+.sd-profile-item:hover {
+    background: #f0f5f5;
+}
+
+.sd-profile-item-icon {
+    display: grid;
+    place-items: center;
+
+    flex: 0 0 34px;
+
+    width: 34px;
+    height: 34px;
+
+    background: #eaf1f1;
+
+    border-radius: 7px;
+
+    color: var(--sd-blue);
+}
+
+.sd-profile-item-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+.sd-profile-item-copy {
+    display: grid;
+
+    flex: 1;
+
+    gap: 3px;
+
+    min-width: 0;
+}
+
+.sd-profile-item-copy strong {
+    color: inherit;
+
+    font-size: 12px;
+    font-weight: 650;
+
+    line-height: 1.4;
+}
+
+.sd-profile-item-copy small {
+    color: var(--sd-muted);
+
+    font-size: 10px;
+
+    line-height: 1.5;
+}
+
+.sd-profile-item .sd-profile-item-arrow {
+    width: 13px;
+    height: 13px;
+
+    color: #8ca5ad;
+}
+
+.sd-profile-logout {
+    margin: 0;
+
+    padding-top: 5px;
+
+    border-top: 1px solid var(--sd-line);
+}
+
+.sd-profile-item.is-danger {
+    color: #b45353;
+}
+
+.sd-profile-item.is-danger .sd-profile-item-icon {
+    background: #fbeeee;
+
+    color: #b45353;
+}
+
+.sd-profile-item.is-danger .sd-profile-item-icon svg {
+    transform: rotate(180deg);
+}
+
+.sd-profile-item.is-danger:hover {
+    background: #fdf2f2;
+}
+
+.sd-profile-trigger:focus-visible,
+.sd-profile-item:focus-visible {
+    outline: 2px solid #5f9598;
+    outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+    .sd-profile-copy {
+        display: none;
+    }
+
+    .sd-profile-trigger {
+        gap: 6px;
+    }
+}
+
+@media (max-width: 620px) {
+    .sd-profile-trigger {
+        gap: 5px;
+
+        padding: 3px;
+    }
+
+    .sd-profile-trigger .sd-region-mark {
+        width: 34px;
+        height: 34px;
+
+        border-radius: 9px;
+    }
+
+    .sd-profile-trigger .sd-profile-chevron {
+        width: 11px;
+        height: 11px;
+    }
+
+    .sd-profile-menu {
+        top: calc(100% + 12px);
+
+        width: 250px;
+    }
+}
