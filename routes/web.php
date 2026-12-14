@@ -7,6 +7,8 @@ use App\Http\Controllers\Portal\DashboardController as PortalDashboardController
 use App\Http\Controllers\Portal\IndicatorController as PortalIndicatorController;
 use App\Http\Controllers\Admin\CalendarController as AdminCalendarController;
 use App\Http\Controllers\Portal\CalendarController as PortalCalendarController;
+use App\Http\Controllers\Admin\PhenomenonController as AdminPhenomenonController;
+use App\Http\Controllers\Portal\PhenomenonController as PortalPhenomenonController;
 use Illuminate\Support\Facades\Route;
 
 // Portal
@@ -24,7 +26,7 @@ Route::get('/dashboard', [PortalDashboardController::class, 'index'])->name('das
 
 Route::get('/kalender', [PortalCalendarController::class, 'index'])
     ->name('kalender');
-Route::view('/fenomena', 'pages.portal.fenomena')
+Route::get('/fenomena', [PortalPhenomenonController::class, 'index'])
     ->name('fenomena');
 Route::view('/resources', 'pages.portal.resources')
     ->name('resources');
@@ -130,6 +132,36 @@ Route::prefix('admin')
 
                 Route::prefix('{event}')
                     ->where(['event' => '[0-9]+'])
+                    ->group(function () {
+                        Route::get('/', 'show')->name('show');
+                        Route::patch('/', 'update')->name('update');
+                        Route::delete('/', 'destroy')->name('destroy');
+                    });
+            });
+
+
+        Route::prefix('phenomena')
+            ->name('phenomena.')
+            ->controller(AdminPhenomenonController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+
+                Route::get('/create/template', 'template')
+                    ->name('template');
+
+                Route::prefix('import')
+                    ->name('import.')
+                    ->group(function () {
+                        Route::get('/preview', 'showImportPreview')->name('show');
+                        Route::post('/preview', 'previewImport')->name('preview');
+                        Route::post('/commit', 'commitImport')->name('commit');
+                        Route::post('/cancel', 'cancelImport')->name('cancel');
+                    });
+
+                Route::prefix('{phenomenon}')
+                    ->where(['phenomenon' => '[0-9]+'])
                     ->group(function () {
                         Route::get('/', 'show')->name('show');
                         Route::patch('/', 'update')->name('update');
