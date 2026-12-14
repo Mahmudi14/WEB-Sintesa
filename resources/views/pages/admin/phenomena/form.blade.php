@@ -58,7 +58,6 @@ $sources = [
 
 <section class="ai-page ai-create-page ph-admin-page" x-data="{
         mode: @js($mode),
-
         relevances: @js($relevances),
         sources: @js($sources),
 
@@ -257,11 +256,15 @@ $sources = [
                     </div>
 
                     @error('regions')
-                    <small class="text-red-600">{{ $message }}</small>
+                    <small class="text-red-600">
+                        {{ $message }}
+                    </small>
                     @enderror
 
                     @error('regions.*')
-                    <small class="text-red-600">{{ $message }}</small>
+                    <small class="text-red-600">
+                        {{ $message }}
+                    </small>
                     @enderror
 
                 </section>
@@ -272,7 +275,9 @@ $sources = [
 
                         <h2>Kategori *</h2>
 
-                        <p>Pilih satu atau beberapa kategori statistik.</p>
+                        <p>
+                            Pilih satu atau beberapa kategori statistik.
+                        </p>
 
                     </div>
 
@@ -294,11 +299,15 @@ $sources = [
                     </div>
 
                     @error('categories')
-                    <small class="text-red-600">{{ $message }}</small>
+                    <small class="text-red-600">
+                        {{ $message }}
+                    </small>
                     @enderror
 
                     @error('categories.*')
-                    <small class="text-red-600">{{ $message }}</small>
+                    <small class="text-red-600">
+                        {{ $message }}
+                    </small>
                     @enderror
 
                 </section>
@@ -331,11 +340,15 @@ $sources = [
                     </div>
 
                     @error('months')
-                    <small class="text-red-600">{{ $message }}</small>
+                    <small class="text-red-600">
+                        {{ $message }}
+                    </small>
                     @enderror
 
                     @error('months.*')
-                    <small class="text-red-600">{{ $message }}</small>
+                    <small class="text-red-600">
+                        {{ $message }}
+                    </small>
                     @enderror
 
                 </section>
@@ -420,15 +433,21 @@ $sources = [
                     </div>
 
                     @error('relevances')
-                    <small class="text-red-600">{{ $message }}</small>
+                    <small class="text-red-600">
+                        {{ $message }}
+                    </small>
                     @enderror
 
                     @error('relevances.*.indicator_name')
-                    <small class="text-red-600">{{ $message }}</small>
+                    <small class="text-red-600">
+                        {{ $message }}
+                    </small>
                     @enderror
 
                     @error('relevances.*.direction')
-                    <small class="text-red-600">{{ $message }}</small>
+                    <small class="text-red-600">
+                        {{ $message }}
+                    </small>
                     @enderror
 
                 </section>
@@ -495,15 +514,21 @@ $sources = [
                     </div>
 
                     @error('sources')
-                    <small class="text-red-600">{{ $message }}</small>
+                    <small class="text-red-600">
+                        {{ $message }}
+                    </small>
                     @enderror
 
                     @error('sources.*.name')
-                    <small class="text-red-600">{{ $message }}</small>
+                    <small class="text-red-600">
+                        {{ $message }}
+                    </small>
                     @enderror
 
                     @error('sources.*.url')
-                    <small class="text-red-600">{{ $message }}</small>
+                    <small class="text-red-600">
+                        {{ $message }}
+                    </small>
                     @enderror
 
                 </section>
@@ -542,12 +567,12 @@ $sources = [
 
             <form id="delete-phenomenon" method="POST" action="{{ route('admin.phenomena.destroy', $phenomenon) }}"
                 x-on:submit="$store.ui.confirmForm($event, {
-                    type: 'danger',
-                    title: 'Hapus fenomena?',
-                    message: 'Fenomena dan seluruh informasi terkait akan dihapus secara permanen.',
-                    confirmText: 'Hapus Fenomena',
-                    cancelText: 'Batal'
-                })">
+                        type: 'danger',
+                        title: 'Hapus fenomena?',
+                        message: 'Fenomena dan seluruh informasi terkait akan dihapus secara permanen.',
+                        confirmText: 'Hapus Fenomena',
+                        cancelText: 'Batal'
+                    })">
 
                 @csrf
                 @method('DELETE')
@@ -650,8 +675,8 @@ $sources = [
                     </li>
 
                     <li>
-                        Pisahkan wilayah dan kategori dengan
-                        titik koma (;).
+                        Pisahkan wilayah dan kategori
+                        dengan titik koma (;).
                     </li>
 
                     <li>
@@ -708,9 +733,11 @@ $sources = [
         @endunless
 
         <noscript>
+
             <p class="ai-inline-note">
                 Aktifkan JavaScript untuk mengelola fenomena.
             </p>
+
         </noscript>
 
     </div>
@@ -718,156 +745,3 @@ $sources = [
 </section>
 
 @endsection
-
-@push('styles')
-
-<style>
-    .ph-admin-tabs {
-        padding: 0;
-        margin-bottom: 22px;
-    }
-
-    .ph-admin-section {
-        margin-top: 22px;
-        padding-top: 20px;
-        border-top: 1px solid var(--ai-line);
-    }
-
-    .ph-choice-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    .ph-choice {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-
-        min-width: 0;
-        padding: 11px 12px;
-
-        background: #fafcfc;
-        border: 1px solid var(--ai-line);
-        border-radius: 8px;
-
-        font-size: 12px;
-        font-weight: 500;
-
-        cursor: pointer;
-    }
-
-    .ph-choice:hover,
-    .ph-choice:has(input:checked) {
-        background: #edf4f4;
-        border-color: var(--ai-teal);
-    }
-
-    .ph-choice input {
-        flex-shrink: 0;
-
-        width: 15px;
-        height: 15px;
-        margin: 0;
-
-        accent-color: var(--ai-blue);
-    }
-
-    .ph-choice span {
-        overflow-wrap: anywhere;
-    }
-
-    .ph-month-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .ph-repeater {
-        display: grid;
-        gap: 10px;
-    }
-
-    .ph-repeater-row {
-        display: grid;
-
-        grid-template-columns:
-            minmax(0, 1fr) minmax(140px, .45fr) 38px;
-
-        align-items: end;
-        gap: 10px;
-
-        padding: 12px;
-
-        background: #fafcfc;
-        border: 1px solid var(--ai-line);
-        border-radius: 8px;
-    }
-
-    .ph-source-row {
-        grid-template-columns:
-            minmax(0, 1fr) minmax(0, 1.5fr) 38px;
-    }
-
-    .ph-remove-btn {
-        display: grid;
-        place-items: center;
-
-        width: 38px;
-        height: 38px;
-
-        background: #fff;
-        border: 1px solid #fecaca;
-        border-radius: 8px;
-
-        color: #b91c1c;
-
-        cursor: pointer;
-    }
-
-    .ph-remove-btn:hover:not(:disabled) {
-        background: #fef2f2;
-    }
-
-    .ph-remove-btn:disabled {
-        opacity: .4;
-        cursor: not-allowed;
-    }
-
-    .ph-preview-notice {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 8px;
-
-        margin-bottom: 16px;
-    }
-
-    @media (max-width: 768px) {
-
-        .ph-choice-grid,
-        .ph-month-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .ph-repeater-row,
-        .ph-source-row {
-            grid-template-columns: minmax(0, 1fr) 38px;
-        }
-
-        .ph-repeater-row .ai-field:first-child {
-            grid-column: 1 / -1;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .ph-choice-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .ph-month-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-</style>
-
-@endpush

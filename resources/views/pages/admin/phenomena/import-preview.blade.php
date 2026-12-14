@@ -125,7 +125,9 @@ $newRows = count($rows) - $duplicates;
                             </td>
 
                             <td>
+
                                 {{ implode(', ', $row['categories']) }}
+
                             </td>
 
                             <td>
@@ -294,76 +296,3 @@ $newRows = count($rows) - $duplicates;
 </section>
 
 @endsection
-
-@push('styles')
-
-<style>
-    .ph-preview-table {
-        min-width: 1450px;
-    }
-
-    .ph-preview-table td {
-        vertical-align: top;
-        line-height: 1.7;
-        overflow-wrap: anywhere;
-    }
-
-    .ph-preview-description {
-        min-width: 260px;
-        max-width: 380px;
-        white-space: pre-wrap;
-    }
-
-    .ph-preview-item,
-    .ph-preview-source {
-        display: grid;
-        gap: 4px;
-
-        margin-bottom: 10px;
-    }
-
-    .ph-preview-item:last-child,
-    .ph-preview-source:last-child {
-        margin-bottom: 0;
-    }
-
-    .ph-preview-direction {
-        color: var(--ai-blue);
-        font-size: 11px;
-        font-weight: 600;
-    }
-
-    .ph-preview-source a {
-        color: var(--ai-blue);
-        font-size: 11px;
-        overflow-wrap: anywhere;
-    }
-
-    .ph-preview-source a:hover {
-        text-decoration: underline;
-    }
-
-    .ph-preview-status {
-        display: inline-flex;
-
-        padding: 5px 9px;
-
-        border-radius: 5px;
-
-        font-size: 11px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .ph-preview-status.is-new {
-        color: #047857;
-        background: #ecfdf5;
-    }
-
-    .ph-preview-status.is-duplicate {
-        color: #b45309;
-        background: #fffbeb;
-    }
-</style>
-
-@endpush
