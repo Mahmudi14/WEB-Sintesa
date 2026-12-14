@@ -7,8 +7,10 @@
 @import "./admin.css";
 @import "./admin-indicators.css";
 @import "./admin-phenomena.css";
+@import "./admin-resources.css";
 @import "./kalender.css";
 @import "./fenomena.css";
+@import "./resources.css";
 @import "./ui-feedback.css";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

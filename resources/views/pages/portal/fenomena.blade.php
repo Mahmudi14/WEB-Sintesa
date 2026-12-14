@@ -1,253 +1,31 @@
 @extends('pages.layout.app')
 
-@section('title', 'Fenomena')
+@section('title', 'Data & Resources')
 
 @section('content')
 
-<section class="si-page ph-page" x-data="{
-    items: [],
-    regions: [],
-    categories: [],
-    years: [],
-    months: {},
-
-    query: '',
-    region: '',
-    category: '',
-    year: '',
-    selectedMonths: [],
-
-    opened: null,
-
-    init() {
-        const data = JSON.parse(
-            this.$el.dataset.phenomena
-        );
-
-        this.items = data.items;
-        this.regions = data.regions;
-        this.categories = data.categories;
-        this.years = data.years;
-        this.months = data.months;
-
-        this.year = String(data.defaultYear);
-    },
-
-    options(values, label) {
-        return [
-            { value: '', label },
-
-            ...values.map(value => ({
-                value: String(value),
-                label: String(value)
-            }))
-        ];
-    },
-
-    get regionOptions() {
-        return this.options(
-            this.regions,
-            'Semua Wilayah'
-        );
-    },
-
-    get categoryOptions() {
-        return this.options(
-            this.categories,
-            'Semua Kategori'
-        );
-    },
-
-    get yearOptions() {
-        return this.options(
-            this.years,
-            'Semua Tahun'
-        );
-    },
-
-    get monthOptions() {
-        return Object.entries(this.months).map(
-            ([value, label]) => ({
-                value: Number(value),
-                label
-            })
-        );
-    },
-
-    get monthLabel() {
-        const count = this.selectedMonths.length;
-
-        if (count === 0 || count === this.monthOptions.length) {
-            return 'Semua Bulan';
-        }
-
-        if (count === 1) {
-            return this.months[this.selectedMonths[0]];
-        }
-
-        return `${count} Bulan Dipilih`;
-    },
-
-    get filtered() {
-        const words = this.query
-            .toLocaleLowerCase('id-ID')
-            .trim()
-            .split(/\s+/)
-            .filter(Boolean);
-
-        return this.items.filter(item => {
-            const text = [
-                item.title,
-                item.description,
-                item.period,
-
-                ...item.regions,
-                ...item.categories,
-
-                ...item.relevances.map(
-                    relevance =>
-                        `${relevance.indicator_name} ${relevance.direction}`
-                ),
-
-                ...item.sources.map(
-                    source => source.name
-                )
-            ].join(' ').toLocaleLowerCase('id-ID');
-
-            return words.every(word => text.includes(word))
-
-                && (
-                    !this.region ||
-                    item.regions.includes(this.region)
-                )
-
-                && (
-                    !this.category ||
-                    item.categories.includes(this.category)
-                )
-
-                && (
-                    !this.year ||
-                    String(item.year) === this.year
-                )
-
-                && (
-                    this.selectedMonths.length === 0 ||
-                    item.months.some(month =>
-                        this.selectedMonths.includes(Number(month))
-                    )
-                );
-        });
-    },
-
-    get count() {
-        return this.filtered.length;
-    },
-
-    directionLabel(direction) {
-        return {
-            naik: 'Naik',
-            turun: 'Turun',
-            tetap: 'Tetap'
-        }[direction] ?? direction;
-    },
-
-    directionArrow(direction) {
-        return {
-            naik: '↑',
-            turun: '↓',
-            tetap: '→'
-        }[direction] ?? '';
-    },
-
-    setRegion(value) {
-        this.region = value;
-        this.opened = null;
-    },
-
-    setCategory(value) {
-        this.category = value;
-        this.opened = null;
-    },
-
-    setYear(value) {
-        this.year = value;
-        this.opened = null;
-    },
-
-    toggleMonth(value) {
-        const month = Number(value);
-
-        if (this.selectedMonths.includes(month)) {
-            this.selectedMonths = this.selectedMonths.filter(
-                item => item !== month
-            );
-        } else {
-            this.selectedMonths = [
-                ...this.selectedMonths,
-                month
-            ].sort((a, b) => a - b);
-        }
-
-        this.opened = null;
-    },
-
-    selectAllMonths() {
-        this.selectedMonths = this.monthOptions.map(
-            option => option.value
-        );
-
-        this.opened = null;
-    },
-
-    clearMonths() {
-        this.selectedMonths = [];
-        this.opened = null;
-    },
-
-    toggleDetail(id) {
-        this.opened = this.opened === id
-            ? null
-            : id;
-    },
-
-    resetFilters() {
-        this.query = '';
-        this.region = '';
-        this.category = '';
-        this.year = '';
-        this.selectedMonths = [];
-        this.opened = null;
-    }
-
-}" data-phenomena="{{ json_encode([
-    'items' => $phenomena,
-    'regions' => $regions,
-    'categories' => $categories,
-    'years' => $years,
-    'months' => $months,
-    'defaultYear' => $defaultYear,
-], JSON_THROW_ON_ERROR) }}">
+<section class="si-page rs-page" x-data="adminIndex" data-admin-index="{{ json_encode([
+        'resource' => true,
+        'catalog' => $catalog,
+        'categories' => $categoryOptions,
+        'years' => $yearOptions,
+        'filters' => $initialFilters,
+    ], JSON_THROW_ON_ERROR) }}">
 
     <header class="si-heading">
 
         <div class="si-heading-content">
 
             <p class="si-kicker">
-
                 <span></span>
-
                 Statistik sosial / Sulawesi Barat
-
             </p>
 
-            <h1>Fenomena Sosial<span>.</span></h1>
+            <h1>Data &amp; Resources<span>.</span></h1>
 
             <p class="si-intro">
-
-                Telusuri kejadian dan konteks perubahan sosial
-                sebagai informasi pendukung analisis statistik.
-
+                Katalog sumber data, publikasi, metadata,
+                dan bahan rujukan statistik sosial.
             </p>
 
         </div>
@@ -255,18 +33,16 @@
         <div class="si-heading-summary">
 
             <div class="si-summary-icon">
-
-                <x-icon name="phenomenon" />
-
+                <x-icon name="folder" />
             </div>
 
             <div class="si-summary-content">
 
                 <strong x-text="String(count).padStart(2, '0')">
-                    00
+                    {{ str_pad(count($catalog), 2, '0', STR_PAD_LEFT) }}
                 </strong>
 
-                <span>Fenomena ditampilkan</span>
+                <span>Resource ditampilkan</span>
 
             </div>
 
@@ -274,359 +50,352 @@
 
     </header>
 
-    <div class="si-toolbar ph-toolbar">
+    <nav class="rs-tabs" aria-label="Kategori resource">
 
-        <label class="si-search">
+        <button type="button" class="rs-tab" x-bind:class="{ 'is-active': category === '' }"
+            x-bind:aria-pressed="category === ''" x-on:click="setCategory('')">
 
-            <x-icon name="search" />
-
-            <input type="search" x-model="query" x-on:input="opened = null"
-                placeholder="Cari fenomena, wilayah, atau kata kunci..." aria-label="Cari fenomena" autocomplete="off"
-                maxlength="255">
-
-        </label>
-
-        <div class="ph-filters">
-
-            <div class="ph-filter">
-
-                <x-stat-dropdown options="regionOptions" value="region" select="setRegion" label="Pilih wilayah"
-                    initial="Semua Wilayah" />
-
-            </div>
-
-            <div class="ph-filter">
-
-                <x-stat-dropdown options="categoryOptions" value="category" select="setCategory" label="Pilih kategori"
-                    initial="Semua Kategori" />
-
-            </div>
-
-            <div class="ph-filter ph-filter-year">
-
-                <x-stat-dropdown options="yearOptions" value="year" select="setYear" label="Pilih tahun"
-                    :initial="$defaultYear" :calendar="true" />
-
-            </div>
-
-            <div class="ph-filter ph-filter-month">
-
-                <div class="st-dropdown ph-month-dropdown" x-data="dropdown" x-id="['ph-month-menu']"
-                    x-bind:data-open="open ? 'true' : 'false'" x-on:click.outside="closeOptions()"
-                    x-on:focusout="if ($event.relatedTarget && !$el.contains($event.relatedTarget)) closeOptions()"
-                    x-on:keydown.escape.stop="if (open) closeOptions(true)">
-
-                    <button type="button" class="st-trigger" x-ref="trigger" aria-label="Pilih bulan"
-                        x-bind:aria-expanded="open.toString()" x-bind:aria-controls="$id('ph-month-menu')"
-                        x-on:click="toggleOptions()" x-on:keydown.arrow-down.prevent="showOptions()">
-
-                        <x-icon name="calendar" />
-
-                        <span class="st-value" x-text="monthLabel" x-bind:title="monthLabel">
-
-                            Semua Bulan
-
-                        </span>
-
-                        <x-icon name="chevron-down" class="st-chevron" />
-
-                    </button>
-
-                    <div class="st-menu ph-month-menu" x-ref="options" x-bind:id="$id('ph-month-menu')" x-show="open"
-                        x-cloak role="group" aria-label="Pilihan bulan">
-
-                        <div class="ph-month-heading">
-
-                            <strong>Pilih Bulan</strong>
-
-                            <button type="button" class="ph-month-reset" x-on:click="clearMonths()">
-
-                                Reset
-
-                            </button>
-
-                        </div>
-
-                        <div class="ph-month-actions">
-
-                            <button type="button" class="ph-month-all" x-on:click="selectAllMonths()">
-
-                                Pilih Semua
-
-                            </button>
-
-                        </div>
-
-                        <div class="ph-month-options">
-
-                            <template x-for="option in monthOptions" x-bind:key="option.value">
-
-                                <button type="button" class="ph-month-option"
-                                    x-bind:aria-pressed="selectedMonths.includes(option.value).toString()" x-bind:class="{
-                                        'is-selected': selectedMonths.includes(option.value)
-                                    }" x-on:click="toggleMonth(option.value)">
-
-                                    <span class="ph-month-check">
-
-                                        <x-icon name="check" />
-
-                                    </span>
-
-                                    <span x-text="option.label"></span>
-
-                                </button>
-
-                            </template>
-
-                        </div>
-
-                        <div class="ph-month-footer">
-
-                            <span x-text="selectedMonths.length
-                                ? `${selectedMonths.length} bulan dipilih`
-                                : 'Semua bulan ditampilkan'">
-                            </span>
-
-                            <button type="button" class="ph-month-done" x-on:click="closeOptions(true)">
-
-                                Selesai
-
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="ph-list-heading">
-
-        <div>
-
-            <h2>Daftar Fenomena</h2>
-
-            <p role="status" aria-live="polite">
-
-                <span x-text="count">0</span>
-
-                fenomena ditemukan
-
-            </p>
-
-        </div>
-
-        <button type="button" class="ph-reset" x-show="query || region || category || year || selectedMonths.length"
-            x-on:click="resetFilters()" x-cloak>
-
-            <x-icon name="refresh" />
-
-            Reset Filter
+            Semua Resources
 
         </button>
 
-    </div>
+        @foreach ($categories as $name => $config)
 
-    <div class="ph-list" x-cloak>
+        <button type="button" class="rs-tab" x-bind:class="{ 'is-active': category === @js($name) }"
+            x-bind:aria-pressed="category === @js($name)" x-on:click="setCategory(@js($name))">
 
-        <template x-for="item in filtered" x-bind:key="item.id">
+            {{ $name }}
 
-            <article class="ph-card" x-bind:class="{
-                    'is-open': opened === item.id
-                }">
+        </button>
 
-                <div class="ph-card-header">
+        @endforeach
 
-                    <div class="ph-card-meta">
+    </nav>
 
-                        <template x-for="categoryName in item.categories" x-bind:key="categoryName">
+    <section class="rs-panel">
 
-                            <span class="ph-topic" x-text="categoryName">
-                            </span>
+        <div class="rs-panel-heading">
 
-                        </template>
+            <div>
 
-                        <span class="ph-meta-divider"></span>
+                <h2>Katalog Sumber</h2>
 
-                        <span class="ph-period">
-
-                            <x-icon name="calendar" />
-
-                            <span x-text="item.period"></span>
-
-                        </span>
-
-                    </div>
-
-                    <span class="ph-region">
-
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                            aria-hidden="true">
-
-                            <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
-
-                            <circle cx="12" cy="10" r="2.5" />
-
-                        </svg>
-
-                        <span x-text="item.regions.join(', ')">
-                        </span>
-
-                    </span>
-
-                </div>
-
-                <h3 class="ph-title" x-text="item.title">
-                </h3>
-
-                <p class="ph-description" x-bind:class="{
-                        'is-expanded': opened === item.id
-                    }" x-text="item.description">
+                <p>
+                    Daftar sumber data dan referensi statistik sosial.
                 </p>
 
-                <div class="ph-detail" x-bind:id="'phenomenon-detail-' + item.id" x-show="opened === item.id" x-cloak>
+            </div>
 
-                    <div class="ph-related" x-show="item.relevances.length > 0">
+            <x-icon name="folder" />
 
-                        <h4>
-                            Relevansi terhadap Statistik
-                        </h4>
+        </div>
 
-                        <ul class="ph-related-list">
+        <div class="si-toolbar rs-toolbar">
 
-                            <template x-for="(relevance, index) in item.relevances" x-bind:key="index">
+            <label class="si-search">
 
-                                <li class="ph-related-item">
+                <x-icon name="search" />
 
-                                    <span class="ph-indicator-name" x-text="relevance.indicator_name">
+                <input type="search" x-model="query" placeholder="Cari resource atau sumber..."
+                    aria-label="Cari resource" autocomplete="off" maxlength="255">
+
+            </label>
+
+            <div class="rs-year-filter">
+
+                <x-stat-dropdown options="yearOptions" value="year" select="setYear" label="Pilih tahun"
+                    initial="Semua Tahun" :calendar="true" />
+
+            </div>
+
+        </div>
+
+        <div class="rs-table-scroll" tabindex="0" role="region" aria-label="Katalog resource">
+
+            <table class="rs-table">
+
+                <colgroup class="rs-table-columns">
+                    <col>
+                    <col>
+                    <col>
+                    <col>
+                </colgroup>
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">Nama Resource</th>
+
+                        <th scope="col">Kategori</th>
+
+                        <th scope="col">Tahun</th>
+
+                        <th scope="col" class="rs-center">Aksi</th>
+
+                    </tr>
+
+                </thead>
+
+                <template x-for="item in filtered" x-bind:key="item.id">
+
+                    <tbody>
+
+                        <tr class="rs-data-row" x-bind:data-color="item.color"
+                            x-bind:class="{ 'is-open': opened === item.id }">
+
+                            <td>
+
+                                <button type="button" class="rs-resource" x-on:click="toggleDetail(item.id)"
+                                    x-bind:aria-expanded="opened === item.id"
+                                    x-bind:aria-controls="'resource-detail-' + item.id">
+
+                                    <span class="rs-file-icon">
+
+                                        @foreach (
+                                        array_unique([
+                                        ...array_column($categories, 'icon'),
+                                        'folder',
+                                        ]) as $icon
+                                        )
+
+                                        <template x-if="item.icon === @js($icon)">
+
+                                            <x-icon :name="$icon" />
+
+                                        </template>
+
+                                        @endforeach
+
                                     </span>
 
-                                    <span class="ph-direction" x-bind:data-direction="relevance.direction">
+                                    <span class="rs-resource-copy">
 
-                                        <span class="ph-direction-arrow" aria-hidden="true"
-                                            x-text="directionArrow(relevance.direction)">
-                                        </span>
+                                        <strong x-text="item.name">
+                                        </strong>
 
-                                        <span class="ph-direction-label" x-text="directionLabel(relevance.direction)">
-                                        </span>
+                                        <small x-text="item.description">
+                                        </small>
 
                                     </span>
 
-                                </li>
+                                </button>
 
-                            </template>
+                            </td>
 
-                        </ul>
+                            <td>
 
-                    </div>
+                                <span class="rs-category" x-text="item.category">
+                                </span>
 
-                    <div class="ph-detail-section">
+                            </td>
 
-                        <h4>Sumber Informasi</h4>
+                            <td class="rs-nowrap" x-text="item.year">
+                            </td>
 
-                        <ul class="ph-source-list">
+                            <td>
 
-                            <template x-for="(source, index) in item.sources" x-bind:key="index">
+                                <div class="rs-actions">
 
-                                <li>
+                                    <a class="rs-visit" x-bind:href="item.url" target="_blank" rel="noopener noreferrer"
+                                        x-bind:aria-label="'Kunjungi ' + item.name + ' (tab baru)'">
 
-                                    <a class="ph-link" x-bind:href="source.url" target="_blank"
-                                        rel="noopener noreferrer">
+                                        Kunjungi
 
-                                        <span x-text="source.name">
-                                        </span>
-
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 
-                                            <path d="M14 4h6v6M20 4l-9 9" />
-
-                                            <path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" />
+                                            <path d="M7 17 17 7M7 7h10v10" />
 
                                         </svg>
 
                                     </a>
 
-                                </li>
+                                </div>
 
-                            </template>
+                            </td>
 
-                        </ul>
+                        </tr>
 
-                    </div>
+                        <tr class="rs-detail-row" x-bind:id="'resource-detail-' + item.id" x-show="opened === item.id"
+                            x-cloak>
 
-                </div>
+                            <td colspan="4">
 
-                <footer class="ph-card-footer">
+                                <div class="rs-detail">
 
-                    <span class="ph-source">
+                                    <div class="rs-detail-heading">
 
-                        <span x-text="item.sources.length">
-                        </span>
+                                        <h3>Informasi Resource</h3>
 
-                        sumber informasi
+                                        <button type="button" class="rs-detail-close" aria-label="Tutup detail"
+                                            x-on:click="opened = null">
 
-                    </span>
+                                            <x-icon name="close" />
 
-                    <button type="button" class="ph-detail-btn" x-on:click="toggleDetail(item.id)"
-                        x-bind:aria-expanded="opened === item.id" x-bind:aria-controls="'phenomenon-detail-' + item.id">
+                                        </button>
 
-                        <span x-text="
-                            opened === item.id
-                                ? 'Tutup Detail'
-                                : 'Lihat Detail'
-                        ">
-                        </span>
+                                    </div>
 
-                        <span class="ph-detail-arrow" x-bind:class="{
-                                'is-open': opened === item.id
-                            }">
+                                    <dl class="rs-detail-grid">
 
-                            <x-icon name="chevron-down" />
+                                        <div class="rs-detail-span">
 
-                        </span>
+                                            <dt>Nama Resource</dt>
 
-                    </button>
+                                            <dd x-text="item.name"></dd>
 
-                </footer>
+                                        </div>
 
-            </article>
+                                        <div>
 
-        </template>
+                                            <dt>Kategori</dt>
 
-    </div>
+                                            <dd x-text="item.category"></dd>
 
-    <div class="si-empty" x-show="count === 0" x-cloak>
+                                        </div>
 
-        <div class="si-empty-icon">
+                                        <div>
 
-            <x-icon name="search" />
+                                            <dt>Tahun</dt>
+
+                                            <dd x-text="item.year"></dd>
+
+                                        </div>
+
+                                        <div class="rs-detail-span">
+
+                                            <dt>Deskripsi</dt>
+
+                                            <dd class="rs-description" x-text="item.description">
+                                            </dd>
+
+                                        </div>
+
+                                        <div class="rs-detail-span">
+
+                                            <dt>Sumber Informasi</dt>
+
+                                            <dd>
+
+                                                <a class="rs-source-link" x-bind:href="item.url" target="_blank"
+                                                    rel="noopener noreferrer">
+
+                                                    <span x-text="item.source_name">
+                                                    </span>
+
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                        stroke-width="1.7" stroke-linecap="round"
+                                                        stroke-linejoin="round" aria-hidden="true">
+
+                                                        <path d="M7 17 17 7M7 7h10v10" />
+
+                                                    </svg>
+
+                                                </a>
+
+                                            </dd>
+
+                                        </div>
+
+                                    </dl>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </template>
+
+                <tbody x-show="count === 0" x-cloak>
+
+                    <tr>
+
+                        <td colspan="4">
+
+                            <div class="rs-empty">
+
+                                <x-icon name="folder" />
+
+                                <template x-if="catalog.length > 0">
+
+                                    <strong>
+                                        Resource tidak ditemukan
+                                    </strong>
+
+                                </template>
+
+                                <template x-if="catalog.length === 0">
+
+                                    <strong>
+                                        Belum ada resource
+                                    </strong>
+
+                                </template>
+
+                                <p x-show="catalog.length > 0">
+                                    Coba gunakan kata kunci atau filter lainnya.
+                                </p>
+
+                                <p x-show="catalog.length === 0">
+                                    Sumber data dan referensi statistik
+                                    belum tersedia.
+                                </p>
+
+                                <button type="button" class="rs-reset" x-show="hasFilters" x-on:click="resetFilters()">
+
+                                    Reset Filter
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
 
         </div>
 
-        <strong>Fenomena tidak ditemukan</strong>
+        <div class="rs-table-footer" x-cloak>
 
-        <p>
-            Coba gunakan kata kunci atau filter lainnya.
-        </p>
+            <span role="status" aria-live="polite">
 
-        <button type="button" x-on:click="resetFilters()">
+                Menampilkan
 
-            Hapus Filter
+                <strong x-text="count"></strong>
 
-        </button>
+                dari
 
-    </div>
+                <strong x-text="catalog.length"></strong>
+
+                resource
+
+            </span>
+
+            <button type="button" class="rs-reset" x-show="hasFilters" x-on:click="resetFilters()">
+
+                <x-icon name="refresh" />
+
+                Reset Filter
+
+            </button>
+
+        </div>
+
+    </section>
 
     <noscript>
 
         <p>
-            Aktifkan JavaScript untuk menggunakan fitur Fenomena.
+            Aktifkan JavaScript untuk menggunakan
+            pencarian dan filter resource.
         </p>
 
     </noscript>

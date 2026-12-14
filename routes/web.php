@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\CalendarController as AdminCalendarController;
 use App\Http\Controllers\Portal\CalendarController as PortalCalendarController;
 use App\Http\Controllers\Admin\PhenomenonController as AdminPhenomenonController;
 use App\Http\Controllers\Portal\PhenomenonController as PortalPhenomenonController;
+use App\Http\Controllers\Admin\ResourceController as AdminResourceController;
+use App\Http\Controllers\Portal\ResourceController as PortalResourceController;
 use Illuminate\Support\Facades\Route;
 
 // Portal
@@ -28,7 +30,7 @@ Route::get('/kalender', [PortalCalendarController::class, 'index'])
     ->name('kalender');
 Route::get('/fenomena', [PortalPhenomenonController::class, 'index'])
     ->name('fenomena');
-Route::view('/resources', 'pages.portal.resources')
+Route::get('/resources', [PortalResourceController::class, 'index'])
     ->name('resources');
 
 // Authentication
@@ -162,6 +164,24 @@ Route::prefix('admin')
 
                 Route::prefix('{phenomenon}')
                     ->where(['phenomenon' => '[0-9]+'])
+                    ->group(function () {
+                        Route::get('/', 'show')->name('show');
+                        Route::patch('/', 'update')->name('update');
+                        Route::delete('/', 'destroy')->name('destroy');
+                    });
+            });
+
+
+        Route::prefix('resources')
+            ->name('resources.')
+            ->controller(AdminResourceController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+
+                Route::prefix('{resource}')
+                    ->where(['resource' => '[0-9]+'])
                     ->group(function () {
                         Route::get('/', 'show')->name('show');
                         Route::patch('/', 'update')->name('update');
