@@ -108,6 +108,7 @@ export default function adminIndex() {
 
         calendar: false,
         phenomenon: false,
+        resource: false,
 
         query: "",
         region: "",
@@ -116,6 +117,8 @@ export default function adminIndex() {
         year: "",
         month: "",
         selectedMonths: [],
+
+        opened: null,
 
         page: 1,
         perPage: 20,
@@ -127,6 +130,7 @@ export default function adminIndex() {
 
             this.calendar = data.calendar === true;
             this.phenomenon = data.phenomenon === true;
+            this.resource = data.resource === true;
 
             this.regionOptions = data.regions ?? [];
             this.categoryOptions = data.categories ?? [];
@@ -172,6 +176,7 @@ export default function adminIndex() {
 
             this.$watch("query", () => {
                 this.page = 1;
+                this.opened = null;
             });
         },
 
@@ -268,6 +273,26 @@ export default function adminIndex() {
             );
         },
 
+        matchesResource(item) {
+            const text = [
+                item.name,
+                item.description,
+                item.category,
+                item.source_name,
+                item.year,
+                item.url,
+            ].join(" ");
+
+            const matchesQuery = this.matches(text);
+
+            const matchesCategory =
+                !this.category || item.category === this.category;
+
+            const matchesYear = !this.year || String(item.year) === this.year;
+
+            return matchesQuery && matchesCategory && matchesYear;
+        },
+
         get filtered() {
             const periodRange =
                 this.calendar && this.year
@@ -281,6 +306,10 @@ export default function adminIndex() {
                 : null;
 
             return this.catalog.filter((item) => {
+                if (this.resource) {
+                    return this.matchesResource(item);
+                }
+
                 if (this.phenomenon) {
                     return this.matchesPhenomenon(item);
                 }
@@ -355,6 +384,7 @@ export default function adminIndex() {
             this.category = this.resolveOption(this.categoryOptions, value);
 
             this.page = 1;
+            this.opened = null;
         },
 
         setStatus(value) {
@@ -371,6 +401,7 @@ export default function adminIndex() {
             }
 
             this.page = 1;
+            this.opened = null;
         },
 
         setMonth(value) {
@@ -412,6 +443,10 @@ export default function adminIndex() {
             this.page = 1;
         },
 
+        toggleDetail(id) {
+            this.opened = this.opened === id ? null : id;
+        },
+
         resetFilters() {
             this.query = "";
             this.region = "";
@@ -421,11 +456,14 @@ export default function adminIndex() {
             this.month = "";
             this.selectedMonths = [];
 
+            this.opened = null;
             this.page = 1;
         },
 
         setPage(value) {
             this.page = Math.max(1, Math.min(Number(value), this.totalPages));
+
+            this.opened = null;
         },
     };
 }

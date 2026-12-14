@@ -4,211 +4,12 @@
 
 @section('content')
 
-@php
-$categories = [
-'Publikasi' => [
-'icon' => 'phenomenon',
-'color' => 'blue',
-],
-'Dataset' => [
-'icon' => 'table',
-'color' => 'green',
-],
-'Metadata' => [
-'icon' => 'phenomenon',
-'color' => 'purple',
-],
-'Dokumen' => [
-'icon' => 'folder',
-'color' => 'amber',
-],
-];
-
-$resources = [
-[
-'id' => 1,
-'title' => 'Statistik Kesejahteraan Rakyat',
-'category' => 'Publikasi',
-'year' => 2026,
-'description' => 'Ringkasan kondisi sosial dan kesejahteraan masyarakat Sulawesi Barat.',
-'url' => 'https://example.com',
-],
-[
-'id' => 2,
-'title' => 'Keadaan Angkatan Kerja',
-'category' => 'Publikasi',
-'year' => 2026,
-'description' => 'Informasi mengenai angkatan kerja, pengangguran, dan karakteristik penduduk bekerja.',
-'url' => 'https://example.com',
-],
-[
-'id' => 3,
-'title' => 'Data Kemiskinan Kabupaten',
-'category' => 'Dataset',
-'year' => 2026,
-'description' => 'Data persentase penduduk miskin menurut kabupaten di Sulawesi Barat.',
-'url' => 'https://example.com',
-],
-[
-'id' => 4,
-'title' => 'Metadata Indikator Sosial',
-'category' => 'Metadata',
-'year' => 2026,
-'description' => 'Informasi konsep, definisi, satuan, dan metode penghitungan indikator statistik sosial.',
-'url' => 'https://example.com',
-],
-[
-'id' => 5,
-'title' => 'Dataset Indeks Pembangunan Manusia',
-'category' => 'Dataset',
-'year' => 2026,
-'description' => 'Data Indeks Pembangunan Manusia menurut kabupaten di Sulawesi Barat.',
-'url' => 'https://example.com',
-],
-[
-'id' => 6,
-'title' => 'Pedoman Analisis Statistik Sosial',
-'category' => 'Dokumen',
-'year' => 2026,
-'description' => 'Panduan membaca, membandingkan, dan menginterpretasikan indikator statistik sosial.',
-'url' => 'https://example.com',
-],
-[
-'id' => 7,
-'title' => 'Konsep dan Definisi Statistik Sosial',
-'category' => 'Metadata',
-'year' => 2026,
-'description' => 'Kumpulan konsep, definisi, dan istilah yang digunakan dalam statistik sosial.',
-'url' => 'https://example.com',
-],
-[
-'id' => 8,
-'title' => 'Profil Kesehatan Masyarakat',
-'category' => 'Publikasi',
-'year' => 2025,
-'description' => 'Ringkasan kondisi kesehatan masyarakat dan akses pelayanan kesehatan.',
-'url' => 'https://example.com',
-],
-];
-
-$years = collect($resources)
-->pluck('year')
-->unique()
-->sortDesc()
-->values()
-->all();
-
-$sources = [
-[
-'name' => 'Badan Pusat Statistik',
-'description' => 'Publikasi dan data statistik resmi',
-'type' => 'API / Publikasi',
-'icon' => 'phenomenon',
-],
-[
-'name' => 'Google Sheets',
-'description' => 'Sumber data dan tabel kerja',
-'type' => 'Dataset',
-'icon' => 'table',
-],
-[
-'name' => 'Dokumen Statistik',
-'description' => 'Pedoman, metadata, dan bahan rujukan',
-'type' => 'Dokumen',
-'icon' => 'folder',
-],
-];
-@endphp
-
-<section class="si-page rs-page" x-data="{
-        items: [],
-        years: [],
-
-        query: '',
-        category: '',
-        year: '',
-
-        opened: null,
-
-        init() {
-            const data = JSON.parse(this.$el.dataset.resources);
-
-            this.items = data.items;
-            this.years = data.years;
-        },
-
-        get yearOptions() {
-            return [
-                {
-                    value: '',
-                    label: 'Semua Tahun'
-                },
-                ...this.years.map(year => ({
-                    value: String(year),
-                    label: String(year)
-                }))
-            ];
-        },
-
-        get filtered() {
-            const words = this.query
-                .toLocaleLowerCase('id-ID')
-                .trim()
-                .split(/\s+/);
-
-            return this.items.filter(item => {
-                const text = [
-                    item.title,
-                    item.category,
-                    item.description,
-                    item.year
-                ].join(' ').toLocaleLowerCase('id-ID');
-
-                return words.every(word => text.includes(word))
-                    && (!this.category || item.category === this.category)
-                    && (!this.year || String(item.year) === this.year);
-            });
-        },
-
-        get visibleIds() {
-            return this.filtered.map(item => item.id);
-        },
-
-        get count() {
-            return this.filtered.length;
-        },
-
-        get hasFilters() {
-            return Boolean(
-                this.query.trim()
-                || this.category
-                || this.year
-            );
-        },
-
-        setCategory(value) {
-            this.category = value;
-            this.opened = null;
-        },
-
-        setYear(value) {
-            this.year = value;
-            this.opened = null;
-        },
-
-        toggleDetail(id) {
-            this.opened = this.opened === id ? null : id;
-        },
-
-        resetFilters() {
-            this.query = '';
-            this.category = '';
-            this.year = '';
-            this.opened = null;
-        }
-    }" data-resources="{{ json_encode([
-        'items' => $resources,
-        'years' => $years,
+<section class="si-page rs-page" x-data="adminIndex" data-admin-index="{{ json_encode([
+        'resource' => true,
+        'catalog' => $catalog,
+        'categories' => $categoryOptions,
+        'years' => $yearOptions,
+        'filters' => $initialFilters,
     ], JSON_THROW_ON_ERROR) }}">
 
     <header class="si-heading">
@@ -238,7 +39,7 @@ $sources = [
             <div class="si-summary-content">
 
                 <strong x-text="String(count).padStart(2, '0')">
-                    {{ str_pad(count($resources), 2, '0', STR_PAD_LEFT) }}
+                    {{ str_pad(count($catalog), 2, '0', STR_PAD_LEFT) }}
                 </strong>
 
                 <span>Resource ditampilkan</span>
@@ -295,7 +96,7 @@ $sources = [
 
                 <x-icon name="search" />
 
-                <input type="search" x-model="query" x-on:input="opened = null" placeholder="Cari resource..."
+                <input type="search" x-model="query" placeholder="Cari resource atau sumber..."
                     aria-label="Cari resource" autocomplete="off" maxlength="255">
 
             </label>
@@ -309,15 +110,15 @@ $sources = [
 
         </div>
 
-        <div class="rs-table-scroll">
+        <div class="rs-table-scroll" tabindex="0" role="region" aria-label="Katalog resource">
 
             <table class="rs-table">
 
-                <colgroup>
-                    <col style="width: 52%">
-                    <col style="width: 18%">
-                    <col style="width: 14%">
-                    <col style="width: 16%">
+                <colgroup class="rs-table-columns">
+                    <col>
+                    <col>
+                    <col>
+                    <col>
                 </colgroup>
 
                 <thead>
@@ -328,7 +129,7 @@ $sources = [
 
                         <th scope="col">Kategori</th>
 
-                        <th scope="col">Periode</th>
+                        <th scope="col">Tahun</th>
 
                         <th scope="col" class="rs-center">Aksi</th>
 
@@ -336,156 +137,182 @@ $sources = [
 
                 </thead>
 
-                <tbody x-cloak>
+                <template x-for="item in filtered" x-bind:key="item.id">
 
-                    @foreach ($resources as $item)
+                    <tbody>
 
-                    @php
-                    $config = $categories[$item['category']];
-                    @endphp
+                        <tr class="rs-data-row" x-bind:data-color="item.color"
+                            x-bind:class="{ 'is-open': opened === item.id }">
 
-                    <tr class="rs-data-row" data-color="{{ $config['color'] }}"
-                        x-show="visibleIds.includes({{ $item['id'] }})" x-bind:class="{
-                            'is-open': opened === {{ $item['id'] }}
-                        }">
+                            <td>
 
-                        <td>
+                                <button type="button" class="rs-resource" x-on:click="toggleDetail(item.id)"
+                                    x-bind:aria-expanded="opened === item.id"
+                                    x-bind:aria-controls="'resource-detail-' + item.id">
 
-                            <button type="button" class="rs-resource" x-on:click="toggleDetail({{ $item['id'] }})"
-                                x-bind:aria-expanded="opened === {{ $item['id'] }}"
-                                aria-controls="resource-detail-{{ $item['id'] }}">
+                                    <span class="rs-file-icon">
 
-                                <span class="rs-file-icon">
+                                        @foreach (
+                                        array_unique([
+                                        ...array_column($categories, 'icon'),
+                                        'folder',
+                                        ]) as $icon
+                                        )
 
-                                    <x-icon :name="$config['icon']" />
+                                        <template x-if="item.icon === @js($icon)">
 
+                                            <x-icon :name="$icon" />
+
+                                        </template>
+
+                                        @endforeach
+
+                                    </span>
+
+                                    <span class="rs-resource-copy">
+
+                                        <strong x-text="item.name">
+                                        </strong>
+
+                                        <small x-text="item.description">
+                                        </small>
+
+                                    </span>
+
+                                </button>
+
+                            </td>
+
+                            <td>
+
+                                <span class="rs-category" x-text="item.category">
                                 </span>
 
-                                <span class="rs-resource-copy">
+                            </td>
 
-                                    <strong>{{ $item['title'] }}</strong>
+                            <td class="rs-nowrap" x-text="item.year">
+                            </td>
 
-                                    <small>{{ $item['description'] }}</small>
+                            <td>
 
-                                </span>
+                                <div class="rs-actions">
 
-                            </button>
+                                    <a class="rs-visit" x-bind:href="item.url" target="_blank" rel="noopener noreferrer"
+                                        x-bind:aria-label="'Kunjungi ' + item.name + ' (tab baru)'">
 
-                        </td>
+                                        Kunjungi
 
-                        <td>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 
-                            <span class="rs-category">
-                                {{ $item['category'] }}
-                            </span>
+                                            <path d="M7 17 17 7M7 7h10v10" />
 
-                        </td>
+                                        </svg>
 
-                        <td class="rs-nowrap">
-
-                            {{ $item['year'] }}
-
-                        </td>
-
-                        <td>
-
-                            <div class="rs-actions">
-
-                                <a class="rs-visit" href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer"
-                                    aria-label="Kunjungi {{ $item['title'] }} (tab baru)">
-
-                                    Kunjungi
-
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-
-                                        <path d="M7 17 17 7M7 7h10v10" />
-
-                                    </svg>
-
-                                </a>
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-                    <tr class="rs-detail-row" id="resource-detail-{{ $item['id'] }}" x-show="
-                            opened === {{ $item['id'] }}
-                            && visibleIds.includes({{ $item['id'] }})
-                        " x-cloak>
-
-                        <td colspan="4">
-
-                            <div class="rs-detail">
-
-                                <div class="rs-detail-heading">
-
-                                    <h3>Informasi Resource</h3>
-
-                                    <button type="button" class="rs-detail-close" aria-label="Tutup detail"
-                                        x-on:click="opened = null">
-
-                                        <x-icon name="close" />
-
-                                    </button>
+                                    </a>
 
                                 </div>
 
-                                <dl class="rs-detail-grid">
+                            </td>
 
-                                    <div class="rs-detail-span">
+                        </tr>
 
-                                        <dt>Nama Resource</dt>
+                        <tr class="rs-detail-row" x-bind:id="'resource-detail-' + item.id" x-show="opened === item.id"
+                            x-cloak>
 
-                                        <dd>{{ $item['title'] }}</dd>
+                            <td colspan="4">
 
-                                    </div>
+                                <div class="rs-detail">
 
-                                    <div>
+                                    <div class="rs-detail-heading">
 
-                                        <dt>Kategori</dt>
+                                        <h3>Informasi Resource</h3>
 
-                                        <dd>{{ $item['category'] }}</dd>
+                                        <button type="button" class="rs-detail-close" aria-label="Tutup detail"
+                                            x-on:click="opened = null">
 
-                                    </div>
+                                            <x-icon name="close" />
 
-                                    <div>
-
-                                        <dt>Periode</dt>
-
-                                        <dd>{{ $item['year'] }}</dd>
+                                        </button>
 
                                     </div>
 
-                                    <div class="rs-detail-span">
+                                    <dl class="rs-detail-grid">
 
-                                        <dt>Deskripsi</dt>
+                                        <div class="rs-detail-span">
 
-                                        <dd>{{ $item['description'] }}</dd>
+                                            <dt>Nama Resource</dt>
 
-                                    </div>
+                                            <dd x-text="item.name"></dd>
 
-                                    <div class="rs-detail-span">
+                                        </div>
 
-                                        <dt>Sumber</dt>
+                                        <div>
 
-                                        <dd>Data simulasi SINTESA</dd>
+                                            <dt>Kategori</dt>
 
-                                    </div>
+                                            <dd x-text="item.category"></dd>
 
-                                </dl>
+                                        </div>
 
-                            </div>
+                                        <div>
 
-                        </td>
+                                            <dt>Tahun</dt>
 
-                    </tr>
+                                            <dd x-text="item.year"></dd>
 
-                    @endforeach
+                                        </div>
 
-                    <tr x-show="count === 0">
+                                        <div class="rs-detail-span">
+
+                                            <dt>Deskripsi</dt>
+
+                                            <dd class="rs-description" x-text="item.description">
+                                            </dd>
+
+                                        </div>
+
+                                        <div class="rs-detail-span">
+
+                                            <dt>Sumber Informasi</dt>
+
+                                            <dd>
+
+                                                <a class="rs-source-link" x-bind:href="item.url" target="_blank"
+                                                    rel="noopener noreferrer">
+
+                                                    <span x-text="item.source_name">
+                                                    </span>
+
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                        stroke-width="1.7" stroke-linecap="round"
+                                                        stroke-linejoin="round" aria-hidden="true">
+
+                                                        <path d="M7 17 17 7M7 7h10v10" />
+
+                                                    </svg>
+
+                                                </a>
+
+                                            </dd>
+
+                                        </div>
+
+                                    </dl>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </template>
+
+                <tbody x-show="count === 0" x-cloak>
+
+                    <tr>
 
                         <td colspan="4">
 
@@ -493,15 +320,32 @@ $sources = [
 
                                 <x-icon name="folder" />
 
-                                <strong>
-                                    Resource tidak ditemukan
-                                </strong>
+                                <template x-if="catalog.length > 0">
 
-                                <p>
+                                    <strong>
+                                        Resource tidak ditemukan
+                                    </strong>
+
+                                </template>
+
+                                <template x-if="catalog.length === 0">
+
+                                    <strong>
+                                        Belum ada resource
+                                    </strong>
+
+                                </template>
+
+                                <p x-show="catalog.length > 0">
                                     Coba gunakan kata kunci atau filter lainnya.
                                 </p>
 
-                                <button type="button" class="rs-reset" x-on:click="resetFilters()">
+                                <p x-show="catalog.length === 0">
+                                    Sumber data dan referensi statistik
+                                    belum tersedia.
+                                </p>
+
+                                <button type="button" class="rs-reset" x-show="hasFilters" x-on:click="resetFilters()">
 
                                     Reset Filter
 
@@ -529,7 +373,7 @@ $sources = [
 
                 dari
 
-                <strong x-text="items.length"></strong>
+                <strong x-text="catalog.length"></strong>
 
                 resource
 
@@ -547,103 +391,6 @@ $sources = [
 
     </section>
 
-    <div class="rs-support-grid">
-
-        <section class="rs-panel">
-
-            <div class="rs-panel-heading">
-
-                <div>
-
-                    <h2>Sumber Data</h2>
-
-                    <p>
-                        Sumber yang dapat diintegrasikan ke SINTESA.
-                    </p>
-
-                </div>
-
-                <x-icon name="folder" />
-
-            </div>
-
-            <div class="rs-source-list">
-
-                @foreach ($sources as $source)
-
-                <div class="rs-source-item">
-
-                    <span class="rs-source-icon">
-
-                        <x-icon :name="$source['icon']" />
-
-                    </span>
-
-                    <div class="rs-source-copy">
-
-                        <strong>{{ $source['name'] }}</strong>
-
-                        <small>{{ $source['description'] }}</small>
-
-                    </div>
-
-                    <span class="rs-source-type">
-
-                        {{ $source['type'] }}
-
-                    </span>
-
-                </div>
-
-                @endforeach
-
-            </div>
-
-        </section>
-
-        <section class="rs-panel">
-
-            <div class="rs-panel-heading">
-
-                <div>
-
-                    <h2>Catatan Penggunaan</h2>
-
-                    <p>
-                        Informasi pendukung pemanfaatan data.
-                    </p>
-
-                </div>
-
-                <x-icon name="phenomenon" />
-
-            </div>
-
-            <div class="rs-note">
-
-                <p>
-                    Perhatikan periode, cakupan wilayah,
-                    sumber data, satuan, serta metodologi
-                    sebelum menggunakan resource dalam
-                    analisis statistik.
-                </p>
-
-                <div class="rs-note-divider"></div>
-
-                <strong>Informasi Simulasi</strong>
-
-                <p>
-                    Seluruh resource pada halaman ini
-                    merupakan data dummy untuk pengujian
-                    SINTESA, bukan informasi resmi BPS.
-                </p>
-
-            </div>
-
-        </section>
-
-    </div>
-
     <noscript>
 
         <p>
@@ -656,792 +403,3 @@ $sources = [
 </section>
 
 @endsection
-
-@push('styles')
-
-<style>
-    .rs-page {
-        display: grid;
-        gap: 14px;
-
-        min-width: 0;
-    }
-
-    .rs-page .si-heading {
-        margin-bottom: 0;
-    }
-
-    .rs-tabs {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-
-        gap: 8px;
-
-        min-width: 0;
-    }
-
-    .rs-tab {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-
-        min-height: 35px;
-
-        padding: 7px 16px;
-
-        background: #fff;
-
-        border: 1px solid var(--si-line);
-        border-radius: 20px;
-
-        color: var(--si-muted);
-
-        font-size: 12px;
-        font-weight: 500;
-
-        white-space: nowrap;
-
-        cursor: pointer;
-
-        transition:
-            background 0.15s ease,
-            border-color 0.15s ease,
-            color 0.15s ease;
-    }
-
-    .rs-tab:hover {
-        background: #edf4f4;
-
-        border-color: var(--si-teal);
-
-        color: var(--si-blue);
-    }
-
-    .rs-tab.is-active {
-        background: var(--si-blue);
-
-        border-color: var(--si-blue);
-
-        color: #fff;
-    }
-
-    .rs-panel {
-        min-width: 0;
-
-        padding: 18px;
-
-        background: #fff;
-
-        border: 1px solid var(--si-line);
-        border-radius: 12px;
-    }
-
-    .rs-panel-heading {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-
-        gap: 12px;
-
-        margin-bottom: 16px;
-    }
-
-    .rs-panel-heading h2 {
-        margin: 0;
-
-        color: var(--si-navy);
-
-        font-size: 16px;
-        font-weight: 700;
-    }
-
-    .rs-panel-heading p {
-        margin: 5px 0 0;
-
-        color: var(--si-muted);
-
-        font-size: 11px;
-
-        line-height: 1.6;
-    }
-
-    .rs-panel-heading>svg {
-        flex-shrink: 0;
-
-        width: 20px;
-        height: 20px;
-
-        color: var(--si-teal);
-    }
-
-    .rs-toolbar {
-        gap: 10px;
-
-        padding: 0;
-        margin-bottom: 16px;
-
-        background: transparent;
-
-        border: 0;
-        border-radius: 0;
-    }
-
-    .rs-toolbar .si-search {
-        flex: 1 1 auto;
-
-        height: 40px;
-    }
-
-    .rs-year-filter {
-        flex: 0 0 170px;
-
-        min-width: 0;
-    }
-
-    .rs-year-filter .st-trigger {
-        min-height: 40px;
-    }
-
-    .rs-table-scroll {
-        min-width: 0;
-
-        overflow-x: auto;
-
-        scrollbar-width: thin;
-        scrollbar-color: #cbd9de transparent;
-    }
-
-    .rs-table {
-        width: 100%;
-        min-width: 640px;
-
-        border-collapse: collapse;
-
-        table-layout: fixed;
-
-        text-align: left;
-    }
-
-    .rs-table thead {
-        background: #f5f8f8;
-    }
-
-    .rs-table th {
-        padding: 11px 12px;
-
-        border-bottom: 1px solid #dce5e7;
-
-        color: var(--si-muted);
-
-        font-size: 10px;
-        font-weight: 700;
-
-        letter-spacing: 0.3px;
-
-        text-transform: uppercase;
-        white-space: nowrap;
-    }
-
-    .rs-table th:first-child {
-        border-top-left-radius: 6px;
-    }
-
-    .rs-table th:last-child {
-        border-top-right-radius: 6px;
-    }
-
-    .rs-table td {
-        padding: 12px;
-
-        border-bottom: 1px solid #edf1f2;
-
-        color: var(--si-muted);
-
-        font-size: 12px;
-
-        vertical-align: middle;
-    }
-
-    .rs-data-row {
-        transition: background 0.15s ease;
-    }
-
-    .rs-data-row:hover {
-        background: #f7fafa;
-    }
-
-    .rs-data-row.is-open {
-        background: #edf4f4;
-    }
-
-    .rs-resource {
-        display: flex;
-        align-items: center;
-
-        gap: 11px;
-
-        width: 100%;
-        min-width: 0;
-
-        padding: 0;
-
-        background: transparent;
-
-        border: 0;
-
-        color: var(--si-navy);
-
-        text-align: left;
-
-        cursor: pointer;
-    }
-
-    .rs-file-icon {
-        display: grid;
-        place-items: center;
-
-        flex: 0 0 34px;
-
-        width: 34px;
-        height: 34px;
-
-        background: var(--rs-soft, #edf4f4);
-
-        border-radius: 7px;
-
-        color: var(--rs-color, var(--si-blue));
-    }
-
-    .rs-file-icon svg {
-        width: 19px;
-        height: 19px;
-    }
-
-    .rs-resource-copy {
-        display: grid;
-
-        flex: 1;
-
-        gap: 3px;
-
-        min-width: 0;
-    }
-
-    .rs-resource-copy strong {
-        color: var(--si-navy);
-
-        font-size: 12px;
-        font-weight: 650;
-
-        line-height: 1.5;
-
-        overflow-wrap: anywhere;
-    }
-
-    .rs-resource:hover strong {
-        color: var(--si-blue);
-    }
-
-    .rs-resource-copy small {
-        overflow: hidden;
-
-        color: var(--si-muted);
-
-        font-size: 10px;
-
-        line-height: 1.5;
-
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .rs-page [data-color="blue"] {
-        --rs-color: #28568b;
-        --rs-soft: #e4eef7;
-    }
-
-    .rs-page [data-color="green"] {
-        --rs-color: #286044;
-        --rs-soft: #e0efe6;
-    }
-
-    .rs-page [data-color="purple"] {
-        --rs-color: #63428b;
-        --rs-soft: #eae2f5;
-    }
-
-    .rs-page [data-color="amber"] {
-        --rs-color: #80550b;
-        --rs-soft: #f8eccd;
-    }
-
-    .rs-category {
-        display: inline-flex;
-        align-items: center;
-
-        padding: 4px 9px;
-
-        background: var(--rs-soft);
-
-        border-radius: 5px;
-
-        color: var(--rs-color);
-
-        font-size: 10px;
-        font-weight: 600;
-
-        white-space: nowrap;
-    }
-
-    .rs-center {
-        text-align: center;
-    }
-
-    .rs-nowrap {
-        white-space: nowrap;
-    }
-
-    .rs-actions {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .rs-visit {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-
-        gap: 6px;
-
-        min-height: 32px;
-
-        padding: 6px 11px;
-
-        background: #fff;
-
-        border: 1px solid #cbd9de;
-        border-radius: 6px;
-
-        color: var(--si-blue);
-
-        font-size: 11px;
-        font-weight: 600;
-
-        text-decoration: none;
-        white-space: nowrap;
-
-        transition:
-            background 0.15s ease,
-            border-color 0.15s ease,
-            color 0.15s ease;
-    }
-
-    .rs-visit svg {
-        flex-shrink: 0;
-
-        width: 13px;
-        height: 13px;
-    }
-
-    .rs-visit:hover {
-        background: var(--si-blue);
-
-        border-color: var(--si-blue);
-
-        color: #fff;
-    }
-
-    .rs-detail-row>td {
-        padding: 0 12px 12px;
-
-        background: #edf4f4;
-    }
-
-    .rs-detail {
-        display: grid;
-
-        gap: 14px;
-
-        min-width: 0;
-
-        padding: 16px;
-
-        background: #fff;
-
-        border: 1px solid var(--si-line);
-        border-radius: 8px;
-    }
-
-    .rs-detail-heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-
-        gap: 10px;
-    }
-
-    .rs-detail-heading h3 {
-        margin: 0;
-
-        color: var(--si-blue);
-
-        font-size: 13px;
-        font-weight: 700;
-    }
-
-    .rs-detail-close {
-        display: grid;
-        place-items: center;
-
-        flex-shrink: 0;
-
-        width: 28px;
-        height: 28px;
-
-        background: #fff;
-
-        border: 1px solid var(--si-line);
-        border-radius: 6px;
-
-        color: var(--si-blue);
-
-        cursor: pointer;
-    }
-
-    .rs-detail-close:hover {
-        background: #edf4f4;
-
-        border-color: var(--si-teal);
-    }
-
-    .rs-detail-close svg {
-        width: 14px;
-        height: 14px;
-    }
-
-    .rs-detail-grid {
-        display: grid;
-
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-
-        gap: 14px;
-
-        margin: 0;
-    }
-
-    .rs-detail-grid>div {
-        min-width: 0;
-    }
-
-    .rs-detail-grid dt {
-        color: var(--si-muted);
-
-        font-size: 11px;
-        font-weight: 500;
-    }
-
-    .rs-detail-grid dd {
-        margin: 5px 0 0;
-
-        color: var(--si-navy);
-
-        font-size: 12px;
-        font-weight: 500;
-
-        line-height: 1.6;
-
-        overflow-wrap: anywhere;
-    }
-
-    .rs-detail-span {
-        grid-column: 1 / -1;
-    }
-
-    .rs-table-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-
-        gap: 10px;
-
-        padding-top: 14px;
-
-        color: var(--si-muted);
-
-        font-size: 11px;
-    }
-
-    .rs-table-footer strong {
-        color: var(--si-blue);
-
-        font-weight: 650;
-    }
-
-    .rs-reset {
-        display: inline-flex;
-        align-items: center;
-
-        gap: 6px;
-
-        padding: 6px 10px;
-
-        background: #fff;
-
-        border: 1px solid var(--si-line);
-        border-radius: 6px;
-
-        color: var(--si-blue);
-
-        font-size: 11px;
-        font-weight: 600;
-
-        cursor: pointer;
-    }
-
-    .rs-reset:hover {
-        background: #edf4f4;
-
-        border-color: var(--si-teal);
-    }
-
-    .rs-reset svg {
-        width: 13px;
-        height: 13px;
-    }
-
-    .rs-empty {
-        display: grid;
-        justify-items: center;
-
-        gap: 8px;
-
-        padding: 35px 15px;
-
-        text-align: center;
-    }
-
-    .rs-empty>svg {
-        width: 32px;
-        height: 32px;
-
-        color: var(--si-teal);
-    }
-
-    .rs-empty strong {
-        color: var(--si-navy);
-
-        font-size: 13px;
-        font-weight: 650;
-    }
-
-    .rs-empty p {
-        margin: 0;
-
-        color: var(--si-muted);
-
-        font-size: 12px;
-    }
-
-    .rs-support-grid {
-        display: grid;
-
-        grid-template-columns:
-            minmax(0, 1.5fr) minmax(0, 1fr);
-
-        gap: 14px;
-    }
-
-    .rs-source-list {
-        display: grid;
-    }
-
-    .rs-source-item {
-        display: flex;
-        align-items: center;
-
-        gap: 10px;
-
-        min-width: 0;
-
-        padding: 10px 0;
-
-        border-bottom: 1px solid #edf1f2;
-    }
-
-    .rs-source-item:first-child {
-        padding-top: 0;
-    }
-
-    .rs-source-item:last-child {
-        padding-bottom: 0;
-
-        border-bottom: 0;
-    }
-
-    .rs-source-icon {
-        display: grid;
-        place-items: center;
-
-        flex: 0 0 32px;
-
-        width: 32px;
-        height: 32px;
-
-        background: #edf4f4;
-
-        border-radius: 7px;
-
-        color: var(--si-blue);
-    }
-
-    .rs-source-icon svg {
-        width: 17px;
-        height: 17px;
-    }
-
-    .rs-source-copy {
-        display: grid;
-
-        flex: 1;
-
-        gap: 3px;
-
-        min-width: 0;
-    }
-
-    .rs-source-copy strong {
-        color: var(--si-navy);
-
-        font-size: 12px;
-        font-weight: 650;
-    }
-
-    .rs-source-copy small {
-        color: var(--si-muted);
-
-        font-size: 10px;
-
-        line-height: 1.5;
-    }
-
-    .rs-source-type {
-        color: var(--si-muted);
-
-        font-size: 10px;
-
-        white-space: nowrap;
-    }
-
-    .rs-note {
-        display: grid;
-
-        gap: 8px;
-    }
-
-    .rs-note p {
-        margin: 0;
-
-        color: var(--si-muted);
-
-        font-size: 12px;
-
-        line-height: 1.8;
-    }
-
-    .rs-note strong {
-        color: var(--si-blue);
-
-        font-size: 12px;
-        font-weight: 650;
-    }
-
-    .rs-note-divider {
-        height: 1px;
-
-        margin: 5px 0;
-
-        background: var(--si-line);
-    }
-
-    .rs-page button:focus-visible,
-    .rs-page a:focus-visible {
-        outline: 2px solid var(--si-teal);
-        outline-offset: 2px;
-    }
-
-    @media (max-width: 900px) {
-        .rs-support-grid {
-            grid-template-columns: minmax(0, 1fr);
-        }
-    }
-
-    @media (max-width: 640px) {
-        .rs-page {
-            gap: 10px;
-        }
-
-        .rs-panel {
-            padding: 12px;
-        }
-
-        .rs-tabs {
-            flex-wrap: nowrap;
-
-            gap: 6px;
-
-            padding-bottom: 3px;
-
-            overflow-x: auto;
-
-            scrollbar-width: thin;
-        }
-
-        .rs-tab {
-            flex-shrink: 0;
-
-            min-height: 32px;
-
-            padding: 6px 12px;
-
-            font-size: 11px;
-        }
-
-        .rs-panel-heading {
-            margin-bottom: 12px;
-        }
-
-        .rs-panel-heading h2 {
-            font-size: 14px;
-        }
-
-        .rs-toolbar {
-            flex-wrap: wrap;
-        }
-
-        .rs-toolbar .si-search {
-            flex: 1 1 100%;
-        }
-
-        .rs-year-filter {
-            flex: 1 1 100%;
-        }
-
-        .rs-table th,
-        .rs-table td {
-            padding: 9px;
-        }
-
-        .rs-support-grid {
-            gap: 10px;
-        }
-
-        .rs-source-type {
-            font-size: 9px;
-        }
-    }
-</style>
-
-@endpush

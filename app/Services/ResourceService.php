@@ -7,9 +7,31 @@ use Illuminate\Support\Str;
 
 class ResourceService
 {
+    public const CATEGORIES = [
+        'Publikasi' => [
+            'icon' => 'phenomenon',
+            'color' => 'blue',
+        ],
+
+        'Dataset' => [
+            'icon' => 'table',
+            'color' => 'green',
+        ],
+
+        'Metadata' => [
+            'icon' => 'phenomenon',
+            'color' => 'purple',
+        ],
+
+        'Dokumen' => [
+            'icon' => 'folder',
+            'color' => 'amber',
+        ],
+    ];
+
     public static function categories(): array
     {
-        return config('sintesa_resources.categories', []);
+        return self::CATEGORIES;
     }
 
     public function getIndexData(array $filters): array
