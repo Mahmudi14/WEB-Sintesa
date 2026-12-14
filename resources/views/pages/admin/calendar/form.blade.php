@@ -434,7 +434,7 @@ $event?->end_date?->toDateString() ?? ''
 
                 <button class="ai-btn ai-primary" type="submit" x-bind:disabled="!fileName">
 
-                    Preview Import
+                    Preview Data
 
                 </button>
 

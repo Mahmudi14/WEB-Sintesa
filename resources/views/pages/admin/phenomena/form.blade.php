@@ -147,7 +147,7 @@ $sources = [
 
         @endunless
 
-        <div x-show="mode === 'manual'" @if ($mode==='excel' ) x-cloak @endif>
+        <div class="ph-admin-form" x-show="mode === 'manual'" @if ($mode==='excel' ) x-cloak @endif>
 
             <form method="POST" action="{{ $editing
                     ? route('admin.phenomena.update', $phenomenon)
@@ -206,14 +206,12 @@ $sources = [
 
                     </label>
 
-                    <label class="ai-field">
+                    <label class="ai-field ai-span">
 
                         <span>Tahun *</span>
 
-                        <input type="number" name="year" min="1900" max="2100" value="{{ old(
-                                'year',
-                                $record['year'] ?? now('Asia/Makassar')->year
-                            ) }}" required>
+                        <input type="number" name="year" min="1900" max="2100"
+                            value="{{ old('year', $record['year'] ?? now('Asia/Makassar')->year) }}" required>
 
                         @error('year')
                         <small class="text-red-600">
@@ -231,11 +229,13 @@ $sources = [
 
                         <h2>Wilayah *</h2>
 
-                        <p>Pilih satu atau beberapa wilayah.</p>
+                        <p>
+                            Pilih satu atau beberapa wilayah.
+                        </p>
 
                     </div>
 
-                    <div class="ph-choice-grid">
+                    <div class="ph-choice-grid" role="group" aria-label="Pilihan wilayah">
 
                         @foreach ($regions as $region)
 
@@ -281,7 +281,7 @@ $sources = [
 
                     </div>
 
-                    <div class="ph-choice-grid">
+                    <div class="ph-choice-grid" role="group" aria-label="Pilihan kategori">
 
                         @foreach ($categories as $category)
 
@@ -318,11 +318,14 @@ $sources = [
 
                         <h2>Bulan *</h2>
 
-                        <p>Pilih bulan terjadinya fenomena.</p>
+                        <p>
+                            Pilih satu atau beberapa bulan
+                            terjadinya fenomena.
+                        </p>
 
                     </div>
 
-                    <div class="ph-choice-grid ph-month-grid">
+                    <div class="ph-choice-grid ph-month-grid" role="group" aria-label="Pilihan bulan">
 
                         @foreach ($months as $number => $label)
 
@@ -377,7 +380,7 @@ $sources = [
 
                     </div>
 
-                    <div class="ai-inline-note" x-show="relevances.length === 0">
+                    <div class="ai-inline-note" x-show="relevances.length === 0" x-cloak>
 
                         Belum ada relevansi statistik yang ditambahkan.
 
@@ -391,7 +394,7 @@ $sources = [
 
                                 <label class="ai-field">
 
-                                    <span>Nama Indikator</span>
+                                    <span>Nama Indikator *</span>
 
                                     <input type="text" maxlength="255"
                                         placeholder="Contoh: Tingkat Pengangguran Terbuka (TPT)"
@@ -402,7 +405,7 @@ $sources = [
 
                                 <label class="ai-field">
 
-                                    <span>Arah Perubahan</span>
+                                    <span>Arah Perubahan *</span>
 
                                     <select x-model="item.direction" x-bind:name="`relevances[${index}][direction]`"
                                         required>
@@ -585,8 +588,9 @@ $sources = [
 
         @unless ($editing)
 
-        <form method="POST" enctype="multipart/form-data" action="{{ route('admin.phenomena.import.preview') }}"
-            x-data="excelUpload" x-show="mode === 'excel'" x-cloak>
+        <form class="ph-admin-form" method="POST" enctype="multipart/form-data"
+            action="{{ route('admin.phenomena.import.preview') }}" x-data="excelUpload" x-show="mode === 'excel'"
+            x-cloak>
 
             @csrf
 
@@ -720,7 +724,7 @@ $sources = [
 
                 </a>
 
-                <button class="ai-btn ai-primary" type="submit" x-bind:disabled="!fileName">
+                <button type="submit" class="ai-btn ai-primary" x-bind:disabled="!fileName">
 
                     Preview Data
 
