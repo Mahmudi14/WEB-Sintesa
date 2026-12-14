@@ -4,16 +4,29 @@
 
 @section('content')
 
-<section class="ai-page">
+<section class="ai-page" x-data="adminIndex" data-admin-index="{{ json_encode([
+        'phenomenon' => true,
+        'catalog' => $catalog,
+        'regions' => $regionOptions,
+        'categories' => $categoryOptions,
+        'years' => $yearOptions,
+        'months' => $monthOptions,
+        'filters' => $initialFilters,
+    ], JSON_THROW_ON_ERROR) }}">
 
     <div class="ai-crumb">
+
         <span>Fenomena</span>
+
     </div>
 
     <header class="ai-hero">
 
         <div>
-            <p class="ai-kicker">Pengelolaan fenomena sosial</p>
+
+            <p class="ai-kicker">
+                Pengelolaan fenomena sosial
+            </p>
 
             <h1>Fenomena<span>.</span></h1>
 
@@ -21,15 +34,18 @@
                 Kelola catatan fenomena sebagai informasi
                 pendukung analisis statistik.
             </p>
+
         </div>
 
         <div class="ai-hero-count">
 
-            <strong>
-                {{ str_pad($pagination->total(), 2, '0', STR_PAD_LEFT) }}
+            <strong x-cloak x-text="String(count).padStart(2, '0')">
+
+                {{ str_pad(count($catalog), 2, '0', STR_PAD_LEFT) }}
+
             </strong>
 
-            <span>Fenomena Ditemukan</span>
+            <span>Fenomena Ditampilkan</span>
 
         </div>
 
@@ -39,103 +55,152 @@
 
         <x-admin.feedback notice="phenomenon_notice" />
 
-        <form method="GET" action="{{ route('admin.phenomena.index') }}" class="ai-toolbar ai-detail-toolbar">
+        <div class="ai-toolbar ai-detail-toolbar ph-admin-toolbar">
 
-            <div class="ai-db-filter ai-index-filter">
+            <div class="ai-db-filter ai-index-filter ph-admin-index-filter">
 
                 <label class="ai-search">
 
                     <x-icon name="search" />
 
-                    <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari fenomena..."
-                        aria-label="Cari fenomena" maxlength="255" autocomplete="off">
+                    <input type="search" x-model="query" placeholder="Cari fenomena..." aria-label="Cari fenomena"
+                        maxlength="255" autocomplete="off">
 
                 </label>
 
-                <select class="ai-select" name="region" aria-label="Filter wilayah">
+                <div class="ph-admin-filter">
 
-                    <option value="">Semua Wilayah</option>
+                    <x-stat-dropdown options="regionOptions" value="region" select="setRegion" label="Filter wilayah"
+                        initial="Semua Wilayah" />
 
-                    @foreach ($regions as $region)
+                </div>
 
-                    <option value="{{ $region->id }}" @selected( (string) ($filters['region'] ?? '' )===(string)
-                        $region->id
-                        )>
+                <div class="ph-admin-filter">
 
-                        {{ $region->name }}
+                    <x-stat-dropdown options="categoryOptions" value="category" select="setCategory"
+                        label="Filter kategori" initial="Semua Kategori" />
 
-                    </option>
+                </div>
 
-                    @endforeach
+                <div class="ph-admin-filter ph-admin-filter-year">
 
-                </select>
+                    <x-stat-dropdown options="yearOptions" value="year" select="setYear" label="Filter tahun"
+                        initial="Semua Tahun" :calendar="true" />
 
-                <select class="ai-select" name="category" aria-label="Filter kategori">
+                </div>
 
-                    <option value="">Semua Kategori</option>
+                <div class="ph-admin-filter ph-admin-filter-month">
 
-                    @foreach ($categories as $category)
+                    <div class="st-dropdown ph-admin-month-dropdown" x-data="dropdown" x-id="['ph-admin-month-menu']"
+                        x-bind:data-open="open ? 'true' : 'false'" x-on:click.outside="closeOptions()"
+                        x-on:focusout="if ($event.relatedTarget && !$el.contains($event.relatedTarget)) closeOptions()"
+                        x-on:keydown.escape.stop="if (open) closeOptions(true)">
 
-                    <option value="{{ $category }}" @selected(($filters['category'] ?? '' )===$category)>
+                        <button type="button" class="st-trigger" x-ref="trigger"
+                            x-bind:aria-label="'Filter bulan: ' + monthLabel" x-bind:aria-expanded="open.toString()"
+                            x-bind:aria-controls="$id('ph-admin-month-menu')" x-on:click="toggleOptions()"
+                            x-on:keydown.arrow-down.prevent="showOptions()"
+                            x-on:keydown.arrow-up.prevent="showOptions()">
 
-                        {{ $category }}
+                            <x-icon name="calendar" />
 
-                    </option>
+                            <span class="st-value" x-text="monthLabel" x-bind:title="monthLabel">
 
-                    @endforeach
+                                Semua Bulan
 
-                </select>
+                            </span>
 
-                <select class="ai-select" name="year" aria-label="Filter tahun">
+                            <x-icon name="chevron-down" class="st-chevron" />
 
-                    <option value="">Semua Tahun</option>
+                        </button>
 
-                    @foreach ($years as $year)
+                        <div class="st-menu ph-admin-month-menu" x-ref="options" x-bind:id="$id('ph-admin-month-menu')"
+                            x-show="open" x-cloak role="group" aria-label="Pilihan bulan"
+                            x-on:keydown.arrow-down.prevent="moveFocus(1)" x-on:keydown.arrow-up.prevent="moveFocus(-1)"
+                            x-on:keydown.home.prevent="moveFocus('first')" x-on:keydown.end.prevent="moveFocus('last')">
 
-                    <option value="{{ $year }}" @selected( (string) ($filters['year'] ?? '' )===(string) $year )>
+                            <div class="ph-admin-month-heading">
 
-                        {{ $year }}
+                                <strong>Pilih Bulan</strong>
 
-                    </option>
+                                <button type="button" class="ph-admin-month-action" x-on:click="clearMonths()">
 
-                    @endforeach
+                                    Reset
 
-                </select>
+                                </button>
 
-                <select class="ai-select" name="month" aria-label="Filter bulan">
+                            </div>
 
-                    <option value="">Semua Bulan</option>
+                            <div class="ph-admin-month-actions">
 
-                    @foreach ($months as $number => $label)
+                                <button type="button" class="ph-admin-month-action" x-on:click="selectAllMonths()">
 
-                    <option value="{{ $number }}" @selected( (string) ($filters['month'] ?? '' )===(string) $number )>
+                                    Pilih Semua
 
-                        {{ $label }}
+                                </button>
 
-                    </option>
+                            </div>
 
-                    @endforeach
+                            <div class="ph-admin-month-options">
 
-                </select>
+                                <template x-for="option in selectableMonths" x-bind:key="option.value">
+
+                                    <button type="button" class="ph-admin-month-option"
+                                        x-bind:aria-pressed="selectedMonths.includes(option.value).toString()"
+                                        x-on:click="toggleMonth(option.value)">
+
+                                        <span class="ph-admin-month-check">
+
+                                            <x-icon name="check" />
+
+                                        </span>
+
+                                        <span x-text="option.label"></span>
+
+                                    </button>
+
+                                </template>
+
+                            </div>
+
+                            <div class="ph-admin-month-footer">
+
+                                <span x-text="selectedMonths.length
+                                    ? `${selectedMonths.length} bulan dipilih`
+                                    : 'Semua bulan ditampilkan'">
+                                </span>
+
+                                <button type="button" class="ph-admin-month-done" x-on:click="closeOptions(true)">
+
+                                    Selesai
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
 
             </div>
 
-            <div class="ai-toolbar-actions">
+            <div class="ai-toolbar-actions ph-admin-toolbar-actions">
 
-                <a class="ai-btn ai-outline" href="{{ route('admin.phenomena.index') }}">
+                <button type="button" class="ai-btn ai-outline ph-admin-reset" x-show="hasFilters"
+                    x-on:click="resetFilters()" x-cloak>
+
+                    <x-icon name="refresh" />
 
                     Reset
 
-                </a>
-
-                <button class="ai-btn ai-outline" type="submit">
-                    Filter
                 </button>
 
                 <a class="ai-btn ai-primary" href="{{ route('admin.phenomena.create') }}">
 
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                        aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" aria-hidden="true">
 
                         <path d="M12 5v14M5 12h14" />
 
@@ -147,191 +212,195 @@
 
             </div>
 
-        </form>
+        </div>
 
         <div class="ai-table-scroll">
 
-            <table class="ai-table ai-index-table">
+            <table class="ai-table ai-index-table ai-fixed-table ph-admin-table">
+
+                <colgroup class="ph-admin-columns">
+
+                    <col>
+                    <col>
+                    <col>
+                    <col>
+                    <col>
+                    <col>
+
+                </colgroup>
 
                 <thead>
 
                     <tr>
+
                         <th class="ai-center">No.</th>
+
                         <th>Judul Fenomena</th>
+
                         <th>Wilayah</th>
+
                         <th>Kategori</th>
+
                         <th>Periode</th>
+
                         <th>Aksi</th>
+
                     </tr>
 
                 </thead>
 
-                <tbody>
+                <tbody x-cloak>
 
-                    @forelse ($rows as $index => $row)
+                    <template x-for="(item, index) in rows" x-bind:key="item.id">
 
-                    <tr>
+                        <tr>
 
-                        <td class="ai-center">
-                            {{ $pagination->firstItem() + $index }}
-                        </td>
+                            <td class="ai-center" x-text="offset + index + 1">
+                            </td>
 
-                        <td>
+                            <td>
 
-                            <strong class="ai-table-name">
-                                {{ $row['title'] }}
-                            </strong>
+                                <strong class="ai-table-name" x-text="item.name">
+                                </strong>
 
-                            <span class="ai-table-code">
+                                <span class="ai-table-code" x-show="item.short" x-text="item.short">
+                                </span>
 
-                                {{ \Illuminate\Support\Str::limit(
-                                $row['description'],
-                                90
-                                ) }}
+                            </td>
 
-                            </span>
+                            <td x-text="item.regions.join(', ')">
+                            </td>
 
-                        </td>
+                            <td x-text="item.categories.join(', ')">
+                            </td>
 
-                        <td>
-                            {{ implode(', ', $row['regions']) }}
-                        </td>
+                            <td x-text="item.period">
+                            </td>
 
-                        <td>
-                            {{ implode(', ', $row['categories']) }}
-                        </td>
+                            <td>
 
-                        <td>
-                            {{ $row['period'] }}
-                        </td>
+                                <a class="ai-text-btn" x-bind:href="item.url">
 
-                        <td>
+                                    Detail
 
-                            <a class="ai-text-btn" href="{{ route(
-                                    'admin.phenomena.show',
-                                    $row['id']
-                                ) }}">
+                                    <x-icon name="chevron-right" />
 
-                                Detail
+                                </a>
 
-                                <x-icon name="chevron-right" />
+                            </td>
 
-                            </a>
+                        </tr>
 
-                        </td>
+                    </template>
 
-                    </tr>
-
-                    @empty
-
-                    <tr>
+                    <tr x-show="count === 0">
 
                         <td colspan="6" class="ai-empty">
 
-                            <strong>
-                                Fenomena tidak ditemukan
-                            </strong>
+                            <div x-show="hasFilters">
 
-                            <p>
-                                Tambahkan fenomena atau ubah filter pencarian.
-                            </p>
+                                <strong>
+                                    Fenomena tidak ditemukan
+                                </strong>
+
+                                <p>
+                                    Coba ubah kata kunci atau filter.
+                                </p>
+
+                            </div>
+
+                            <div x-show="!hasFilters">
+
+                                <strong>
+                                    Belum ada fenomena
+                                </strong>
+
+                                <p>
+                                    Tambahkan fenomena untuk mulai
+                                    mengelola informasi pendukung statistik.
+                                </p>
+
+                            </div>
 
                         </td>
 
                     </tr>
-
-                    @endforelse
 
                 </tbody>
 
             </table>
 
+            <noscript>
+
+                <p class="ai-inline-note">
+
+                    Aktifkan JavaScript untuk menampilkan
+                    dan menyaring daftar fenomena.
+
+                </p>
+
+            </noscript>
+
         </div>
 
-        <div class="ai-table-footer">
+        <div class="ai-table-footer" x-cloak>
 
-            <span>
+            <span role="status" aria-live="polite">
 
-                @if ($pagination->total())
+                <template x-if="count > 0">
 
-                Menampilkan
-                {{ $pagination->firstItem() }}–{{ $pagination->lastItem() }}
-                dari {{ $pagination->total() }} fenomena
+                    <span>
 
-                @else
+                        Menampilkan
 
-                0 fenomena
+                        <span x-text="firstItem"></span>–<span x-text="lastItem"></span>
 
-                @endif
+                        dari <span x-text="count"></span> fenomena
+
+                    </span>
+
+                </template>
+
+                <template x-if="count === 0">
+
+                    <span>0 fenomena</span>
+
+                </template>
 
             </span>
 
-            @if ($pagination->hasPages())
+            <nav class="ai-live-pagination" aria-label="Navigasi halaman fenomena" x-show="totalPages > 1">
 
-            <nav class="ai-live-pagination" aria-label="Navigasi halaman fenomena">
-
-                @if ($pagination->onFirstPage())
-
-                <button class="ai-pagination-btn" type="button" aria-label="Halaman sebelumnya" disabled>
+                <button class="ai-pagination-btn" type="button" aria-label="Halaman sebelumnya"
+                    x-bind:disabled="page === 1" x-on:click="setPage(page - 1)">
 
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                        aria-hidden="true">
+                        stroke-linejoin="round" aria-hidden="true">
 
                         <path d="m15 18-6-6 6-6" />
 
                     </svg>
 
                 </button>
-
-                @else
-
-                <a class="ai-pagination-btn" href="{{ $pagination->previousPageUrl() }}"
-                    aria-label="Halaman sebelumnya">
-
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                        aria-hidden="true">
-
-                        <path d="m15 18-6-6 6-6" />
-
-                    </svg>
-
-                </a>
-
-                @endif
 
                 <span class="ai-pagination-info">
 
-                    <strong>
-                        {{ $pagination->currentPage() }}
-                    </strong>
+                    <strong x-text="page"></strong>
 
                     /
 
-                    {{ $pagination->lastPage() }}
+                    <span x-text="totalPages"></span>
 
                 </span>
 
-                @if ($pagination->hasMorePages())
-
-                <a class="ai-pagination-btn" href="{{ $pagination->nextPageUrl() }}" aria-label="Halaman berikutnya">
-
-                    <x-icon name="chevron-right" />
-
-                </a>
-
-                @else
-
-                <button class="ai-pagination-btn" type="button" aria-label="Halaman berikutnya" disabled>
+                <button class="ai-pagination-btn" type="button" aria-label="Halaman berikutnya"
+                    x-bind:disabled="page === totalPages" x-on:click="setPage(page + 1)">
 
                     <x-icon name="chevron-right" />
 
                 </button>
 
-                @endif
-
             </nav>
-
-            @endif
 
         </div>
 

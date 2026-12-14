@@ -262,74 +262,122 @@ class PhenomenonService
         );
     }
 
+
     public function getIndexData(array $filters): array
     {
-        $query = Phenomenon::query();
-
-        $search = trim($filters['q'] ?? '');
-
-        if ($search !== '') {
-            $query->where(function ($builder) use ($search) {
-                $builder->where('title', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
-            });
-        }
-
-        if (! empty($filters['year'])) {
-            $query->where('year', (int) $filters['year']);
-        }
-
-        if (! empty($filters['region'])) {
-            $query->whereExists(function ($builder) use ($filters) {
-                $builder->selectRaw('1')
-                    ->from('phenomenon_regions')
-                    ->whereColumn('phenomenon_id', 'phenomena.id')
-                    ->where('region_id', (int) $filters['region']);
-            });
-        }
-
-        if (! empty($filters['category'])) {
-            $query->whereExists(function ($builder) use ($filters) {
-                $builder->selectRaw('1')
-                    ->from('phenomenon_categories')
-                    ->whereColumn('phenomenon_id', 'phenomena.id')
-                    ->where('category', $filters['category']);
-            });
-        }
-
-        if (! empty($filters['month'])) {
-            $query->whereExists(function ($builder) use ($filters) {
-                $builder->selectRaw('1')
-                    ->from('phenomenon_months')
-                    ->whereColumn('phenomenon_id', 'phenomena.id')
-                    ->where('month', (int) $filters['month']);
-            });
-        }
-
-        $pagination = $query
+        $records = Phenomenon::query()
             ->orderByDesc('year')
             ->orderByDesc('id')
-            ->paginate(20)
-            ->withQueryString();
-
-        $rows = $this->present($pagination->items());
-
-        $years = Phenomenon::query()
-            ->distinct()
-            ->orderByDesc('year')
-            ->pluck('year')
+            ->get()
             ->all();
 
-        return [
-            'rows' => $rows,
-            'pagination' => $pagination,
-            'filters' => $filters,
-            'regions' => self::regions(),
-            'categories' => self::categories(),
-            'months' => self::MONTHS,
-            'years' => $years,
+        $catalog = array_map(
+            fn($item) => [
+                'id' => $item['id'],
+                'name' => $item['title'],
+                'description' => $item['description'],
+                'short' => Str::limit($item['description'], 90),
+
+                'region_ids' => $item['region_ids'],
+                'regions' => $item['regions'],
+                'categories' => $item['categories'],
+
+                'year' => $item['year'],
+                'months' => $item['months'],
+                'period' => $item['period'],
+
+                'url' => route(
+                    'admin.phenomena.show',
+                    $item['id']
+                ),
+            ],
+            $this->present($records)
+        );
+
+        $regionOptions = [
+            [
+                'value' => '',
+                'label' => 'Semua Wilayah',
+            ],
+
+            ...array_map(
+                fn($region) => [
+                    'value' => (string) $region->id,
+                    'label' => $region->name,
+                ],
+                self::regions()
+            ),
         ];
+
+        $categoryOptions = [
+            [
+                'value' => '',
+                'label' => 'Semua Kategori',
+            ],
+
+            ...array_map(
+                fn($category) => [
+                    'value' => $category,
+                    'label' => $category,
+                ],
+                self::categories()
+            ),
+        ];
+
+        $years = collect($catalog)
+            ->pluck('year')
+            ->unique()
+            ->sortDesc()
+            ->values()
+            ->all();
+
+        $yearOptions = [
+            [
+                'value' => '',
+                'label' => 'Semua Tahun',
+            ],
+
+            ...array_map(
+                fn($year) => [
+                    'value' => (string) $year,
+                    'label' => (string) $year,
+                ],
+                $years
+            ),
+        ];
+
+        $monthOptions = [
+            [
+                'value' => '',
+                'label' => 'Semua Bulan',
+            ],
+        ];
+
+        foreach (self::MONTHS as $number => $label) {
+            $monthOptions[] = [
+                'value' => (string) $number,
+                'label' => $label,
+            ];
+        }
+
+        $initialFilters = [
+            'q' => $filters['q'] ?? '',
+            'region' => (string) ($filters['region'] ?? ''),
+            'category' => $filters['category'] ?? '',
+            'year' => (string) ($filters['year'] ?? ''),
+            'month' => (string) ($filters['month'] ?? ''),
+        ];
+
+        return compact(
+            'catalog',
+            'regionOptions',
+            'categoryOptions',
+            'yearOptions',
+            'monthOptions',
+            'initialFilters'
+        );
     }
+
 
     public function getFormData(?Phenomenon $phenomenon = null): array
     {

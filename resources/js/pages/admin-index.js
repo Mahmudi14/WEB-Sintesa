@@ -100,20 +100,22 @@ export default function adminIndex() {
     return {
         catalog: [],
 
+        regionOptions: [],
         categoryOptions: [],
         statusOptions: [],
-
         yearOptions: [],
         allMonthOptions: [],
 
         calendar: false,
+        phenomenon: false,
 
         query: "",
+        region: "",
         category: "",
         status: "",
-
         year: "",
         month: "",
+        selectedMonths: [],
 
         page: 1,
         perPage: 20,
@@ -124,16 +126,20 @@ export default function adminIndex() {
             this.catalog = data.catalog ?? [];
 
             this.calendar = data.calendar === true;
+            this.phenomenon = data.phenomenon === true;
 
+            this.regionOptions = data.regions ?? [];
             this.categoryOptions = data.categories ?? [];
-
             this.statusOptions = data.statuses ?? [];
-
             this.yearOptions = data.years ?? [];
-
             this.allMonthOptions = data.months ?? [];
 
             this.query = data.filters?.q ?? "";
+
+            this.region = this.resolveOption(
+                this.regionOptions,
+                data.filters?.region,
+            );
 
             this.category = this.resolveOption(
                 this.categoryOptions,
@@ -150,10 +156,19 @@ export default function adminIndex() {
                 data.filters?.year,
             );
 
-            this.month = this.resolveOption(
-                this.monthOptions,
-                data.filters?.month,
-            );
+            if (this.phenomenon) {
+                const month = this.resolveOption(
+                    this.monthOptions,
+                    data.filters?.month,
+                );
+
+                this.selectedMonths = month ? [month] : [];
+            } else {
+                this.month = this.resolveOption(
+                    this.monthOptions,
+                    data.filters?.month,
+                );
+            }
 
             this.$watch("query", () => {
                 this.page = 1;
@@ -169,9 +184,33 @@ export default function adminIndex() {
         },
 
         get monthOptions() {
-            return this.year
-                ? this.allMonthOptions
-                : this.allMonthOptions.filter((option) => option.value === "");
+            if (this.phenomenon || this.year) {
+                return this.allMonthOptions;
+            }
+
+            return this.allMonthOptions.filter((option) => option.value === "");
+        },
+
+        get selectableMonths() {
+            return this.allMonthOptions.filter((option) => option.value !== "");
+        },
+
+        get monthLabel() {
+            const count = this.selectedMonths.length;
+
+            if (count === 0 || count === this.selectableMonths.length) {
+                return "Semua Bulan";
+            }
+
+            if (count === 1) {
+                return (
+                    this.selectableMonths.find(
+                        (option) => option.value === this.selectedMonths[0],
+                    )?.label ?? "Semua Bulan"
+                );
+            }
+
+            return `${count} Bulan Dipilih`;
         },
 
         matches(text) {
@@ -180,6 +219,53 @@ export default function adminIndex() {
             return normalize(this.query)
                 .split(/\s+/)
                 .every((word) => normalized.includes(word));
+        },
+
+        matchesPhenomenon(item) {
+            const monthNames = (item.months ?? []).map(
+                (month) =>
+                    this.selectableMonths.find(
+                        (option) => option.value === String(month),
+                    )?.label ?? "",
+            );
+
+            const text = [
+                item.name,
+                item.description,
+                item.period,
+                item.year,
+                ...(item.regions ?? []),
+                ...(item.categories ?? []),
+                ...monthNames,
+            ].join(" ");
+
+            const matchesQuery = this.matches(text);
+
+            const matchesRegion =
+                !this.region ||
+                (item.region_ids ?? []).some(
+                    (id) => String(id) === this.region,
+                );
+
+            const matchesCategory =
+                !this.category ||
+                (item.categories ?? []).includes(this.category);
+
+            const matchesYear = !this.year || String(item.year) === this.year;
+
+            const matchesMonth =
+                this.selectedMonths.length === 0 ||
+                (item.months ?? []).some((month) =>
+                    this.selectedMonths.includes(String(month)),
+                );
+
+            return (
+                matchesQuery &&
+                matchesRegion &&
+                matchesCategory &&
+                matchesYear &&
+                matchesMonth
+            );
         },
 
         get filtered() {
@@ -195,6 +281,10 @@ export default function adminIndex() {
                 : null;
 
             return this.catalog.filter((item) => {
+                if (this.phenomenon) {
+                    return this.matchesPhenomenon(item);
+                }
+
                 if (this.calendar) {
                     const matchesQuery = searchRange
                         ? overlaps(item, searchRange)
@@ -246,11 +336,19 @@ export default function adminIndex() {
         get hasFilters() {
             return Boolean(
                 this.query.trim() ||
+                this.region ||
                 this.category ||
                 this.status ||
                 this.year ||
-                this.month,
+                this.month ||
+                this.selectedMonths.length,
             );
+        },
+
+        setRegion(value) {
+            this.region = this.resolveOption(this.regionOptions, value);
+
+            this.page = 1;
         },
 
         setCategory(value) {
@@ -268,13 +366,60 @@ export default function adminIndex() {
         setYear(value) {
             this.year = this.resolveOption(this.yearOptions, value);
 
-            this.month = this.resolveOption(this.monthOptions, this.month);
+            if (!this.phenomenon) {
+                this.month = this.resolveOption(this.monthOptions, this.month);
+            }
 
             this.page = 1;
         },
 
         setMonth(value) {
             this.month = this.resolveOption(this.monthOptions, value);
+
+            this.page = 1;
+        },
+
+        toggleMonth(value) {
+            const month = this.resolveOption(this.selectableMonths, value);
+
+            if (!month) {
+                return;
+            }
+
+            if (this.selectedMonths.includes(month)) {
+                this.selectedMonths = this.selectedMonths.filter(
+                    (item) => item !== month,
+                );
+            } else {
+                this.selectedMonths = [...this.selectedMonths, month].sort(
+                    (a, b) => Number(a) - Number(b),
+                );
+            }
+
+            this.page = 1;
+        },
+
+        selectAllMonths() {
+            this.selectedMonths = this.selectableMonths.map(
+                (option) => option.value,
+            );
+
+            this.page = 1;
+        },
+
+        clearMonths() {
+            this.selectedMonths = [];
+            this.page = 1;
+        },
+
+        resetFilters() {
+            this.query = "";
+            this.region = "";
+            this.category = "";
+            this.status = "";
+            this.year = "";
+            this.month = "";
+            this.selectedMonths = [];
 
             this.page = 1;
         },

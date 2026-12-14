@@ -5,197 +5,229 @@
 @section('content')
 
 <section class="si-page ph-page" x-data="{
-        items: [],
-        regions: [],
-        categories: [],
-        years: [],
-        months: {},
+    items: [],
+    regions: [],
+    categories: [],
+    years: [],
+    months: {},
 
-        query: '',
-        region: '',
-        category: '',
-        year: '',
-        month: '',
+    query: '',
+    region: '',
+    category: '',
+    year: '',
+    selectedMonths: [],
 
-        opened: null,
+    opened: null,
 
-        init() {
-            const data = JSON.parse(
-                this.$el.dataset.phenomena
-            );
+    init() {
+        const data = JSON.parse(
+            this.$el.dataset.phenomena
+        );
 
-            this.items = data.items;
-            this.regions = data.regions;
-            this.categories = data.categories;
-            this.years = data.years;
-            this.months = data.months;
+        this.items = data.items;
+        this.regions = data.regions;
+        this.categories = data.categories;
+        this.years = data.years;
+        this.months = data.months;
 
-            this.year = String(data.defaultYear);
-        },
+        this.year = String(data.defaultYear);
+    },
 
-        options(values, label) {
-            return [
-                { value: '', label },
+    options(values, label) {
+        return [
+            { value: '', label },
 
-                ...values.map(value => ({
-                    value: String(value),
-                    label: String(value)
-                }))
-            ];
-        },
+            ...values.map(value => ({
+                value: String(value),
+                label: String(value)
+            }))
+        ];
+    },
 
-        get regionOptions() {
-            return this.options(
-                this.regions,
-                'Semua Wilayah'
-            );
-        },
+    get regionOptions() {
+        return this.options(
+            this.regions,
+            'Semua Wilayah'
+        );
+    },
 
-        get categoryOptions() {
-            return this.options(
-                this.categories,
-                'Semua Kategori'
-            );
-        },
+    get categoryOptions() {
+        return this.options(
+            this.categories,
+            'Semua Kategori'
+        );
+    },
 
-        get yearOptions() {
-            return this.options(
-                this.years,
-                'Semua Tahun'
-            );
-        },
+    get yearOptions() {
+        return this.options(
+            this.years,
+            'Semua Tahun'
+        );
+    },
 
-        get monthOptions() {
-            return [
-                {
-                    value: '',
-                    label: 'Semua Bulan'
-                },
+    get monthOptions() {
+        return Object.entries(this.months).map(
+            ([value, label]) => ({
+                value: Number(value),
+                label
+            })
+        );
+    },
 
-                ...Object.entries(this.months)
-                    .map(([value, label]) => ({
-                        value: String(value),
-                        label
-                    }))
-            ];
-        },
+    get monthLabel() {
+        const count = this.selectedMonths.length;
 
-        get filtered() {
-            const words = this.query
-                .toLocaleLowerCase('id-ID')
-                .trim()
-                .split(/\s+/)
-                .filter(Boolean);
-
-            return this.items.filter(item => {
-                const text = [
-                    item.title,
-                    item.description,
-                    item.period,
-
-                    ...item.regions,
-                    ...item.categories,
-
-                    ...item.relevances.map(
-                        relevance =>
-                            `${relevance.indicator_name} ${relevance.direction}`
-                    ),
-
-                    ...item.sources.map(
-                        source => source.name
-                    )
-                ].join(' ').toLocaleLowerCase('id-ID');
-
-                return words.every(word => text.includes(word))
-
-                    && (
-                        !this.region ||
-                        item.regions.includes(this.region)
-                    )
-
-                    && (
-                        !this.category ||
-                        item.categories.includes(this.category)
-                    )
-
-                    && (
-                        !this.year ||
-                        String(item.year) === this.year
-                    )
-
-                    && (
-                        !this.month ||
-                        item.months.includes(Number(this.month))
-                    );
-            });
-        },
-
-        get count() {
-            return this.filtered.length;
-        },
-
-        get regionCount() {
-            return new Set(
-                this.filtered.flatMap(item => item.regions)
-            ).size;
-        },
-
-        get categoryCount() {
-            return new Set(
-                this.filtered.flatMap(item => item.categories)
-            ).size;
-        },
-
-        directionLabel(direction) {
-            return {
-                naik: 'Naik',
-                turun: 'Turun',
-                tetap: 'Tetap'
-            }[direction] ?? direction;
-        },
-
-        setRegion(value) {
-            this.region = value;
-            this.opened = null;
-        },
-
-        setCategory(value) {
-            this.category = value;
-            this.opened = null;
-        },
-
-        setYear(value) {
-            this.year = value;
-            this.opened = null;
-        },
-
-        setMonth(value) {
-            this.month = value;
-            this.opened = null;
-        },
-
-        toggleDetail(id) {
-            this.opened = this.opened === id
-                ? null
-                : id;
-        },
-
-        resetFilters() {
-            this.query = '';
-            this.region = '';
-            this.category = '';
-            this.year = '';
-            this.month = '';
-            this.opened = null;
+        if (count === 0 || count === this.monthOptions.length) {
+            return 'Semua Bulan';
         }
-    }" data-phenomena="{{ json_encode([
-        'items' => $phenomena,
-        'regions' => $regions,
-        'categories' => $categories,
-        'years' => $years,
-        'months' => $months,
-        'defaultYear' => $defaultYear,
-    ], JSON_THROW_ON_ERROR) }}">
+
+        if (count === 1) {
+            return this.months[this.selectedMonths[0]];
+        }
+
+        return `${count} Bulan Dipilih`;
+    },
+
+    get filtered() {
+        const words = this.query
+            .toLocaleLowerCase('id-ID')
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+
+        return this.items.filter(item => {
+            const text = [
+                item.title,
+                item.description,
+                item.period,
+
+                ...item.regions,
+                ...item.categories,
+
+                ...item.relevances.map(
+                    relevance =>
+                        `${relevance.indicator_name} ${relevance.direction}`
+                ),
+
+                ...item.sources.map(
+                    source => source.name
+                )
+            ].join(' ').toLocaleLowerCase('id-ID');
+
+            return words.every(word => text.includes(word))
+
+                && (
+                    !this.region ||
+                    item.regions.includes(this.region)
+                )
+
+                && (
+                    !this.category ||
+                    item.categories.includes(this.category)
+                )
+
+                && (
+                    !this.year ||
+                    String(item.year) === this.year
+                )
+
+                && (
+                    this.selectedMonths.length === 0 ||
+                    item.months.some(month =>
+                        this.selectedMonths.includes(Number(month))
+                    )
+                );
+        });
+    },
+
+    get count() {
+        return this.filtered.length;
+    },
+
+    directionLabel(direction) {
+        return {
+            naik: 'Naik',
+            turun: 'Turun',
+            tetap: 'Tetap'
+        }[direction] ?? direction;
+    },
+
+    directionArrow(direction) {
+        return {
+            naik: '↑',
+            turun: '↓',
+            tetap: '→'
+        }[direction] ?? '';
+    },
+
+    setRegion(value) {
+        this.region = value;
+        this.opened = null;
+    },
+
+    setCategory(value) {
+        this.category = value;
+        this.opened = null;
+    },
+
+    setYear(value) {
+        this.year = value;
+        this.opened = null;
+    },
+
+    toggleMonth(value) {
+        const month = Number(value);
+
+        if (this.selectedMonths.includes(month)) {
+            this.selectedMonths = this.selectedMonths.filter(
+                item => item !== month
+            );
+        } else {
+            this.selectedMonths = [
+                ...this.selectedMonths,
+                month
+            ].sort((a, b) => a - b);
+        }
+
+        this.opened = null;
+    },
+
+    selectAllMonths() {
+        this.selectedMonths = this.monthOptions.map(
+            option => option.value
+        );
+
+        this.opened = null;
+    },
+
+    clearMonths() {
+        this.selectedMonths = [];
+        this.opened = null;
+    },
+
+    toggleDetail(id) {
+        this.opened = this.opened === id
+            ? null
+            : id;
+    },
+
+    resetFilters() {
+        this.query = '';
+        this.region = '';
+        this.category = '';
+        this.year = '';
+        this.selectedMonths = [];
+        this.opened = null;
+    }
+
+}" data-phenomena="{{ json_encode([
+    'items' => $phenomena,
+    'regions' => $regions,
+    'categories' => $categories,
+    'years' => $years,
+    'months' => $months,
+    'defaultYear' => $defaultYear,
+], JSON_THROW_ON_ERROR) }}">
 
     <header class="si-heading">
 
@@ -223,7 +255,9 @@
         <div class="si-heading-summary">
 
             <div class="si-summary-icon">
+
                 <x-icon name="phenomenon" />
+
             </div>
 
             <div class="si-summary-content">
@@ -239,78 +273,6 @@
         </div>
 
     </header>
-
-    <div class="ph-summary" x-cloak>
-
-        <article class="ph-summary-card">
-
-            <div class="ph-summary-icon">
-                <x-icon name="phenomenon" />
-            </div>
-
-            <div class="ph-summary-copy">
-
-                <span>Jumlah Fenomena</span>
-
-                <strong x-text="String(count).padStart(2, '0')">
-                    00
-                </strong>
-
-                <small>Catatan sesuai filter</small>
-
-            </div>
-
-        </article>
-
-        <article class="ph-summary-card">
-
-            <div class="ph-summary-icon">
-
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-
-                    <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
-
-                    <circle cx="12" cy="10" r="2.5" />
-
-                </svg>
-
-            </div>
-
-            <div class="ph-summary-copy">
-
-                <span>Wilayah Tercakup</span>
-
-                <strong x-text="String(regionCount).padStart(2, '0')">
-                    00
-                </strong>
-
-                <small>Wilayah dengan catatan</small>
-
-            </div>
-
-        </article>
-
-        <article class="ph-summary-card">
-
-            <div class="ph-summary-icon">
-                <x-icon name="indicator" />
-            </div>
-
-            <div class="ph-summary-copy">
-
-                <span>Kategori Statistik</span>
-
-                <strong x-text="String(categoryCount).padStart(2, '0')">
-                    00
-                </strong>
-
-                <small>Kategori yang tercatat</small>
-
-            </div>
-
-        </article>
-
-    </div>
 
     <div class="si-toolbar ph-toolbar">
 
@@ -347,10 +309,95 @@
 
             </div>
 
-            <div class="ph-filter">
+            <div class="ph-filter ph-filter-month">
 
-                <x-stat-dropdown options="monthOptions" value="month" select="setMonth" label="Pilih bulan"
-                    initial="Semua Bulan" :calendar="true" />
+                <div class="st-dropdown ph-month-dropdown" x-data="dropdown" x-id="['ph-month-menu']"
+                    x-bind:data-open="open ? 'true' : 'false'" x-on:click.outside="closeOptions()"
+                    x-on:focusout="if ($event.relatedTarget && !$el.contains($event.relatedTarget)) closeOptions()"
+                    x-on:keydown.escape.stop="if (open) closeOptions(true)">
+
+                    <button type="button" class="st-trigger" x-ref="trigger" aria-label="Pilih bulan"
+                        x-bind:aria-expanded="open.toString()" x-bind:aria-controls="$id('ph-month-menu')"
+                        x-on:click="toggleOptions()" x-on:keydown.arrow-down.prevent="showOptions()">
+
+                        <x-icon name="calendar" />
+
+                        <span class="st-value" x-text="monthLabel" x-bind:title="monthLabel">
+
+                            Semua Bulan
+
+                        </span>
+
+                        <x-icon name="chevron-down" class="st-chevron" />
+
+                    </button>
+
+                    <div class="st-menu ph-month-menu" x-ref="options" x-bind:id="$id('ph-month-menu')" x-show="open"
+                        x-cloak role="group" aria-label="Pilihan bulan">
+
+                        <div class="ph-month-heading">
+
+                            <strong>Pilih Bulan</strong>
+
+                            <button type="button" class="ph-month-reset" x-on:click="clearMonths()">
+
+                                Reset
+
+                            </button>
+
+                        </div>
+
+                        <div class="ph-month-actions">
+
+                            <button type="button" class="ph-month-all" x-on:click="selectAllMonths()">
+
+                                Pilih Semua
+
+                            </button>
+
+                        </div>
+
+                        <div class="ph-month-options">
+
+                            <template x-for="option in monthOptions" x-bind:key="option.value">
+
+                                <button type="button" class="ph-month-option"
+                                    x-bind:aria-pressed="selectedMonths.includes(option.value).toString()" x-bind:class="{
+                                        'is-selected': selectedMonths.includes(option.value)
+                                    }" x-on:click="toggleMonth(option.value)">
+
+                                    <span class="ph-month-check">
+
+                                        <x-icon name="check" />
+
+                                    </span>
+
+                                    <span x-text="option.label"></span>
+
+                                </button>
+
+                            </template>
+
+                        </div>
+
+                        <div class="ph-month-footer">
+
+                            <span x-text="selectedMonths.length
+                                ? `${selectedMonths.length} bulan dipilih`
+                                : 'Semua bulan ditampilkan'">
+                            </span>
+
+                            <button type="button" class="ph-month-done" x-on:click="closeOptions(true)">
+
+                                Selesai
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
 
             </div>
 
@@ -374,7 +421,7 @@
 
         </div>
 
-        <button class="ph-reset" type="button" x-show="query || region || category || year || month"
+        <button type="button" class="ph-reset" x-show="query || region || category || year || selectedMonths.length"
             x-on:click="resetFilters()" x-cloak>
 
             <x-icon name="refresh" />
@@ -389,7 +436,9 @@
 
         <template x-for="item in filtered" x-bind:key="item.id">
 
-            <article class="ph-card" x-bind:class="{ 'is-open': opened === item.id }">
+            <article class="ph-card" x-bind:class="{
+                    'is-open': opened === item.id
+                }">
 
                 <div class="ph-card-header">
 
@@ -454,20 +503,19 @@
 
                                 <li class="ph-related-item">
 
-                                    <span class="ph-direction-arrow" x-bind:data-direction="relevance.direction" x-text="{
-                                            naik: '↑',
-                                            turun: '↓',
-                                            tetap: '→'
-                                        }[relevance.direction]" aria-hidden="true">
+                                    <span class="ph-indicator-name" x-text="relevance.indicator_name">
                                     </span>
 
-                                    <span x-text="relevance.indicator_name">
-                                    </span>
+                                    <span class="ph-direction" x-bind:data-direction="relevance.direction">
 
-                                    <strong class="ph-direction" x-bind:data-direction="relevance.direction" x-text="directionLabel(
-                                            relevance.direction
-                                        )">
-                                    </strong>
+                                        <span class="ph-direction-arrow" aria-hidden="true"
+                                            x-text="directionArrow(relevance.direction)">
+                                        </span>
+
+                                        <span class="ph-direction-label" x-text="directionLabel(relevance.direction)">
+                                        </span>
+
+                                    </span>
 
                                 </li>
 
@@ -556,12 +604,16 @@
     <div class="si-empty" x-show="count === 0" x-cloak>
 
         <div class="si-empty-icon">
+
             <x-icon name="search" />
+
         </div>
 
         <strong>Fenomena tidak ditemukan</strong>
 
-        <p>Coba gunakan kata kunci atau filter lainnya.</p>
+        <p>
+            Coba gunakan kata kunci atau filter lainnya.
+        </p>
 
         <button type="button" x-on:click="resetFilters()">
 
