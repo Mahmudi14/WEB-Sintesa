@@ -172,6 +172,7 @@ Route::prefix('admin')
             });
 
 
+
         Route::prefix('resources')
             ->name('resources.')
             ->controller(AdminResourceController::class)
@@ -179,6 +180,25 @@ Route::prefix('admin')
                 Route::get('/', 'index')->name('index');
                 Route::get('/create', 'create')->name('create');
                 Route::post('/', 'store')->name('store');
+
+                Route::get('/create/template', 'template')
+                    ->name('template');
+
+                Route::prefix('import')
+                    ->name('import.')
+                    ->group(function () {
+                        Route::get('/preview', 'showImportPreview')
+                            ->name('show');
+
+                        Route::post('/preview', 'previewImport')
+                            ->name('preview');
+
+                        Route::post('/commit', 'commitImport')
+                            ->name('commit');
+
+                        Route::post('/cancel', 'cancelImport')
+                            ->name('cancel');
+                    });
 
                 Route::prefix('{resource}')
                     ->where(['resource' => '[0-9]+'])

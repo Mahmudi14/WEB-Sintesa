@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\DataResource;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ResourceService
 {
@@ -32,6 +33,39 @@ class ResourceService
     public static function categories(): array
     {
         return self::CATEGORIES;
+    }
+
+    public static function rules(): array
+    {
+        return [
+            'title' => 'required|string|max:255',
+
+            'description' => 'required|string|max:10000',
+
+            'category' => [
+                'required',
+                'string',
+                Rule::in(array_keys(self::categories())),
+            ],
+
+            'year' => 'required|integer|between:1900,2100',
+
+            'source_name' => 'required|string|max:255',
+
+            'url' => 'required|string|url:http,https|max:2048',
+        ];
+    }
+
+    public static function attributes(): array
+    {
+        return [
+            'title' => 'judul resource',
+            'description' => 'deskripsi',
+            'category' => 'kategori',
+            'year' => 'tahun',
+            'source_name' => 'nama sumber',
+            'url' => 'URL resource',
+        ];
     }
 
     public function getIndexData(array $filters): array

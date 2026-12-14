@@ -110,3 +110,262 @@
         flex: 1;
     }
 }
+
+.rs-admin-filter > .ai-search {
+    flex: 1 1 220px;
+    min-width: 180px;
+}
+
+.rs-admin-year {
+    flex: 0 1 150px;
+    min-width: 130px;
+}
+
+.rs-admin-actions {
+    flex-shrink: 0;
+}
+
+.rs-admin-table {
+    min-width: 900px;
+}
+
+.rs-admin-columns > col:nth-child(1) {
+    width: 6%;
+}
+
+.rs-admin-columns > col:nth-child(2) {
+    width: 35%;
+}
+
+.rs-admin-columns > col:nth-child(3) {
+    width: 16%;
+}
+
+.rs-admin-columns > col:nth-child(4) {
+    width: 10%;
+}
+
+.rs-admin-columns > col:nth-child(5) {
+    width: 23%;
+}
+
+.rs-admin-columns > col:nth-child(6) {
+    width: 10%;
+}
+
+.rs-admin-table td {
+    vertical-align: top;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.rs-admin-table .ai-table-code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.rs-admin-source {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+    color: var(--ai-blue);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.rs-admin-source span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.rs-admin-source svg {
+    flex: 0 0 13px;
+    width: 13px;
+    height: 13px;
+    margin-top: 3px;
+}
+
+.rs-admin-source:hover {
+    text-decoration: underline;
+}
+
+.rs-admin-section {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--ai-line);
+}
+
+.rs-admin-visit {
+    margin-top: 12px;
+}
+
+.rs-admin-tabs {
+    padding: 0;
+    margin-bottom: 22px;
+}
+
+.rs-preview-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.rs-template {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    background: #fafcfc;
+    border: 1px solid var(--ai-line);
+    border-radius: 8px;
+}
+
+.rs-template-copy {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.rs-template-copy strong {
+    display: block;
+    color: var(--ai-navy);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.rs-template-copy p {
+    margin: 5px 0 0;
+    color: var(--ai-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.rs-template > .ai-btn {
+    flex-shrink: 0;
+}
+
+.rs-import-guide {
+    display: grid;
+    gap: 9px;
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: #f4f8f8;
+    border: 1px solid var(--ai-line);
+    border-radius: 8px;
+}
+
+.rs-import-guide strong {
+    color: var(--ai-blue);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.rs-import-guide ul {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    padding-left: 18px;
+    list-style: disc;
+    color: var(--ai-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.rs-preview-table {
+    min-width: 1350px;
+}
+
+.rs-preview-table td {
+    vertical-align: top;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.rs-preview-title {
+    min-width: 200px;
+    max-width: 280px;
+}
+
+.rs-preview-description {
+    min-width: 260px;
+    max-width: 380px;
+    white-space: pre-wrap;
+}
+
+.rs-preview-url {
+    min-width: 220px;
+    max-width: 320px;
+}
+
+.rs-preview-url a {
+    color: var(--ai-blue);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.rs-preview-url a:hover {
+    text-decoration: underline;
+}
+
+.rs-preview-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.rs-preview-status.is-new {
+    color: #047857;
+    background: #ecfdf5;
+}
+
+.rs-preview-status.is-duplicate {
+    color: #b45309;
+    background: #fffbeb;
+}
+
+@media (max-width: 640px) {
+    .rs-admin-filter {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    .rs-admin-filter > .ai-search {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    .rs-admin-year {
+        min-width: 0;
+    }
+
+    .rs-admin-actions {
+        width: 100%;
+    }
+
+    .rs-admin-actions > .ai-primary {
+        flex: 1;
+    }
+
+    .rs-template {
+        padding: 12px;
+    }
+
+    .rs-template > .ai-btn {
+        width: 100%;
+    }
+
+    .rs-import-guide {
+        padding: 12px;
+    }
+}
