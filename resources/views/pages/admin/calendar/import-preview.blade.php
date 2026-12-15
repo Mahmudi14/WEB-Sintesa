@@ -196,83 +196,123 @@ $canCommit =
 
                             </td>
 
+
                             <td>
 
                                 <div class="cal-import-result">
 
                                     <span class="{{ $status['class'] }}">
-
                                         {{ $status['label'] }}
-
                                     </span>
 
                                     @if ($row['status'] === 'conflict')
 
+                                    @php
+                                    $options = [
+                                    [
+                                    'value' => '',
+                                    'label' => 'Pilih tindakan',
+                                    ],
+                                    [
+                                    'value' => 'new',
+                                    'label' => 'Tambahkan agenda baru',
+                                    ],
+                                    ];
+
+                                    foreach ($row['candidates'] as $candidate) {
+                                    $start = \Carbon\CarbonImmutable::parse(
+                                    $candidate['start_date']
+                                    )->locale('id');
+
+                                    $end = \Carbon\CarbonImmutable::parse(
+                                    $candidate['end_date']
+                                    ?? $candidate['start_date']
+                                    )->locale('id');
+
+                                    $period = $start->isSameDay($end)
+                                    ? $start->translatedFormat('j M Y')
+                                    : $start->translatedFormat('j M Y')
+                                    . ' – '
+                                    . $end->translatedFormat('j M Y');
+
+                                    $options[] = [
+                                    'value' => 'update:' . $candidate['id'],
+                                    'label' => 'Timpa ' . $period,
+                                    'note' => $candidate['location'] ?? '',
+                                    ];
+                                    }
+
+                                    $options[] = [
+                                    'value' => 'skip',
+                                    'label' => 'Lewati agenda',
+                                    ];
+
+                                    $selected = old("choices.$index", '');
+
+                                    $selected = is_string($selected)
+                                    ? $selected
+                                    : '';
+
+                                    $initial = collect($options)
+                                    ->firstWhere('value', $selected)['label']
+                                    ?? 'Pilih tindakan';
+                                    @endphp
+
                                     <small>
-                                        Terdapat agenda dengan judul
-                                        sama pada tanggal berbeda.
+                                        Terdapat agenda dengan judul sama
+                                        pada tanggal berbeda.
                                     </small>
 
-                                    <select class="cal-import-choice" name="choices[{{ $index }}]"
-                                        form="calendar-import" aria-label="Keputusan untuk {{ $row['title'] }}"
-                                        required>
+                                    <div class="cal-import-dropdown" x-data="{
+                options: @js($options),
+                selected: @js($selected),
+                invalid: false,
 
-                                        <option value="">
-                                            Pilih tindakan
-                                        </option>
+                choose(value) {
+                    this.selected = value;
+                    this.$refs.native.value = value;
+                    this.invalid = false;
+                }
+            }">
 
-                                        <option value="new" @selected(old("choices.$index")==='new' )>
+                                        <select class="cal-native-select" name="choices[{{ $index }}]"
+                                            form="calendar-import" x-ref="native" x-model="selected" tabindex="-1"
+                                            aria-label="Keputusan untuk {{ $row['title'] }}" x-on:invalid.prevent="
+                    invalid = true;
+                    $el.parentElement.querySelector('.st-trigger')?.focus();
+                " required>
 
-                                            Tambahkan agenda baru
+                                            @foreach ($options as $option)
 
-                                        </option>
+                                            <option value="{{ $option['value'] }}"
+                                                @selected($selected===$option['value'])>
 
-                                        @foreach ($row['candidates'] as $candidate)
+                                                {{ $option['label'] }}
 
-                                        @php
-                                        $start = \Carbon\CarbonImmutable::parse(
-                                        $candidate['start_date']
-                                        )->locale('id');
+                                            </option>
 
-                                        $end = \Carbon\CarbonImmutable::parse(
-                                        $candidate['end_date']
-                                        ?? $candidate['start_date']
-                                        )->locale('id');
+                                            @endforeach
 
-                                        $period = $start->isSameDay($end)
-                                        ? $start->translatedFormat('j M Y')
-                                        : $start->translatedFormat('j M Y')
-                                        . ' – '
-                                        . $end->translatedFormat('j M Y');
-                                        @endphp
+                                        </select>
 
-                                        <option value="update:{{ $candidate['id'] }}" @selected(
-                                            old("choices.$index")==='update:' . $candidate['id'] )>
+                                        <x-stat-dropdown options="options" value="selected" select="choose"
+                                            label="Pilih tindakan" :initial="$initial" />
 
-                                            Timpa {{ $period }}
-                                            {{ $candidate['location']
-                                            ? ' · ' . $candidate['location']
-                                            : '' }}
+                                        <small class="cal-import-error" x-show="invalid" x-cloak>
 
-                                        </option>
+                                            Tindakan wajib dipilih.
 
-                                        @endforeach
+                                        </small>
 
-                                        <option value="skip" @selected(old("choices.$index")==='skip' )>
+                                        @error("choices.$index")
 
-                                            Lewati agenda
+                                        <small class="cal-import-error">
+                                            {{ $message }}
+                                        </small>
 
-                                        </option>
+                                        @enderror
 
-                                    </select>
-
-                                    @error("choices.$index")
-
-                                    <small class="text-red-600">
-                                        {{ $message }}
-                                    </small>
-
-                                    @enderror
+                                    </div>
 
                                     @elseif ($row['status'] === 'update')
 
@@ -297,6 +337,7 @@ $canCommit =
                                 </div>
 
                             </td>
+
 
                         </tr>
 

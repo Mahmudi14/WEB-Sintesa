@@ -1022,21 +1022,6 @@
     font-weight: 500;
 }
 
-.cal-preview-table .sid-region-col,
-.cal-preview-table .sid-region-name {
-    min-width: 210px;
-
-    white-space: normal;
-}
-
-.cal-preview-description {
-    min-width: 230px;
-
-    white-space: normal !important;
-
-    overflow-wrap: anywhere;
-}
-
 .cal-new {
     color: #047857;
 
@@ -1326,4 +1311,88 @@
     .cal-import-stat > strong {
         font-size: 23px;
     }
+}
+
+.cal-preview-table {
+    --sid-table-min: 1180px;
+
+    width: 100%;
+    table-layout: fixed;
+}
+
+.cal-preview-table .cal-col-title {
+    width: 20%;
+}
+
+.cal-preview-table .cal-col-date {
+    width: 11%;
+}
+
+.cal-preview-table .cal-col-location {
+    width: 14%;
+}
+
+.cal-preview-table .cal-col-description {
+    width: 23%;
+}
+
+.cal-preview-table .cal-col-result {
+    width: 21%;
+}
+
+.cal-preview-table .sid-region-col,
+.cal-preview-table .sid-region-name {
+    width: auto;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.cal-preview-table thead th,
+.cal-preview-table tbody th,
+.cal-preview-table tbody td {
+    box-sizing: border-box;
+    padding: 12px;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.cal-preview-table tbody td:nth-child(2),
+.cal-preview-table tbody td:nth-child(3) {
+    white-space: nowrap;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-preview-description {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.cal-preview-table .cal-import-result {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+}
+
+.cal-preview-table .cal-import-result > small {
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.cal-preview-table .cal-import-choice {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 36px;
+    padding: 8px 10px;
+    font-size: 12px;
+    text-overflow: ellipsis;
 }
