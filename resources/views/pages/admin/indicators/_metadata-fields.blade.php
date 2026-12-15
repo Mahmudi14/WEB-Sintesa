@@ -33,9 +33,7 @@ $unitLocked = $record !== null && !empty($years ?? []);
         <input type="text" name="name" maxlength="255" value="{{ old('name', $record?->name) }}"
             placeholder="Masukkan nama tabel" required>
 
-        @error('name')
-        <small class="text-red-600">{{ $message }}</small>
-        @enderror
+        <x-ui.field-error :field="'name'" />
 
     </label>
 
@@ -46,9 +44,7 @@ $unitLocked = $record !== null && !empty($years ?? []);
         <input type="text" name="short" maxlength="30" value="{{ old('short', $record?->short) }}"
             placeholder="Masukkan singkatan indikator" required>
 
-        @error('short')
-        <small class="text-red-600">{{ $message }}</small>
-        @enderror
+        <x-ui.field-error :field="'short'" />
 
     </label>
 
@@ -64,9 +60,7 @@ $unitLocked = $record !== null && !empty($years ?? []);
 
         <input type="hidden" name="unit" value="{{ $record->unit }}">
 
-        @error('unit')
-        <small class="text-red-600">{{ $message }}</small>
-        @enderror
+        <x-ui.field-error :field="'unit'" />
 
     </label>
 
@@ -138,9 +132,7 @@ $unitLocked = $record !== null && !empty($years ?? []);
 
         </small>
 
-        @error($name)
-        <small class="text-red-600">{{ $message }}</small>
-        @enderror
+        <x-ui.field-error :field="$name" />
 
     </div>
 
@@ -155,9 +147,7 @@ $unitLocked = $record !== null && !empty($years ?? []);
         <input type="text" name="source" maxlength="255" value="{{ old('source', $record?->source) }}"
             placeholder="Masukkan sumber data statistik" required>
 
-        @error('source')
-        <small class="text-red-600">{{ $message }}</small>
-        @enderror
+        <x-ui.field-error :field="'source'" />
 
     </label>
 
@@ -174,9 +164,7 @@ $unitLocked = $record !== null && !empty($years ?? []);
             publik sebagai referensi data tambahan.
         </small>
 
-        @error('spreadsheet_url')
-        <small class="text-red-600">{{ $message }}</small>
-        @enderror
+        <x-ui.field-error :field="'spreadsheet_url'" />
 
     </label>
 
@@ -187,9 +175,7 @@ $unitLocked = $record !== null && !empty($years ?? []);
         <textarea name="description" rows="4" maxlength="10000"
             placeholder="Tuliskan definisi atau penjelasan indikator...">{{ old('description', $record?->description) }}</textarea>
 
-        @error('description')
-        <small class="text-red-600">{{ $message }}</small>
-        @enderror
+        <x-ui.field-error :field="'description'" />
 
     </label>
 

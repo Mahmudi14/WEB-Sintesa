@@ -111,7 +111,15 @@ $submitted = old('_settings') === '1';
 
     <div class="ai-panel ai-form-panel">
 
-        <x-admin.feedback notice="home_notice" />
+        <x-admin.feedback notice="home_notice" :inline="[
+        ...array_keys($sections),
+        'featured',
+        'featured.*',
+        'charts',
+        'charts.*',
+        'default_series_id',
+        'chart_years',
+    ]" />
 
         <form method="POST" action="{{ route('admin.home.update') }}" x-cloak>
 
@@ -155,7 +163,7 @@ $submitted = old('_settings') === '1';
                         </span>
 
                     </label>
-
+                    <x-ui.field-error :field="$name" />
                 </div>
 
                 @endforeach
@@ -210,6 +218,23 @@ $submitted = old('_settings') === '1';
 
                     </div>
 
+                    <div x-cloak x-show="group.type === 'featured'">
+
+                        <x-ui.field-error :field="[
+        'featured',
+        'featured.*',
+    ]" />
+
+                    </div>
+
+                    <div x-cloak x-show="group.type === 'charts'">
+
+                        <x-ui.field-error :field="[
+        'charts',
+        'charts.*',
+    ]" />
+
+                    </div>
                     <div class="hm-selection-list">
 
                         <template x-for="(row, index) in group.rows" x-bind:key="row.key">
@@ -364,6 +389,8 @@ $submitted = old('_settings') === '1';
                         <x-stat-dropdown options="defaultOptions" value="defaultSeries" select="setDefault"
                             label="Grafik default" initial="Pilih grafik default" />
 
+                        <x-ui.field-error field="default_series_id" />
+
                     </div>
 
                     <div class="ai-field ai-field-dropdown">
@@ -374,6 +401,7 @@ $submitted = old('_settings') === '1';
 
                         <x-stat-dropdown options="chartYearOptions" value="chartYears" select="setChartYears"
                             label="Rentang tahun grafik" initial="5 tahun terakhir" :calendar="true" />
+                        <x-ui.field-error field="chart_years" />
 
                     </div>
 

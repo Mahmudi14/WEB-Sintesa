@@ -63,7 +63,15 @@ $event?->end_date?->toDateString() ?? ''
 
     <div class="ai-panel ai-form-panel">
 
-        <x-admin.feedback notice="calendar_notice" />
+        <x-admin.feedback notice="calendar_notice" :inline="$mode === 'excel'
+        ? ['file']
+        : [
+            'title',
+            'start_date',
+            'end_date',
+            'location',
+            'description',
+        ]" />
 
         @unless ($event)
 
@@ -197,9 +205,7 @@ $event?->end_date?->toDateString() ?? ''
                         <input type="text" name="title" value="{{ old('title', $event?->title) }}" maxlength="255"
                             placeholder="Masukkan judul agenda" required>
 
-                        @error('title')
-                        <small class="text-red-600">{{ $message }}</small>
-                        @enderror
+                        <x-ui.field-error :field="'title'" />
 
                     </label>
 
@@ -210,9 +216,7 @@ $event?->end_date?->toDateString() ?? ''
                         <input type="date" name="start_date" value="{{ $startDate }}" min="1900-01-01" max="2100-12-31"
                             x-model="startDate" required>
 
-                        @error('start_date')
-                        <small class="text-red-600">{{ $message }}</small>
-                        @enderror
+                        <x-ui.field-error :field="'start_date'" />
 
                     </label>
 
@@ -226,9 +230,7 @@ $event?->end_date?->toDateString() ?? ''
                         <input type="date" name="end_date" value="{{ $endDate }}" min="1900-01-01" max="2100-12-31"
                             x-bind:min="startDate || '1900-01-01'">
 
-                        @error('end_date')
-                        <small class="text-red-600">{{ $message }}</small>
-                        @enderror
+                        <x-ui.field-error :field="'end_date'" />
 
                     </label>
 
@@ -246,9 +248,7 @@ $event?->end_date?->toDateString() ?? ''
                         <input type="text" name="location" value="{{ old('location', $event?->location) }}"
                             maxlength="255" placeholder="Masukkan lokasi kegiatan">
 
-                        @error('location')
-                        <small class="text-red-600">{{ $message }}</small>
-                        @enderror
+                        <x-ui.field-error :field="'location'" />
 
                     </label>
 
@@ -262,9 +262,7 @@ $event?->end_date?->toDateString() ?? ''
                         <textarea name="description" rows="3" maxlength="5000"
                             placeholder="Masukkan deskripsi agenda">{{ old('description', $event?->description) }}</textarea>
 
-                        @error('description')
-                        <small class="text-red-600">{{ $message }}</small>
-                        @enderror
+                        <x-ui.field-error :field="'description'" />
 
                     </label>
 

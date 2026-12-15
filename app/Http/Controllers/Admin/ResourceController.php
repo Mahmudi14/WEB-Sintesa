@@ -150,7 +150,7 @@ class ResourceController extends Controller
                     'mode' => 'excel',
                 ])
                 ->withErrors([
-                    'file' => 'Preview tidak tersedia atau telah kedaluwarsa.',
+                    'import' => 'Preview tidak tersedia atau telah kedaluwarsa.',
                 ]);
         }
 

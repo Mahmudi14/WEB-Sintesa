@@ -164,11 +164,7 @@ $summary = [
             </span>
         </label>
 
-        @error('confirm')
-        <small class="text-red-600">
-            {{ $message }}
-        </small>
-        @enderror
+        <x-ui.field-error :field="'confirm'" />
 
         <div class="ai-form-footer">
 

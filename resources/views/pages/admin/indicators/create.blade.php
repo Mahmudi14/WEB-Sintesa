@@ -26,7 +26,16 @@
             <p>Lengkapi identitas indikator. Kolom bertanda * wajib diisi.</p>
         </div>
 
-        <x-admin.feedback notice="indicator_notice" />
+        <x-admin.feedback notice="indicator_notice" :inline="[
+        'name',
+        'short',
+        'category',
+        'unit',
+        'source',
+        'spreadsheet_url',
+        'description',
+        'file',
+    ]" />
         @include('pages.admin.indicators._metadata-fields')
 
         <section class="ai-create-upload">
@@ -49,7 +58,8 @@
                     </div>
                 </div>
                 <div class="ai-template-actions">
-                    <a class="ai-btn ai-outline" href="{{ route('admin.indicators.create.template', ['year' => now()->year]) }}">
+                    <a class="ai-btn ai-outline"
+                        href="{{ route('admin.indicators.create.template', ['year' => now()->year]) }}">
                         <x-icon name="download" />
                         Download Template
                     </a>
@@ -73,7 +83,8 @@
 
         <div class="ai-form-footer">
             <a href="{{ route('admin.indicators.index') }}" class="ai-btn ai-outline">Batal</a>
-            <button type="submit" class="ai-btn ai-primary" x-text="fileName ? 'Simpan & Preview Data' : 'Simpan Tabel'">
+            <button type="submit" class="ai-btn ai-primary"
+                x-text="fileName ? 'Simpan & Preview Data' : 'Simpan Tabel'">
                 Simpan Tabel
             </button>
         </div>

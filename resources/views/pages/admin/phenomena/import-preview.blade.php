@@ -56,7 +56,7 @@ $newRows = count($rows) - $duplicates;
 
     <div class="ai-panel ai-form-panel ai-dashboard-import">
 
-        <x-admin.feedback notice="phenomenon_notice" />
+        <x-admin.feedback notice="phenomenon_notice" :inline="['confirm']" />
 
         <div class="ai-import-content">
 
@@ -255,13 +255,7 @@ $newRows = count($rows) - $duplicates;
 
                 </label>
 
-                @error('confirm')
-
-                <small class="text-red-600">
-                    {{ $message }}
-                </small>
-
-                @enderror
+                <x-ui.field-error :field="'confirm'" />
 
                 <div class="ai-form-footer">
 

@@ -24,7 +24,11 @@
     <div class="sd-shell">
         <x-navbar :title="$__env->yieldContent('title', 'Beranda')" />
         <main class="sd-main" id="main-content" tabindex="-1">
+
+            <x-ui.alert />
+
             @yield('content')
+
         </main>
         <x-footer />
     </div>

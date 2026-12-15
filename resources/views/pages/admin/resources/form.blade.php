@@ -54,7 +54,16 @@ request()->query('mode') === 'excel'
 
     <div class="ai-panel ai-form-panel">
 
-        <x-admin.feedback notice="resource_notice" />
+        <x-admin.feedback notice="resource_notice" :inline="$mode === 'excel'
+        ? ['file']
+        : [
+            'title',
+            'description',
+            'category',
+            'year',
+            'source_name',
+            'url',
+        ]" />
 
         @unless ($editing)
 
@@ -112,11 +121,7 @@ request()->query('mode') === 'excel'
                         <input type="text" name="title" maxlength="255" value="{{ old('title', $resource?->title) }}"
                             placeholder="Masukkan judul resource" required>
 
-                        @error('title')
-                        <small class="text-red-600">
-                            {{ $message }}
-                        </small>
-                        @enderror
+                        <x-ui.field-error :field="'title'" />
 
                     </label>
 
@@ -128,11 +133,7 @@ request()->query('mode') === 'excel'
                             placeholder="Jelaskan isi dan kegunaan resource"
                             required>{{ old('description', $resource?->description) }}</textarea>
 
-                        @error('description')
-                        <small class="text-red-600">
-                            {{ $message }}
-                        </small>
-                        @enderror
+                        <x-ui.field-error :field="'description'" />
 
                     </label>
 
@@ -207,13 +208,7 @@ request()->query('mode') === 'excel'
 
                         </small>
 
-                        @error('category')
-
-                        <small class="text-red-600">
-                            {{ $message }}
-                        </small>
-
-                        @enderror
+                        <x-ui.field-error :field="'category'" />
 
                     </div>
 
@@ -225,11 +220,7 @@ request()->query('mode') === 'excel'
                         <input type="number" name="year" min="1900" max="2100"
                             value="{{ old('year', $resource?->year ?? now('Asia/Makassar')->year) }}" required>
 
-                        @error('year')
-                        <small class="text-red-600">
-                            {{ $message }}
-                        </small>
-                        @enderror
+                        <x-ui.field-error :field="'year'" />
 
                     </label>
 
@@ -258,11 +249,7 @@ request()->query('mode') === 'excel'
                                 value="{{ old('source_name', $resource?->source_name) }}"
                                 placeholder="Contoh: BPS Provinsi Sulawesi Barat" required>
 
-                            @error('source_name')
-                            <small class="text-red-600">
-                                {{ $message }}
-                            </small>
-                            @enderror
+                            <x-ui.field-error :field="'source_name'" />
 
                         </label>
 
@@ -273,11 +260,7 @@ request()->query('mode') === 'excel'
                             <input type="url" name="url" maxlength="2048" value="{{ old('url', $resource?->url) }}"
                                 placeholder="https://..." required>
 
-                            @error('url')
-                            <small class="text-red-600">
-                                {{ $message }}
-                            </small>
-                            @enderror
+                            <x-ui.field-error :field="'url'" />
 
                         </label>
 

@@ -27,9 +27,28 @@ $spreadsheetUrl = trim($indicator->spreadsheet_url ?? '');
 $hasSpreadsheet = filter_var($spreadsheetUrl, FILTER_VALIDATE_URL)
 && strtolower(parse_url($spreadsheetUrl, PHP_URL_SCHEME) ?? '') === 'https';
 
+$metadataErrorFields = [
+'name',
+'short',
+'category',
+'unit',
+'source',
+'spreadsheet_url',
+'description',
+];
+
 $editMetadata = $tab === 'metadata'
-&& $errors->any()
-&& old('name') !== null;
+&& $errors->hasAny($metadataErrorFields);
+
+$inlineErrors = match ($tab) {
+'metadata' => $editMetadata
+? $metadataErrorFields
+: [],
+
+'data' => ['file'],
+
+default => [],
+};
 
 $yearOptions = array_values(
 array_unique(array_map('intval', $years))
@@ -120,7 +139,7 @@ $tabs = [
 
         </nav>
 
-        <x-admin.feedback notice="indicator_notice" />
+        <x-admin.feedback notice="indicator_notice" :inline="$inlineErrors" />
 
         @if ($tab === 'data')
 
@@ -208,12 +227,15 @@ $tabs = [
 
                         <span>File Excel (.xlsx)</span>
 
-                        <input type="file" name="file" accept=".xlsx" required>
+                        <input type="file" name="file" accept=".xlsx"
+                            aria-invalid="{{ $errors->has('file') ? 'true' : 'false' }}" required>
 
                         <small class="ai-field-hint">
                             Maksimal 4 MB. Gunakan nilai angka
                             tanpa rumus Excel.
                         </small>
+
+                        <x-ui.field-error field="file" />
 
                     </label>
 

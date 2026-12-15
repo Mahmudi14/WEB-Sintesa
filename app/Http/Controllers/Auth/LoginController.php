@@ -42,7 +42,7 @@ class LoginController extends Controller
             $seconds = RateLimiter::availableIn($key);
 
             return back()->withErrors([
-                'email' => "Terlalu banyak percobaan. Coba kembali dalam {$seconds} detik.",
+                'auth' => "Terlalu banyak percobaan. Coba kembali dalam {$seconds} detik.",
             ])->withInput($request->only('email', 'remember'));
         }
 
@@ -58,7 +58,7 @@ class LoginController extends Controller
             RateLimiter::hit($key, 60);
 
             return back()->withErrors([
-                'email' => 'Email atau kata sandi tidak sesuai.',
+                'auth' => 'Email atau kata sandi tidak sesuai.',
             ])->withInput($request->only('email', 'remember'));
         }
 

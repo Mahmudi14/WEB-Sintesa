@@ -1,7 +1,3 @@
-/* =========================================
-   SINTESA - GLOBAL UI STORE
-========================================= */
-
 export default function registerUI(Alpine) {
     let nextId = 0;
 
@@ -10,16 +6,15 @@ export default function registerUI(Alpine) {
 
     Alpine.store("ui", {
         toasts: [],
+        alertMessage: null,
         confirmation: null,
         loading: null,
         loadingCount: 0,
 
-        /* =================================
-           TOAST NOTIFICATION
-        ================================= */
-
-        toast(message, type = "info", duration = 4000) {
-            const types = ["success", "error", "warning", "info"];
+        toast(message, type = "success", duration = 4000) {
+            if (type !== "success") {
+                return this.alert(message, type);
+            }
 
             const id = ++nextId;
 
@@ -28,7 +23,7 @@ export default function registerUI(Alpine) {
             this.toasts.push({
                 id,
                 message: String(message),
-                type: types.includes(type) ? type : "info",
+                type: "success",
                 duration,
                 paused: false,
             });
@@ -63,6 +58,7 @@ export default function registerUI(Alpine) {
             }
 
             timer.reasons.add(reason);
+
             toast.paused = true;
         },
 
@@ -101,21 +97,30 @@ export default function registerUI(Alpine) {
             return this.toast(message, "success", duration);
         },
 
-        error(message, duration = 6000) {
-            return this.toast(message, "error", duration);
+        alert(message, type = "error") {
+            const types = ["error", "warning", "info"];
+
+            this.alertMessage = {
+                message: String(message),
+                type: types.includes(type) ? type : "error",
+            };
         },
 
-        warning(message, duration = 5000) {
-            return this.toast(message, "warning", duration);
+        clearAlert() {
+            this.alertMessage = null;
         },
 
-        info(message, duration = 4000) {
-            return this.toast(message, "info", duration);
+        error(message) {
+            return this.alert(message, "error");
         },
 
-        /* =================================
-           CONFIRMATION
-        ================================= */
+        warning(message) {
+            return this.alert(message, "warning");
+        },
+
+        info(message) {
+            return this.alert(message, "info");
+        },
 
         ask(options = {}) {
             if (this.confirmation || this.loading) {
@@ -157,10 +162,6 @@ export default function registerUI(Alpine) {
             this.confirmation = null;
         },
 
-        /* =================================
-           FORM CONFIRMATION
-        ================================= */
-
         confirmForm(event, options = {}) {
             const form = event.currentTarget;
             const submitter = event.submitter;
@@ -189,10 +190,6 @@ export default function registerUI(Alpine) {
                 },
             });
         },
-
-        /* =================================
-           LOADING OVERLAY
-        ================================= */
 
         startLoading(message = "Memproses data...") {
             this.loadingCount++;

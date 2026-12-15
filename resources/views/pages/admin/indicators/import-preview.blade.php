@@ -69,7 +69,13 @@ $decimals,
 
     <div class="ai-panel ai-form-panel ai-dashboard-import">
 
-        <x-admin.feedback notice="indicator_notice" />
+        <x-admin.feedback notice="indicator_notice" :inline="array_filter([
+        $preview['new'] ? 'approve_series' : null,
+        $preview['overwrites'] ? 'approve_overwrite' : null,
+        !$preview['new'] && !$preview['overwrites']
+            ? 'confirm'
+            : null,
+    ])" />
 
         <div class="ai-import-content">
 
@@ -230,6 +236,7 @@ $decimals,
                     </span>
 
                 </label>
+                <x-ui.field-error field="approve_series" />
 
                 @endif
 
@@ -251,6 +258,7 @@ $decimals,
                     </span>
 
                 </label>
+                <x-ui.field-error field="approve_overwrite" />
 
                 @endif
 
@@ -268,6 +276,7 @@ $decimals,
                     </span>
 
                 </label>
+                <x-ui.field-error field="confirm" />
 
                 @endif
 

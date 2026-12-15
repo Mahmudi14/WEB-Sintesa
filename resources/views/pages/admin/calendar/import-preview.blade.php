@@ -7,6 +7,13 @@
 @php
 $rows = $preview['rows'];
 
+$inlineErrors = collect($rows)
+->filter(fn ($row) => $row['status'] === 'conflict')
+->keys()
+->map(fn ($index) => "choices.$index")
+->push('confirm')
+->all();
+
 $statuses = [
 'new' => [
 'label' => 'Agenda Baru',
@@ -74,7 +81,7 @@ $canCommit =
 
     <div class="ai-panel ai-form-panel ai-dashboard-import">
 
-        <x-admin.feedback notice="calendar_notice" />
+        <x-admin.feedback notice="calendar_notice" :inline="$inlineErrors" />
 
         <div class="ai-import-content">
 
@@ -304,13 +311,7 @@ $canCommit =
 
                                         </small>
 
-                                        @error("choices.$index")
-
-                                        <small class="cal-import-error">
-                                            {{ $message }}
-                                        </small>
-
-                                        @enderror
+                                        <x-ui.field-error :field="'choices.' . $index" class="cal-import-error" />
 
                                     </div>
 
@@ -398,6 +399,8 @@ $canCommit =
                     </span>
 
                 </label>
+
+                <x-ui.field-error field="confirm" />
 
                 <div class="ai-form-footer">
 

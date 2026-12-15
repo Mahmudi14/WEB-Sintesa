@@ -123,7 +123,23 @@ $sources = [
 
     <div class="ai-panel ai-form-panel">
 
-        <x-admin.feedback notice="phenomenon_notice" />
+        <x-admin.feedback notice="phenomenon_notice" :inline="$mode === 'excel'
+        ? ['file']
+        : [
+            'title',
+            'description',
+            'year',
+            'regions',
+            'regions.*',
+            'categories',
+            'categories.*',
+            'months',
+            'months.*',
+            'relevances',
+            'relevances.*',
+            'sources',
+            'sources.*',
+        ]" />
 
         @unless ($editing)
 
@@ -182,11 +198,7 @@ $sources = [
                             value="{{ old('title', $record['title'] ?? '') }}" placeholder="Masukkan judul fenomena"
                             required>
 
-                        @error('title')
-                        <small class="text-red-600">
-                            {{ $message }}
-                        </small>
-                        @enderror
+                        <x-ui.field-error :field="'title'" />
 
                     </label>
 
@@ -198,11 +210,7 @@ $sources = [
                             placeholder="Jelaskan fenomena yang terjadi"
                             required>{{ old('description', $record['description'] ?? '') }}</textarea>
 
-                        @error('description')
-                        <small class="text-red-600">
-                            {{ $message }}
-                        </small>
-                        @enderror
+                        <x-ui.field-error :field="'description'" />
 
                     </label>
 
@@ -213,11 +221,7 @@ $sources = [
                         <input type="number" name="year" min="1900" max="2100"
                             value="{{ old('year', $record['year'] ?? now('Asia/Makassar')->year) }}" required>
 
-                        @error('year')
-                        <small class="text-red-600">
-                            {{ $message }}
-                        </small>
-                        @enderror
+                        <x-ui.field-error :field="'year'" />
 
                     </label>
 
@@ -255,17 +259,10 @@ $sources = [
 
                     </div>
 
-                    @error('regions')
-                    <small class="text-red-600">
-                        {{ $message }}
-                    </small>
-                    @enderror
-
-                    @error('regions.*')
-                    <small class="text-red-600">
-                        {{ $message }}
-                    </small>
-                    @enderror
+                    <x-ui.field-error :field="[
+    'regions',
+    'regions.*',
+]" />
 
                 </section>
 
@@ -298,17 +295,10 @@ $sources = [
 
                     </div>
 
-                    @error('categories')
-                    <small class="text-red-600">
-                        {{ $message }}
-                    </small>
-                    @enderror
-
-                    @error('categories.*')
-                    <small class="text-red-600">
-                        {{ $message }}
-                    </small>
-                    @enderror
+                    <x-ui.field-error :field="[
+    'categories',
+    'categories.*',
+]" />
 
                 </section>
 
@@ -342,17 +332,10 @@ $sources = [
 
                     </div>
 
-                    @error('months')
-                    <small class="text-red-600">
-                        {{ $message }}
-                    </small>
-                    @enderror
-
-                    @error('months.*')
-                    <small class="text-red-600">
-                        {{ $message }}
-                    </small>
-                    @enderror
+                    <x-ui.field-error :field="[
+    'months',
+    'months.*',
+]" />
 
                 </section>
 
@@ -435,23 +418,10 @@ $sources = [
 
                     </div>
 
-                    @error('relevances')
-                    <small class="text-red-600">
-                        {{ $message }}
-                    </small>
-                    @enderror
-
-                    @error('relevances.*.indicator_name')
-                    <small class="text-red-600">
-                        {{ $message }}
-                    </small>
-                    @enderror
-
-                    @error('relevances.*.direction')
-                    <small class="text-red-600">
-                        {{ $message }}
-                    </small>
-                    @enderror
+                    <x-ui.field-error :field="[
+    'relevances',
+    'relevances.*',
+]" />
 
                 </section>
 
@@ -516,23 +486,10 @@ $sources = [
 
                     </div>
 
-                    @error('sources')
-                    <small class="text-red-600">
-                        {{ $message }}
-                    </small>
-                    @enderror
-
-                    @error('sources.*.name')
-                    <small class="text-red-600">
-                        {{ $message }}
-                    </small>
-                    @enderror
-
-                    @error('sources.*.url')
-                    <small class="text-red-600">
-                        {{ $message }}
-                    </small>
-                    @enderror
+                    <x-ui.field-error :field="[
+    'sources',
+    'sources.*',
+]" />
 
                 </section>
 

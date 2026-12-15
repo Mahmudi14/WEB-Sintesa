@@ -5,6 +5,18 @@
 @section('content')
 
 @php
+
+$inlineErrors = match ($tab) {
+'metadata' => !$dataset->archived
+? ['name', 'category', 'unit']
+: [],
+
+'data' => !$dataset->archived
+? ['file']
+: [],
+
+default => [],
+};
 $columnCount = 3 + (int) $hasPeriod + count($dimensions) + count($series);
 @endphp
 
@@ -47,7 +59,7 @@ $columnCount = 3 + (int) $hasPeriod + count($dimensions) + count($series);
             @endforeach
         </nav>
 
-        <x-admin.feedback notice="dashboard_notice" />
+        <x-admin.feedback notice="dashboard_notice" :inline="$inlineErrors" />
 
         @if ($tab === 'data')
 
@@ -166,13 +178,18 @@ $columnCount = 3 + (int) $hasPeriod + count($dimensions) + count($series);
                     @csrf
 
                     <label class="ai-field">
+
                         <span>File Excel (.xlsx)</span>
 
-                        <input type="file" name="file" accept=".xlsx" required>
+                        <input type="file" name="file" accept=".xlsx"
+                            aria-invalid="{{ $errors->has('file') ? 'true' : 'false' }}" required>
 
                         <small class="ai-field-hint">
                             Maksimal 5 MB. Gunakan nilai angka tanpa rumus Excel.
                         </small>
+
+                        <x-ui.field-error field="file" />
+
                     </label>
 
                     <div class="ai-form-footer">

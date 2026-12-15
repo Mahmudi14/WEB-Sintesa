@@ -234,7 +234,7 @@ class IndicatorController extends Controller
             return redirect()
                 ->route('admin.indicators.show', $indicator)
                 ->withErrors([
-                    'file' => 'Preview tidak tersedia atau telah kedaluwarsa.',
+                    'import' => 'Preview tidak tersedia atau telah kedaluwarsa.',
                 ]);
         }
 

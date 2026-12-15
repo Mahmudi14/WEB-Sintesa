@@ -168,7 +168,7 @@ class DashboardController extends Controller
             return redirect()
                 ->route('admin.dashboard.show', $dataset)
                 ->withErrors([
-                    'file' => 'Preview tidak tersedia atau telah kedaluwarsa.',
+                    'import' => 'Preview tidak tersedia atau telah kedaluwarsa.',
                 ]);
         }
 

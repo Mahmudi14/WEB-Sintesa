@@ -182,18 +182,11 @@
     LARAVEL FLASH NOTIFICATIONS
     ====================================== --}}
 
-    @foreach (['success', 'error', 'warning', 'info'] as $type)
+    @if (session()->has('success'))
 
-    @if (session()->has($type))
-
-    <div hidden data-type="{{ $type }}" data-message="{{ session($type) }}" x-init="$store.ui[$el.dataset.type](
-                    $el.dataset.message
-                )">
-
+    <div hidden data-message="{{ session('success') }}" x-init="$store.ui.success($el.dataset.message)">
     </div>
 
     @endif
-
-    @endforeach
 
 </div>

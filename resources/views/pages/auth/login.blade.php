@@ -4,11 +4,19 @@
 
 @section('content')
 
-<main class="sa-layout">
+@php
+$loginErrors = collect($errors->getMessages())
+->except(['email', 'password', 'remember'])
+->flatten()
+->unique()
+->values();
 
-    {{-- =====================================
-    BRAND PANEL
-    ====================================== --}}
+$emailError = $errors->has('email');
+$passwordError = $errors->has('password');
+$rememberError = $errors->has('remember');
+@endphp
+
+<main class="sa-layout">
 
     <section class="sa-brand-panel">
 
@@ -17,7 +25,9 @@
         <a href="{{ route('beranda') }}" class="sa-brand">
 
             <div class="sa-brand-logo">
+
                 <img src="{{ asset('images/logo-sintesa.png') }}" alt="" width="58" height="58">
+
             </div>
 
             <div class="sa-brand-copy">
@@ -51,16 +61,17 @@
                 untuk mendukung pembangunan Sulawesi Barat.
             </p>
 
-            {{-- Decorative Statistical Illustration --}}
             <div class="sa-visual" aria-hidden="true">
 
                 <svg viewBox="0 0 440 180" fill="none">
 
                     <g stroke="currentColor" opacity=".12">
+
                         <path d="M0 45H440" />
                         <path d="M0 90H440" />
                         <path d="M0 135H440" />
                         <path d="M0 179H440" />
+
                     </g>
 
                     <g fill="#5F9598">
@@ -75,7 +86,7 @@
 
                         <rect x="232" y="80" width="30" height="99" rx="5" opacity=".6" />
 
-                        <rect x="287" y="45" width="30" height="134" rx="5" opacity=".7" />
+                        <rect x="287" y="38" width="30" height="141" rx="5" opacity=".7" />
 
                         <rect x="342" y="60" width="30" height="119" rx="5" opacity=".8" />
 
@@ -84,8 +95,8 @@
                     </g>
 
                     <path d="M27 100 L82 73 L137 86
-                           L192 45 L247 59 L302 25
-                           L357 40 L412 5" stroke="#B2D9D7" stroke-width="3" stroke-linecap="round"
+                            L192 45 L247 59 L302 25
+                            L357 40 L412 5" stroke="#B2D9D7" stroke-width="3" stroke-linecap="round"
                         stroke-linejoin="round" />
 
                     <g fill="#B2D9D7">
@@ -127,11 +138,6 @@
 
     </section>
 
-
-    {{-- =====================================
-    LOGIN PANEL
-    ====================================== --}}
-
     <section class="sa-form-panel">
 
         <div class="sa-form-container">
@@ -150,19 +156,6 @@
 
             <div class="sa-form-heading">
 
-                <div class="sa-heading-icon">
-
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
-                        stroke-linejoin="round" aria-hidden="true">
-
-                        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11" />
-
-                        <path d="m9 12 2 2 4-4" />
-
-                    </svg>
-
-                </div>
-
                 <h2>Masuk Admin<span>.</span></h2>
 
                 <p>
@@ -172,10 +165,9 @@
 
             </div>
 
+            <x-ui.alert />
 
-            {{-- Validation Errors --}}
-
-            @if ($errors->any())
+            @if ($loginErrors->isNotEmpty())
 
             <div class="sa-alert" role="alert">
 
@@ -188,32 +180,31 @@
                 </svg>
 
                 <div>
+
                     <strong>Login belum berhasil</strong>
 
-                    @foreach ($errors->all() as $error)
+                    @foreach ($loginErrors as $error)
+
                     <p>{{ $error }}</p>
+
                     @endforeach
+
                 </div>
 
             </div>
 
             @endif
 
-
-            {{-- Login Form --}}
-
             <form action="{{ route('login.authenticate') }}" method="POST" class="sa-form"
                 x-data="{ showPassword: false }">
 
                 @csrf
 
-                {{-- Email --}}
-
                 <div class="sa-field">
 
                     <label for="email">Alamat email</label>
 
-                    <div @class([ 'sa-input-wrap' , 'is-invalid'=> $errors->has('email')
+                    <div @class([ 'sa-input-wrap' , 'is-invalid'=> $emailError,
                         ])>
 
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -227,20 +218,20 @@
 
                         <input type="email" id="email" name="email" value="{{ old('email') }}"
                             placeholder="nama@bps.go.id" autocomplete="username"
-                            aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" required autofocus>
+                            aria-invalid="{{ $emailError ? 'true' : 'false' }}"
+                            aria-describedby="{{ $emailError ? 'email-error' : '' }}" required autofocus>
 
                     </div>
 
+                    <x-ui.field-error field="email" id="email-error" />
+
                 </div>
-
-
-                {{-- Password --}}
 
                 <div class="sa-field">
 
                     <label for="password">Kata sandi</label>
 
-                    <div @class([ 'sa-input-wrap' , 'is-invalid'=> $errors->has('password')
+                    <div @class([ 'sa-input-wrap' , 'is-invalid'=> $passwordError,
                         ])>
 
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -252,19 +243,22 @@
 
                         </svg>
 
-                        <input type="password" x-bind:type="showPassword ? 'text' : 'password'" id="password"
-                            name="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+                        <input type="password" id="password" name="password"
+                            x-bind:type="showPassword ? 'text' : 'password'" placeholder="Masukkan kata sandi"
+                            autocomplete="current-password" aria-invalid="{{ $passwordError ? 'true' : 'false' }}"
+                            aria-describedby="{{ $passwordError ? 'password-error' : '' }}" required>
 
                         <button class="sa-password-toggle" type="button" x-on:click="showPassword = !showPassword"
                             x-bind:aria-label="showPassword
                                 ? 'Sembunyikan kata sandi'
-                                : 'Tampilkan kata sandi'">
+                                : 'Tampilkan kata sandi'" aria-controls="password">
 
                             <svg x-show="!showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="1.7" aria-hidden="true">
 
                                 <path d="M2 12s3.6-7 10-7
-                                    10 7 10 7-3.6 7-10 7
+                                    10 7 10 7
+                                    -3.6 7-10 7
                                     -10-7-10-7Z" />
 
                                 <circle cx="12" cy="12" r="3" />
@@ -290,16 +284,17 @@
 
                     </div>
 
+                    <x-ui.field-error field="password" id="password-error" />
+
                 </div>
-
-
-                {{-- Remember Login --}}
 
                 <div class="sa-form-options">
 
                     <label class="sa-remember">
 
-                        <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
+                        <input type="checkbox" name="remember" value="1"
+                            aria-invalid="{{ $rememberError ? 'true' : 'false' }}"
+                            aria-describedby="{{ $rememberError ? 'remember-error' : '' }}" @checked(old('remember'))>
 
                         <span>Ingat saya</span>
 
@@ -307,8 +302,7 @@
 
                 </div>
 
-
-                {{-- Submit Button --}}
+                <x-ui.field-error field="remember" id="remember-error" />
 
                 <button type="submit" class="sa-submit">
 
@@ -323,7 +317,6 @@
                 </button>
 
             </form>
-
 
             <div class="sa-security">
 

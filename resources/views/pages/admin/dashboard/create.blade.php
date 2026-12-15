@@ -43,7 +43,12 @@ $maxMb = $limits['max_file_kb'] / 1024;
             <p>Lengkapi identitas dataset. Kolom bertanda * wajib diisi.</p>
         </div>
 
-        <x-admin.feedback notice="dashboard_notice" />
+        <x-admin.feedback notice="dashboard_notice" :inline="[
+        'name',
+        'category',
+        'unit',
+        'file',
+    ]" />
 
         @include('pages.admin.dashboard._metadata-fields')
 

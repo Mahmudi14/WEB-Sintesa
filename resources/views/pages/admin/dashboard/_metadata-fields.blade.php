@@ -30,9 +30,7 @@ $record?->unit,
         <input type="text" name="name" maxlength="255" value="{{ old('name', $record?->name) }}"
             placeholder="Masukkan nama dataset" required>
 
-        @error('name')
-        <small class="text-red-600">{{ $message }}</small>
-        @enderror
+        <x-ui.field-error :field="'name'" />
     </label>
 
     @foreach ($fields as $name => $field)
@@ -95,9 +93,7 @@ $record?->unit,
             {{ $field['label'] }} wajib dipilih.
         </small>
 
-        @error($name)
-        <small class="text-red-600">{{ $message }}</small>
-        @enderror
+        <x-ui.field-error :field="$name" />
 
     </div>
 

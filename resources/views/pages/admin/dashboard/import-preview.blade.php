@@ -28,7 +28,7 @@
 
     <div class="ai-panel ai-form-panel ai-dashboard-import">
 
-        <x-admin.feedback notice="dashboard_notice" />
+        <x-admin.feedback notice="dashboard_notice" :inline="['confirm']" />
 
         @include('pages.admin.dashboard._import-preview')
 
