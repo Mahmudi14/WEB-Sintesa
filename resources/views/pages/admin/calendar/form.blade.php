@@ -415,10 +415,28 @@ $event?->end_date?->toDateString() ?? ''
                         Jangan menggunakan rumus atau merge cell.
                     </li>
 
+
                     <li>
-                        Agenda dengan judul dan rentang tanggal
-                        yang sama akan dilewati.
+                        Agenda dengan judul dan rentang tanggal yang sama
+                        akan diperbarui apabila terdapat perubahan informasi.
                     </li>
+
+                    <li>
+                        Agenda dengan judul sama tetapi tanggal berbeda
+                        dapat memerlukan konfirmasi pada halaman preview.
+                    </li>
+
+                    <li>
+                        Agenda lama yang tidak tercantum dalam Excel
+                        tidak akan dihapus.
+                    </li>
+
+                    <li>
+                        Lokasi dan deskripsi yang dikosongkan pada Excel
+                        akan mengosongkan informasi tersebut pada agenda
+                        yang diperbarui.
+                    </li>
+
 
                 </ul>
 

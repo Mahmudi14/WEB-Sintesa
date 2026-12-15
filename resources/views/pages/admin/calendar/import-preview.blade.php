@@ -7,12 +7,37 @@
 @php
 $rows = $preview['rows'];
 
-$duplicates = count(
-array_filter(
-$rows,
-fn ($row) => $row['duplicate']
-)
+$statuses = [
+'new' => [
+'label' => 'Agenda Baru',
+'class' => 'cal-new',
+],
+'update' => [
+'label' => 'Diperbarui',
+'class' => 'cal-updated',
+],
+'unchanged' => [
+'label' => 'Tidak Berubah',
+'class' => 'cal-unchanged',
+],
+'conflict' => [
+'label' => 'Perlu Konfirmasi',
+'class' => 'cal-conflict',
+],
+'duplicate' => [
+'label' => 'Duplikat File',
+'class' => 'cal-duplicate',
+],
+];
+
+$counts = array_count_values(
+array_column($rows, 'status')
 );
+
+$canCommit =
+($counts['new'] ?? 0)
++ ($counts['update'] ?? 0)
++ ($counts['conflict'] ?? 0) > 0;
 @endphp
 
 <section class="ai-page" x-data="{}">
@@ -39,7 +64,9 @@ fn ($row) => $row['duplicate']
 
             <h1>Preview Import<span>.</span></h1>
 
-            <p>Periksa agenda sebelum menyimpan.</p>
+            <p>
+                Periksa hasil analisis sebelum menyimpan agenda.
+            </p>
 
         </div>
 
@@ -56,15 +83,50 @@ fn ($row) => $row['duplicate']
                 <h2>Preview Data Agenda</h2>
 
                 <p>
-                    Geser tabel untuk melihat seluruh hasil analisis.
+                    Sistem mendeteksi agenda baru, perubahan,
+                    dan kemungkinan kesamaan kegiatan.
                 </p>
+
+            </div>
+
+            <div class="cal-import-summary">
+
+                <div class="cal-import-stat">
+
+                    <span>Total Agenda</span>
+
+                    <strong>{{ count($rows) }}</strong>
+
+                </div>
+
+                @foreach ($statuses as $key => $status)
+
+                <div class="cal-import-stat">
+
+                    <span>{{ $status['label'] }}</span>
+
+                    <strong class="{{ $status['class'] }}">
+                        {{ $counts[$key] ?? 0 }}
+                    </strong>
+
+                </div>
+
+                @endforeach
 
             </div>
 
             <div class="sid-table-scroll ai-import-series-scroll" tabindex="0" role="region"
                 aria-label="Preview agenda">
 
-                <table class="sid-table ai-import-series-table cal-preview-table" style="--sid-table-min: 940px;">
+                <table class="sid-table ai-import-series-table cal-preview-table">
+                    <colgroup>
+                        <col class="cal-col-title">
+                        <col class="cal-col-date">
+                        <col class="cal-col-date">
+                        <col class="cal-col-location">
+                        <col class="cal-col-description">
+                        <col class="cal-col-result">
+                    </colgroup>
 
                     <thead>
 
@@ -90,7 +152,11 @@ fn ($row) => $row['duplicate']
 
                     <tbody>
 
-                        @foreach ($rows as $row)
+                        @foreach ($rows as $index => $row)
+
+                        @php
+                        $status = $statuses[$row['status']];
+                        @endphp
 
                         <tr class="sid-year-tone-{{ $loop->index % 2 }}">
 
@@ -119,24 +185,116 @@ fn ($row) => $row['duplicate']
                             </td>
 
                             <td>
+
                                 {{ $row['location'] ?? '—' }}
+
                             </td>
 
                             <td class="cal-preview-description">
+
                                 {{ $row['description'] ?? '—' }}
+
                             </td>
 
                             <td>
 
-                                <span @class([ 'cal-duplicate'=> $row['duplicate'],
-                                    'cal-new' => !$row['duplicate'],
-                                    ])>
+                                <div class="cal-import-result">
 
-                                    {{ $row['duplicate']
-                                    ? 'Duplikat'
-                                    : 'Agenda Baru' }}
+                                    <span class="{{ $status['class'] }}">
 
-                                </span>
+                                        {{ $status['label'] }}
+
+                                    </span>
+
+                                    @if ($row['status'] === 'conflict')
+
+                                    <small>
+                                        Terdapat agenda dengan judul
+                                        sama pada tanggal berbeda.
+                                    </small>
+
+                                    <select class="cal-import-choice" name="choices[{{ $index }}]"
+                                        form="calendar-import" aria-label="Keputusan untuk {{ $row['title'] }}"
+                                        required>
+
+                                        <option value="">
+                                            Pilih tindakan
+                                        </option>
+
+                                        <option value="new" @selected(old("choices.$index")==='new' )>
+
+                                            Tambahkan agenda baru
+
+                                        </option>
+
+                                        @foreach ($row['candidates'] as $candidate)
+
+                                        @php
+                                        $start = \Carbon\CarbonImmutable::parse(
+                                        $candidate['start_date']
+                                        )->locale('id');
+
+                                        $end = \Carbon\CarbonImmutable::parse(
+                                        $candidate['end_date']
+                                        ?? $candidate['start_date']
+                                        )->locale('id');
+
+                                        $period = $start->isSameDay($end)
+                                        ? $start->translatedFormat('j M Y')
+                                        : $start->translatedFormat('j M Y')
+                                        . ' – '
+                                        . $end->translatedFormat('j M Y');
+                                        @endphp
+
+                                        <option value="update:{{ $candidate['id'] }}" @selected(
+                                            old("choices.$index")==='update:' . $candidate['id'] )>
+
+                                            Timpa {{ $period }}
+                                            {{ $candidate['location']
+                                            ? ' · ' . $candidate['location']
+                                            : '' }}
+
+                                        </option>
+
+                                        @endforeach
+
+                                        <option value="skip" @selected(old("choices.$index")==='skip' )>
+
+                                            Lewati agenda
+
+                                        </option>
+
+                                    </select>
+
+                                    @error("choices.$index")
+
+                                    <small class="text-red-600">
+                                        {{ $message }}
+                                    </small>
+
+                                    @enderror
+
+                                    @elseif ($row['status'] === 'update')
+
+                                    <small>
+                                        Informasi agenda lama akan diperbarui.
+                                    </small>
+
+                                    @elseif ($row['status'] === 'unchanged')
+
+                                    <small>
+                                        Tidak ada perubahan informasi.
+                                    </small>
+
+                                    @elseif ($row['status'] === 'duplicate')
+
+                                    <small>
+                                        Agenda identik berulang dalam file.
+                                    </small>
+
+                                    @endif
+
+                                </div>
 
                             </td>
 
@@ -153,27 +311,37 @@ fn ($row) => $row['duplicate']
             <div class="ai-import-table-footer">
 
                 <span>
-
-                    {{ count($rows) }} agenda
-
-                    · {{ count($rows) - $duplicates }} agenda baru
-
+                    {{ count($rows) }} agenda dianalisis
                 </span>
 
-                <span>{{ $duplicates }} duplikat</span>
+                <span>
+                    {{ $counts['conflict'] ?? 0 }}
+                    memerlukan konfirmasi
+                </span>
 
             </div>
 
             <div class="ai-inline-note">
 
-                Agenda duplikat akan dilewati.
-
-                Agenda baru langsung tersedia pada kalender publik
-                setelah disimpan.
+                Agenda yang cocok akan diperbarui secara otomatis.
+                Tentukan tindakan untuk agenda yang memerlukan konfirmasi.
+                Agenda lama yang tidak tercantum dalam Excel
+                tidak akan dihapus.
 
             </div>
 
-            <form method="POST" action="{{ route('admin.calendar.import.commit') }}">
+            @if (!$canCommit)
+
+            <div class="ai-inline-note">
+
+                Tidak terdapat agenda baru atau perubahan
+                yang perlu disimpan.
+
+            </div>
+
+            @endif
+
+            <form id="calendar-import" method="POST" action="{{ route('admin.calendar.import.commit') }}">
 
                 @csrf
 
@@ -198,7 +366,7 @@ fn ($row) => $row['duplicate']
 
                     </button>
 
-                    <button class="ai-btn ai-primary" type="submit" @disabled(count($rows)===$duplicates)>
+                    <button class="ai-btn ai-primary" type="submit" @disabled(!$canCommit)>
 
                         Simpan Import
 

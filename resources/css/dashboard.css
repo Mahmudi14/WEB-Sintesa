@@ -400,3 +400,85 @@
     font-size: 12px;
     line-height: 1.6;
 }
+
+.db-card-region {
+    position: relative;
+    min-width: 0;
+}
+
+.db-card-region > [x-ref="content"] {
+    min-width: 0;
+    transition: opacity 0.15s ease;
+}
+
+.db-card-region > .is-refreshing {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.db-refresh-indicator {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 25;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 9px 12px;
+
+    background: #ffffff;
+    border: 1px solid #dce5e7;
+    border-radius: 8px;
+
+    color: #1d546d;
+    font-size: 11px;
+    font-weight: 600;
+
+    box-shadow: 0 3px 12px #061e290a;
+}
+
+.db-refresh-indicator svg {
+    width: 15px;
+    height: 15px;
+    animation: db-refresh-spin 0.8s linear infinite;
+}
+
+.db-refresh-error {
+    margin: 12px 0 0;
+    padding: 12px 14px;
+
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+
+    color: #b91c1c;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+@keyframes db-refresh-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 640px) {
+    .db-refresh-indicator {
+        top: 10px;
+        right: 10px;
+        padding: 7px 10px;
+        font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .db-card-region > [x-ref="content"] {
+        transition: none;
+    }
+
+    .db-refresh-indicator svg {
+        animation: none;
+    }
+}

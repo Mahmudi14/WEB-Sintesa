@@ -4,6 +4,7 @@ export default function dashboardPreview() {
     let instance = null;
     let observer = null;
     let destroyed = false;
+    let chartType = "";
 
     return {
         loading: true,
@@ -15,6 +16,8 @@ export default function dashboardPreview() {
                 const { config, frame, palette } = JSON.parse(
                     this.$el.dataset.chart,
                 );
+
+                chartType = config.type;
 
                 const echarts = await import("echarts");
 
@@ -108,8 +111,6 @@ export default function dashboardPreview() {
             let link = null;
 
             try {
-                const { config } = JSON.parse(this.$el.dataset.chart);
-
                 const filename = String(name || "grafik")
                     .toLowerCase()
                     .normalize("NFKD")
@@ -129,7 +130,7 @@ export default function dashboardPreview() {
 
                 link.href = image;
 
-                link.download = `sintesa-${filename || "grafik"}-${config.type}.png`;
+                link.download = `sintesa-${filename || "grafik"}-${chartType || "grafik"}.png`;
 
                 document.body.appendChild(link);
 

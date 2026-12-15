@@ -150,27 +150,49 @@ class CalendarController extends Controller
         );
     }
 
+
     public function commitImport(
         Request $request
     ): RedirectResponse {
         $validated = $request->validate([
             'token' => 'required|string|size:48',
             'confirm' => 'accepted',
+            'choices' => 'sometimes|array|max:1000',
+            'choices.*' => [
+                'required',
+                'string',
+                'max:40',
+                'regex:/^(new|skip|update:[1-9][0-9]*)$/D',
+            ],
         ], [
-            'confirm.accepted' => 'Setujui hasil preview sebelum menyimpan agenda.',
+            'confirm.accepted' =>
+            'Setujui hasil preview sebelum menyimpan agenda.',
+            'choices.*.required' =>
+            'Tentukan keputusan untuk setiap agenda yang memerlukan konfirmasi.',
+            'choices.*.regex' =>
+            'Pilihan penyimpanan agenda tidak valid.',
         ]);
 
-        [$created, $skipped] =
-            $this->calendarService->commitImport(
-                $request->session(),
-                (string) $request->user()->getAuthIdentifier(),
-                $validated['token']
-            );
+        [
+            $created,
+            $updated,
+            $unchanged,
+            $skipped,
+        ] = $this->calendarService->commitImport(
+            $request->session(),
+            (string) $request->user()->getAuthIdentifier(),
+            $validated['token'],
+            $validated['choices'] ?? []
+        );
 
         return $this->indexNotice(
-            "Import selesai. {$created} agenda disimpan, {$skipped} agenda duplikat dilewati."
+            "Import selesai. {$created} agenda baru, "
+                . "{$updated} diperbarui, "
+                . "{$unchanged} tidak berubah, "
+                . "dan {$skipped} dilewati."
         );
     }
+
 
     public function cancelImport(
         Request $request

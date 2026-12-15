@@ -632,36 +632,107 @@ class CalendarService
             : null;
     }
 
+
     public function rememberPreview(
         Session $session,
         array $rows,
         string $userId
     ): void {
-        $keys = array_column($rows, 'identity_key');
+        $titles = [];
+        $fileKeys = [];
+
+        foreach ($rows as $row) {
+            $titles[$this->titleKey($row['title'])] = true;
+            $fileKeys[$row['identity_key']] = true;
+        }
 
         $existing = [];
+        $byTitle = [];
 
-        foreach (array_chunk($keys, 500) as $chunk) {
-            $records = CalendarEvent::whereIn(
-                'identity_key',
-                $chunk
-            )->pluck('identity_key');
+        foreach (CalendarEvent::query()->lazyById(500) as $event) {
+            $title = $this->titleKey($event->title);
 
-            foreach ($records as $key) {
-                $existing[$key] = true;
+            if (! isset($titles[$title])) {
+                continue;
             }
+
+            $data = $this->eventData($event);
+
+            $entry = [
+                'id' => $event->id,
+                'title' => $event->title,
+                'start_date' => $data['start_date'],
+                'end_date' => $data['end_date'],
+                'location' => $event->location,
+                'identity_key' => $event->identity_key,
+                'signature' => $this->signature($data),
+            ];
+
+            $existing[$event->identity_key] = $entry;
+            $byTitle[$title][] = $entry;
         }
 
         $seen = [];
 
-        foreach ($rows as &$row) {
-            $key = $row['identity_key'];
+        foreach ($rows as $index => &$row) {
+            $data = $this->importData($row);
 
-            $row['duplicate'] =
-                isset($existing[$key]) ||
-                isset($seen[$key]);
+            $key = $data['identity_key'];
+            $signature = $this->signature($data);
 
-            $seen[$key] = true;
+            $row['status'] = 'new';
+            $row['target'] = null;
+            $row['candidates'] = [];
+
+            if (isset($seen[$key])) {
+                if ($seen[$key] !== $signature) {
+                    $number = $index + 1;
+
+                    $this->fail(
+                        "Agenda ke-{$number} memiliki judul dan tanggal yang sama dengan agenda lain dalam Excel, tetapi informasinya berbeda."
+                    );
+                }
+
+                $row['status'] = 'duplicate';
+
+                continue;
+            }
+
+            $seen[$key] = $signature;
+
+            if (isset($existing[$key])) {
+                $row['target'] = $existing[$key];
+
+                $row['status'] =
+                    $existing[$key]['signature'] === $signature
+                    ? 'unchanged'
+                    : 'update';
+
+                continue;
+            }
+
+            $title = $this->titleKey($data['title']);
+
+            $candidates = collect($byTitle[$title] ?? [])
+                ->reject(
+                    fn($item) => isset(
+                        $fileKeys[$item['identity_key']]
+                    )
+                )
+                ->sortBy(
+                    fn($item) => abs(
+                        strtotime($item['start_date'])
+                            - strtotime($data['start_date'])
+                    )
+                )
+                ->take(5)
+                ->values()
+                ->all();
+
+            if ($candidates) {
+                $row['status'] = 'conflict';
+                $row['candidates'] = $candidates;
+            }
         }
 
         unset($row);
@@ -669,6 +740,7 @@ class CalendarService
         $token = Str::random(48);
 
         $preview = [
+            'version' => 2,
             'token' => $token,
             'user_id' => $userId,
             'rows' => $rows,
@@ -689,6 +761,8 @@ class CalendarService
         $session->put(self::SESSION_KEY, $token);
     }
 
+
+
     public function activePreview(
         Session $session,
         string $userId
@@ -704,16 +778,20 @@ class CalendarService
         );
 
         return is_array($preview)
+            && ($preview['version'] ?? null) === 2
             && ($preview['user_id'] ?? null) === $userId
             && ($preview['token'] ?? null) === $token
             ? $preview
             : null;
     }
 
+
+
     public function commitImport(
         Session $session,
         string $userId,
-        string $token
+        string $token,
+        array $choices = []
     ): array {
         $preview = $this->requirePreview(
             $session,
@@ -721,34 +799,122 @@ class CalendarService
             $token
         );
 
-        $result = DB::transaction(function () use ($preview) {
-            $created = 0;
+        try {
+            $result = DB::transaction(function () use (
+                $preview,
+                $choices
+            ) {
+                $created = 0;
+                $updated = 0;
+                $unchanged = 0;
+                $skipped = 0;
+                $used = [];
 
-            foreach ($preview['rows'] as $row) {
-                if ($row['duplicate']) {
-                    continue;
+                foreach ($preview['rows'] as $index => $row) {
+                    $data = $this->importData($row);
+
+                    $status = $row['status'];
+                    $target = $row['target'];
+
+                    if ($status === 'duplicate') {
+                        $skipped++;
+
+                        continue;
+                    }
+
+                    if ($status === 'conflict') {
+                        $choice = $choices[$index] ?? null;
+
+                        if ($choice === 'skip') {
+                            $skipped++;
+
+                            continue;
+                        }
+
+                        if ($choice === 'new') {
+                            $status = 'new';
+                        } else {
+                            $target = collect($row['candidates'])
+                                ->first(
+                                    fn($item) =>
+                                    'update:' . $item['id'] === $choice
+                                );
+
+                            if (! $target) {
+                                $this->fail(
+                                    'Tentukan keputusan yang valid untuk setiap agenda yang memerlukan konfirmasi.'
+                                );
+                            }
+
+                            $status = 'update';
+                        }
+                    }
+
+                    if ($status === 'new') {
+                        CalendarEvent::create($data);
+
+                        $created++;
+
+                        continue;
+                    }
+
+                    if (
+                        ! $target ||
+                        isset($used[$target['id']])
+                    ) {
+                        $this->fail(
+                            'Satu agenda lama tidak dapat ditimpa oleh beberapa agenda sekaligus.'
+                        );
+                    }
+
+                    $event = CalendarEvent::query()
+                        ->lockForUpdate()
+                        ->find($target['id']);
+
+                    if (
+                        ! $event ||
+                        $this->signature(
+                            $this->eventData($event)
+                        ) !== $target['signature']
+                    ) {
+                        $this->fail(
+                            'Data agenda telah berubah setelah preview. Silakan lakukan import ulang.'
+                        );
+                    }
+
+                    $used[$event->id] = true;
+
+                    $event->fill($data);
+
+                    if (! $event->isDirty()) {
+                        $unchanged++;
+
+                        continue;
+                    }
+
+                    $event->save();
+
+                    $updated++;
                 }
 
-                unset($row['duplicate']);
-
-                $event = CalendarEvent::createOrFirst(
-                    ['identity_key' => $row['identity_key']],
-                    $row
-                );
-
-                $created += (int) $event->wasRecentlyCreated;
-            }
-
-            return [
-                $created,
-                count($preview['rows']) - $created,
-            ];
-        });
+                return [
+                    $created,
+                    $updated,
+                    $unchanged,
+                    $skipped,
+                ];
+            }, 3);
+        } catch (UniqueConstraintViolationException) {
+            $this->fail(
+                'Terdapat agenda dengan identitas yang sama atau data telah berubah. Periksa kembali file Excel dan lakukan import ulang.'
+            );
+        }
 
         $this->clearPreview($session, $token);
 
         return $result;
     }
+
 
     public function cancelImport(
         Session $session,
@@ -824,5 +990,45 @@ class CalendarService
         throw ValidationException::withMessages([
             'file' => $message,
         ]);
+    }
+
+
+    private function titleKey(string $title): string
+    {
+        return Str::lower(
+            Str::squish($title)
+        );
+    }
+
+    private function importData(array $row): array
+    {
+        return [
+            'title' => $row['title'],
+            'start_date' => $row['start_date'],
+            'end_date' => $row['end_date'] ?? null,
+            'location' => $row['location'] ?? null,
+            'description' => $row['description'] ?? null,
+            'identity_key' => $row['identity_key'],
+        ];
+    }
+
+    private function eventData(CalendarEvent $event): array
+    {
+        return [
+            'title' => $event->title,
+            'start_date' => $event->start_date->toDateString(),
+            'end_date' => $event->end_date?->toDateString(),
+            'location' => $event->location,
+            'description' => $event->description,
+            'identity_key' => $event->identity_key,
+        ];
+    }
+
+    private function signature(array $data): string
+    {
+        return hash(
+            'sha256',
+            json_encode($data, JSON_THROW_ON_ERROR)
+        );
     }
 }
