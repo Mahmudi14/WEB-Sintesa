@@ -773,4 +773,17 @@ class PhenomenonService
             'file' => $message,
         ]);
     }
+
+
+    public function getLatest(int $limit = 3): array
+    {
+        return $this->present(
+            Phenomenon::query()
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->limit($limit)
+                ->get()
+                ->all()
+        );
+    }
 }

@@ -14,6 +14,7 @@ import dashboardPage from "./pages/dashboard.js";
 import dashboardPreview from "./pages/dashboard-preview.js";
 import adminIndex from "./pages/admin-index.js";
 import calendarPage from "./pages/kalender.js";
+import homeTrend, { homeSettings } from "./pages/home.js";
 
 import registerUI from "./stores/ui.js";
 
@@ -23,12 +24,14 @@ Alpine.data("excelUpload", excelUpload);
 
 Alpine.data("adminLayout", adminLayout);
 Alpine.data("adminIndex", adminIndex);
+Alpine.data("homeSettings", homeSettings);
 
 Alpine.data("indicatorPage", indicatorPage);
 Alpine.data("indicatorCard", indicatorCard);
 Alpine.data("dashboardPage", dashboardPage);
 Alpine.data("dashboardPreview", dashboardPreview);
 Alpine.data("calendarPage", calendarPage);
+Alpine.data("homeTrend", homeTrend);
 
 registerUI(Alpine);
 

@@ -11,10 +11,14 @@ use App\Http\Controllers\Admin\PhenomenonController as AdminPhenomenonController
 use App\Http\Controllers\Portal\PhenomenonController as PortalPhenomenonController;
 use App\Http\Controllers\Admin\ResourceController as AdminResourceController;
 use App\Http\Controllers\Portal\ResourceController as PortalResourceController;
+use App\Http\Controllers\Admin\HomeController as AdminHomeController;
+use App\Http\Controllers\Portal\HomeController as PortalHomeController;
+use App\Http\Controllers\Admin\SummaryController as AdminSummaryController;
 use Illuminate\Support\Facades\Route;
 
 // Portal
-Route::view('/', 'pages.portal.beranda')->name('beranda');
+Route::get('/', [PortalHomeController::class, 'index'])
+    ->name('beranda');
 
 Route::prefix('indikator')
     ->controller(PortalIndicatorController::class)
@@ -48,7 +52,15 @@ Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'can:access-admin'])
     ->group(function () {
-        Route::view('/', 'pages.admin.dashboard')->name('dashboard');
+        Route::get('/', [AdminSummaryController::class, 'index'])
+            ->name('dashboard');
+        Route::prefix('home')
+            ->name('home.')
+            ->controller(AdminHomeController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::patch('/', 'update')->name('update');
+            });
 
         Route::prefix('indicators')
             ->name('indicators.')

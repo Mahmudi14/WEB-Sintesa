@@ -61,10 +61,11 @@ return [
             'label' => 'Pengaturan',
             'items' => [
                 [
-                    'name' => 'Manajemen Pengguna',
-                    'route' => 'admin.users.index',
-                    'active' => 'admin.users.*',
-                    'icon' => 'users',
+                    'name' => 'Pengaturan Beranda',
+                    'route' => 'admin.home.index',
+                    'active' => 'admin.home.*',
+                    'icon' => 'home',
+                    'description' => 'Kelola indikator unggulan dan tampilan beranda.',
                 ],
             ],
         ],
