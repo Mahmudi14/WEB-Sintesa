@@ -126,7 +126,7 @@
                         <th>Kategori</th>
                         <th>Tahun</th>
                         <th>Sumber</th>
-                        <th>Aksi</th>
+                        <th scope="col" class="ai-action-cell">Aksi</th>
                     </tr>
 
                 </thead>
@@ -173,15 +173,9 @@
 
                             </td>
 
-                            <td>
+                            <td class="ai-action-cell">
 
-                                <a class="ai-text-btn" x-bind:href="item.detail_url">
-
-                                    Detail
-
-                                    <x-icon name="chevron-right" />
-
-                                </a>
+                                <x-admin.row-actions />
 
                             </td>
 

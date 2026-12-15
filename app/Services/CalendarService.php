@@ -174,7 +174,20 @@ class CalendarService
 
                 'location' => $event->location,
 
-                'url' => route('admin.calendar.show', $event),
+                'url' => route(
+                    'admin.calendar.show',
+                    $event
+                ),
+
+                'edit_url' => route('admin.calendar.show', [
+                    'event' => $event->id,
+                    'edit' => 1,
+                ]),
+
+                'destroy_url' => route(
+                    'admin.calendar.destroy',
+                    $event
+                ),
             ];
         })->all();
 

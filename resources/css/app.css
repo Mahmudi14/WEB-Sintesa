@@ -14,6 +14,7 @@
 @import "./resources.css";
 @import "./beranda.css";
 @import "./ui-feedback.css";
+@import "./admin-actions.css";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

@@ -132,7 +132,7 @@ $statusOptions = [
                         <th>Kategori</th>
                         <th>Periode Data</th>
                         <th>Status</th>
-                        <th>Aksi</th>
+                        <th scope="col" class="ai-action-cell">Aksi</th>
                     </tr>
                 </thead>
 
@@ -165,13 +165,10 @@ $statusOptions = [
                                 </span>
                             </td>
 
-                            <td>
-                                <a class="ai-text-btn" x-bind:href="item.url">
+                            <td class="ai-action-cell">
 
-                                    Detail
-                                    <x-icon name="chevron-right" />
+                                <x-admin.row-actions />
 
-                                </a>
                             </td>
 
                         </tr>

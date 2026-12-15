@@ -13,6 +13,10 @@ $title = $editing
 
 $submitted = old('_manual') === '1';
 
+$readOnly = $editing
+&& !request()->boolean('edit')
+&& !$submitted;
+
 $mode = !$editing && !$submitted && (
 request()->query('mode') === 'excel'
 || $errors->has('file')
@@ -55,6 +59,54 @@ $sources = [
 ];
 }
 @endphp
+
+@if ($readOnly)
+
+<x-admin.record-detail module="Fenomena" :title="$record['title']" :index-url="route('admin.phenomena.index')"
+    :edit-url="route('admin.phenomena.show', [
+        'phenomenon' => $phenomenon->id,
+        'edit' => 1,
+    ])" notice="phenomenon_notice" :fields="[
+        [
+            'label' => 'Judul Fenomena',
+            'value' => $record['title'],
+            'full' => true,
+        ],
+        [
+            'label' => 'Deskripsi',
+            'value' => $record['description'],
+            'full' => true,
+        ],
+        [
+            'label' => 'Wilayah',
+            'value' => implode(', ', $record['regions']),
+        ],
+        [
+            'label' => 'Kategori',
+            'value' => implode(', ', $record['categories']),
+        ],
+        [
+            'label' => 'Tahun',
+            'value' => $record['year'],
+        ],
+        [
+            'label' => 'Periode',
+            'value' => $record['period'],
+        ],
+        [
+            'label' => 'Relevansi Statistik',
+            'value' => collect($record['relevances'])
+                ->map(fn ($item) =>
+                    $item['indicator_name']
+                    . ' — '
+                    . ucfirst($item['direction'])
+                )
+                ->implode(PHP_EOL),
+            'full' => true,
+        ],
+    ]" :links="$record['sources']" />
+
+@else
 
 <section class="ai-page ai-create-page ph-admin-page" x-data="{
         mode: @js($mode),
@@ -704,5 +756,7 @@ $sources = [
     </div>
 
 </section>
+
+@endif
 
 @endsection

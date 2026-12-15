@@ -20,7 +20,9 @@ request()->query('mode') === 'excel'
 || $errors->has('file')
 ) ? 'excel' : 'manual';
 
-$editing = !$event || $manualErrors;
+$editing = !$event
+|| request()->boolean('edit')
+|| $manualErrors;
 
 $startDate = old(
 'start_date',

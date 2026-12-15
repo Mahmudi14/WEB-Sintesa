@@ -124,6 +124,17 @@ class ResourceService
                     'detail_url' => $admin
                         ? route('admin.resources.show', $resource)
                         : null,
+
+                    'edit_url' => $admin
+                        ? route('admin.resources.show', [
+                            'resource' => $resource->id,
+                            'edit' => 1,
+                        ])
+                        : null,
+
+                    'destroy_url' => $admin
+                        ? route('admin.resources.destroy', $resource)
+                        : null,
                 ];
             })
             ->all();

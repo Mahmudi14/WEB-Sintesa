@@ -369,3 +369,26 @@
         padding: 12px;
     }
 }
+.rs-admin-columns > col:nth-child(1) {
+    width: 6%;
+}
+
+.rs-admin-columns > col:nth-child(2) {
+    width: 29%;
+}
+
+.rs-admin-columns > col:nth-child(3) {
+    width: 16%;
+}
+
+.rs-admin-columns > col:nth-child(4) {
+    width: 10%;
+}
+
+.rs-admin-columns > col:nth-child(5) {
+    width: 23%;
+}
+
+.rs-admin-columns > col:nth-child(6) {
+    width: 16%;
+}

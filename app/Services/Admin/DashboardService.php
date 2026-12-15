@@ -37,17 +37,24 @@ class DashboardService
                 'category',
                 'archived',
                 'published_at',
+                'revision',
             ])
             ->selectSub(
                 DB::table('dashboard_observations')
                     ->selectRaw('MIN(year)')
-                    ->whereColumn('dataset_id', 'dashboard_datasets.id'),
+                    ->whereColumn(
+                        'dataset_id',
+                        'dashboard_datasets.id'
+                    ),
                 'min_year'
             )
             ->selectSub(
                 DB::table('dashboard_observations')
                     ->selectRaw('MAX(year)')
-                    ->whereColumn('dataset_id', 'dashboard_datasets.id'),
+                    ->whereColumn(
+                        'dataset_id',
+                        'dashboard_datasets.id'
+                    ),
                 'max_year'
             )
             ->orderBy('name')
@@ -72,13 +79,32 @@ class DashboardService
                 'name' => $dataset->name,
                 'category' => $dataset->category,
                 'period' => $period,
+                'revision' => (int) $dataset->revision,
                 'status' => $status,
+
                 'statusLabel' => match ($status) {
                     'published' => 'Dipublikasikan',
                     'archived' => 'Diarsipkan',
                     default => 'Draft',
                 },
-                'url' => route('admin.dashboard.show', $dataset),
+
+                'url' => route(
+                    'admin.dashboard.show',
+                    $dataset
+                ),
+
+                'edit_url' => $dataset->archived
+                    ? null
+                    : route('admin.dashboard.show', [
+                        'dataset' => $dataset->id,
+                        'tab' => 'metadata',
+                        'edit' => 1,
+                    ]),
+
+                'destroy_url' => route(
+                    'admin.dashboard.destroy',
+                    $dataset
+                ),
             ];
         })->values()->all();
 

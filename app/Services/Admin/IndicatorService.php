@@ -52,6 +52,7 @@ class IndicatorService
                 'indicators.short',
                 'indicators.category',
                 'indicators.archived',
+                'indicators.revision',
                 'ranges.min_year',
                 'ranges.max_year',
             ])
@@ -87,6 +88,7 @@ class IndicatorService
                 'short' => $table->short,
                 'category' => $table->category,
                 'period' => $period,
+                'revision' => (int) $table->revision,
                 'status' => $status,
 
                 'statusLabel' => match ($status) {
@@ -97,6 +99,17 @@ class IndicatorService
 
                 'url' => route(
                     'admin.indicators.show',
+                    $table
+                ),
+
+                'edit_url' => route('admin.indicators.show', [
+                    'indicator' => $table->id,
+                    'tab' => 'metadata',
+                    'edit' => 1,
+                ]),
+
+                'destroy_url' => route(
+                    'admin.indicators.destroy',
                     $table
                 ),
             ];

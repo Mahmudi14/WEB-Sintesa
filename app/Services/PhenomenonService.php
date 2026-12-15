@@ -290,6 +290,16 @@ class PhenomenonService
                     'admin.phenomena.show',
                     $item['id']
                 ),
+
+                'edit_url' => route('admin.phenomena.show', [
+                    'phenomenon' => $item['id'],
+                    'edit' => 1,
+                ]),
+
+                'destroy_url' => route(
+                    'admin.phenomena.destroy',
+                    $item['id']
+                ),
             ],
             $this->present($records)
         );

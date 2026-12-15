@@ -13,11 +13,59 @@ $title = $editing
 
 $submitted = old('_manual') === '1';
 
+$readOnly = $editing
+&& !request()->boolean('edit')
+&& !$submitted;
+
 $mode = !$editing && !$submitted && (
 request()->query('mode') === 'excel'
 || $errors->has('file')
 ) ? 'excel' : 'manual';
 @endphp
+
+@if ($readOnly)
+
+<x-admin.record-detail module="Data &amp; Resources" :title="$resource->title"
+    :index-url="route('admin.resources.index')" :edit-url="route('admin.resources.show', [
+        'resource' => $resource->id,
+        'edit' => 1,
+    ])" notice="resource_notice" :fields="[
+        [
+            'label' => 'Nama Resource',
+            'value' => $resource->title,
+            'full' => true,
+        ],
+        [
+            'label' => 'Deskripsi',
+            'value' => $resource->description,
+            'full' => true,
+        ],
+        [
+            'label' => 'Kategori',
+            'value' => $resource->category,
+        ],
+        [
+            'label' => 'Tahun',
+            'value' => $resource->year,
+        ],
+        [
+            'label' => 'Nama Sumber',
+            'value' => $resource->source_name,
+            'full' => true,
+        ],
+        [
+            'label' => 'URL Resource',
+            'value' => $resource->url,
+            'full' => true,
+        ],
+    ]" :links="[
+        [
+            'name' => 'Kunjungi Resource',
+            'url' => $resource->url,
+        ],
+    ]" />
+
+@else
 
 <section class="ai-page ai-create-page" x-data="{ mode: @js($mode) }">
 
@@ -486,5 +534,6 @@ request()->query('mode') === 'excel'
     </div>
 
 </section>
+@endif
 
 @endsection

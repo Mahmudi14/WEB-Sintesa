@@ -6,6 +6,15 @@ $hasSpreadsheet = filter_var($spreadsheetUrl, FILTER_VALIDATE_URL)
 
 $isPublished = !$dataset->archived && $dataset->published_at !== null;
 
+$editMetadata = !$dataset->archived && (
+request()->boolean('edit')
+|| $errors->hasAny([
+'name',
+'category',
+'unit',
+])
+);
+
 $status = $dataset->archived
 ? 'Diarsipkan'
 : ($isPublished ? 'Terbit' : 'Draft');
@@ -21,11 +30,7 @@ $metadataFields = [
 $needsRestore = $dataset->archived && !$canPublish;
 @endphp
 
-<div class="ai-tab-body" x-data="{
-        editing: @js(!$dataset->archived && $errors->hasAny([
-            'name', 'category', 'unit'
-        ]))
-    }">
+<div class="ai-tab-body" x-data="{ editing: @js($editMetadata) }">
 
     <div class="ai-section-head ai-flex">
 

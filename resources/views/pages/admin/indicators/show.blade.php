@@ -38,7 +38,10 @@ $metadataErrorFields = [
 ];
 
 $editMetadata = $tab === 'metadata'
-&& $errors->hasAny($metadataErrorFields);
+&& (
+request()->boolean('edit')
+|| $errors->hasAny($metadataErrorFields)
+);
 
 $inlineErrors = match ($tab) {
 'metadata' => $editMetadata
