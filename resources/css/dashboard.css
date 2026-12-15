@@ -390,3 +390,13 @@
         flex: 1 1 40%;
     }
 }
+.db-icon-button:not(:disabled) {
+    cursor: pointer;
+}
+
+.db-download-error {
+    margin: 10px 0 0;
+    color: #b91c1c;
+    font-size: 12px;
+    line-height: 1.6;
+}

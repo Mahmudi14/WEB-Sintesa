@@ -79,33 +79,38 @@ class DashboardAnalyzer
 
         $hasGrouped = (clone $groupedIds)->exists();
 
-        $types = [
-            'bar' => 'Bar Chart',
-            'horizontal' => 'Horizontal Bar',
-        ];
 
-        if ($hasGrouped) {
-            $types['grouped'] = 'Grouped Bar';
-        }
+        $types = [];
 
         if ($lineRegions) {
             $types['line'] = 'Line Chart';
         }
 
-        $defaultType = array_key_exists(
-            $dataset->default_chart ?? '',
-            $types
-        )
-            ? $dataset->default_chart
-            : ($hasGrouped ? 'grouped' : 'bar');
+        $types['bar'] = 'Bar Chart';
+        $types['horizontal'] = 'Horizontal Bar';
+
+        if ($hasGrouped) {
+            $types['grouped'] = 'Grouped Bar';
+        }
+
+        $defaultType = match (true) {
+            isset($types['line']) => 'line',
+            $hasGrouped => 'grouped',
+            default => 'bar',
+        };
+
+        $requestedType = $input['chart'] ?? null;
 
         $type = $this->filter(
             $filters,
             'chart',
             'Jenis Grafik',
             $types,
-            $input['chart'] ?? $defaultType
+            is_string($requestedType) && isset($types[$requestedType])
+                ? $requestedType
+                : $defaultType
         );
+
 
         $timeQuery = clone $query;
 

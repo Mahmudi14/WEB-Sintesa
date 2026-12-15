@@ -94,15 +94,37 @@
                     'palette' => $chart['palette'],
                 ], JSON_THROW_ON_ERROR) }}" @endif>
 
+
         <header class="db-card-header">
+
             <div class="db-chart-heading">
+
                 <p class="db-chart-category">
                     {{ $dataset->category }}
                 </p>
 
                 <h2>{{ $dataset->name }}</h2>
+
             </div>
+
+            @if ($chart['frame'])
+
+            <div class="db-actions" x-cloak>
+
+                <button type="button" class="db-icon-button" x-on:click="downloadChart(@js($dataset->name))"
+                    x-bind:disabled="loading || !!error" title="Download Grafik (PNG)"
+                    aria-label="Download Grafik dalam format PNG">
+
+                    <x-icon name="download" />
+
+                </button>
+
+            </div>
+
+            @endif
+
         </header>
+
 
         @if ($chartFilters)
 
@@ -163,6 +185,8 @@
 
             <div class="db-chart" x-ref="canvas" x-show="!error" role="img" aria-label="Grafik {{ $dataset->name }}">
             </div>
+            <p class="db-download-error" x-show="downloadError" x-text="downloadError" x-cloak role="alert">
+            </p>
 
         </div>
 
