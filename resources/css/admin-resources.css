@@ -392,3 +392,274 @@
 .rs-admin-columns > col:nth-child(6) {
     width: 16%;
 }
+/* =====================================================
+   RESOURCE IMPORT - PREVIEW HEADING
+   ===================================================== */
+
+.rs-import-preview {
+    min-width: 0;
+}
+
+.rs-import-preview [x-cloak] {
+    display: none !important;
+}
+
+.rs-preview-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.rs-preview-heading .ai-section-head {
+    flex: 1 1 230px;
+    min-width: 0;
+    margin: 0;
+}
+
+.rs-preview-page-size {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ai-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.rs-preview-page-size select,
+.rs-preview-page-select select {
+    min-height: 34px;
+    padding: 6px 24px 6px 10px;
+    border: 1px solid var(--ai-line);
+    border-radius: 6px;
+    background-color: #fff;
+    color: var(--ai-navy);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* =====================================================
+   RESOURCE IMPORT - SCROLL BOX
+   ===================================================== */
+.rs-import-preview .rs-preview-scroll {
+    box-sizing: border-box;
+    max-height: var(--rs-preview-height, 800px);
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.rs-preview-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.rs-preview-scroll::-webkit-scrollbar-track {
+    background: #f4f7f7;
+}
+
+.rs-preview-scroll::-webkit-scrollbar-thumb {
+    background: #b9cacc;
+    border: 2px solid #f4f7f7;
+    border-radius: 8px;
+}
+
+.rs-preview-scroll::-webkit-scrollbar-thumb:hover {
+    background: #8ca9ad;
+}
+
+/* =====================================================
+   RESOURCE IMPORT - STICKY TABLE HEADER
+   ===================================================== */
+
+.rs-preview-scroll .rs-preview-table {
+    width: 100%;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.rs-preview-scroll .rs-preview-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+
+    background: #f4f7f7;
+
+    box-shadow: 0 1px 0 var(--ai-line);
+
+    white-space: nowrap;
+}
+
+.rs-preview-scroll .rs-preview-table tbody tr:hover td {
+    background-color: #f8fafa;
+}
+
+.rs-preview-scroll:focus-visible {
+    outline: 2px solid var(--ai-teal);
+    outline-offset: 2px;
+}
+
+/* =====================================================
+   RESOURCE IMPORT - FOOTER
+   ===================================================== */
+
+.rs-preview-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    padding: 14px 0;
+
+    border-bottom: 1px solid var(--ai-line);
+}
+
+.rs-preview-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    color: var(--ai-muted);
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.rs-preview-summary strong {
+    color: var(--ai-navy);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.rs-preview-summary-detail {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+}
+
+.rs-preview-new {
+    color: #28704c;
+    font-weight: 500;
+}
+
+.rs-preview-duplicate {
+    color: #94621c;
+    font-weight: 500;
+}
+
+/* =====================================================
+   RESOURCE IMPORT - PAGINATION
+   ===================================================== */
+
+.rs-preview-pagination {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.rs-preview-page-btn {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+
+    width: 34px;
+    height: 34px;
+    padding: 0;
+
+    background: #fff;
+    border: 1px solid var(--ai-line);
+    border-radius: 6px;
+
+    color: var(--ai-blue);
+
+    cursor: pointer;
+
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.rs-preview-page-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.rs-preview-page-btn:hover:not(:disabled) {
+    background: #edf4f4;
+    border-color: #b9cacc;
+}
+
+.rs-preview-page-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.rs-preview-page-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 6px;
+
+    color: var(--ai-muted);
+
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.rs-preview-page-select select {
+    min-width: 55px;
+    font-variant-numeric: tabular-nums;
+}
+
+.rs-preview-page-select strong {
+    color: var(--ai-navy);
+    font-weight: 600;
+}
+
+.rs-preview-page-btn:focus-visible,
+.rs-preview-page-select select:focus-visible,
+.rs-preview-page-size select:focus-visible {
+    outline: 2px solid var(--ai-teal);
+    outline-offset: 2px;
+}
+
+/* =====================================================
+   RESOURCE IMPORT - RESPONSIVE
+   ===================================================== */
+
+@media (max-width: 640px) {
+    .rs-preview-heading {
+        gap: 10px;
+    }
+
+    .rs-preview-heading .ai-section-head {
+        flex-basis: 100%;
+    }
+
+    .rs-preview-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .rs-preview-pagination {
+        align-self: flex-end;
+    }
+
+    .rs-preview-page-btn {
+        width: 32px;
+        height: 32px;
+    }
+
+    .rs-preview-page-select {
+        gap: 5px;
+        padding: 0 3px;
+    }
+}

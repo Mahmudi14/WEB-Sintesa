@@ -59,20 +59,130 @@ $newRows = count($rows) - $duplicates;
 
         <x-admin.feedback notice="resource_notice" :inline="['confirm']" />
 
-        <div class="ai-import-content">
+        <div class="ai-import-content rs-import-preview" x-data="{
+        page: 1,
+        perPage: 20,
+        total: {{ count($rows) }},
 
-            <div class="ai-section-head">
+        get totalPages() {
+            return Math.max(
+                1,
+                Math.ceil(this.total / this.perPage)
+            );
+        },
 
-                <h2>Preview Data Resources</h2>
+        get firstItem() {
+            return this.total === 0
+                ? 0
+                : (this.page - 1) * this.perPage + 1;
+        },
 
-                <p>
-                    Geser tabel secara horizontal untuk melihat
-                    seluruh hasil analisis.
-                </p>
+        get lastItem() {
+            return Math.min(
+                this.page * this.perPage,
+                this.total
+            );
+        },
+
+        isVisible(index) {
+            const start =
+                (this.page - 1) * this.perPage;
+
+            const end =
+                start + this.perPage;
+
+            return index >= start && index < end;
+        },
+
+        setPage(value) {
+            this.page = Math.min(
+                this.totalPages,
+                Math.max(1, Number(value))
+            );
+
+            this.$nextTick(() => {
+                this.$refs.previewTable.scrollTop = 0;
+            });
+        },
+
+        changePerPage() {
+            this.setPage(1);
+        }
+
+        fitPreviewHeight() {
+    this.$nextTick(() => {
+        const container = this.$refs.previewTable;
+
+        if (!container) return;
+
+        const table = container.querySelector('table');
+
+        if (!table) return;
+
+        const rows = Array.from(
+            table.querySelectorAll('tbody tr')
+        ).filter(row => row.getClientRects().length > 0);
+
+        const visibleRows = rows.slice(0, 10);
+
+        const headerHeight =
+            table.tHead?.getBoundingClientRect().height ?? 0;
+
+        const rowsHeight = visibleRows.reduce(
+            (total, row) =>
+                total + row.getBoundingClientRect().height,
+            0
+        );
+
+        const extraHeight =
+            container.offsetHeight - container.clientHeight;
+
+        container.style.setProperty(
+            '--rs-preview-height',
+            Math.ceil(
+                headerHeight + rowsHeight + extraHeight
+            ) + 'px'
+        );
+    });
+},
+    }">
+
+            <div class="rs-preview-heading">
+
+                <div class="ai-section-head">
+
+                    <h2>Preview Data Resources</h2>
+
+                    <p>
+                        Gulir tabel secara horizontal dan vertikal
+                        untuk memeriksa hasil analisis.
+                    </p>
+
+                </div>
+
+                <label class="rs-preview-page-size" x-cloak>
+
+                    <span>Tampilkan</span>
+
+                    <select x-model.number="perPage" x-on:change="changePerPage()"
+                        aria-label="Jumlah resource per halaman">
+
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+
+                    </select>
+
+                    <span>data</span>
+
+                </label>
 
             </div>
 
-            <div class="ai-table-scroll" tabindex="0" role="region" aria-label="Preview data resources">
+            <div class="ai-table-scroll rs-preview-scroll" x-ref="previewTable"
+                x-effect="page; perPage; fitPreviewHeight()" x-on:resize.window.debounce.150ms="fitPreviewHeight()"
+                tabindex="0" role="region" aria-label="Preview data resources">
 
                 <table class="ai-table ai-index-table rs-preview-table">
 
@@ -108,7 +218,7 @@ $newRows = count($rows) - $duplicates;
                         $item = $row['data'];
                         @endphp
 
-                        <tr>
+                        <tr x-show="isVisible({{ $loop->index }})">
 
                             <td>
                                 {{ $row['line'] }}
@@ -172,19 +282,119 @@ $newRows = count($rows) - $duplicates;
 
             </div>
 
-            <div class="ai-import-table-footer">
+            <div class="rs-preview-footer">
 
-                <span>
+                <div class="rs-preview-summary">
 
-                    {{ count($rows) }} resource
+                    <span role="status" aria-live="polite" x-cloak>
 
-                    · {{ $newRows }} data baru
+                        Menampilkan
 
-                </span>
+                        <strong x-text="firstItem"></strong>
 
-                <span>
-                    {{ $duplicates }} duplikat
-                </span>
+                        –
+
+                        <strong x-text="lastItem"></strong>
+
+                        dari
+
+                        <strong>{{ count($rows) }}</strong>
+
+                        resource
+
+                    </span>
+
+                    <div class="rs-preview-summary-detail">
+
+                        <span class="rs-preview-new">
+
+                            {{ $newRows }} data baru
+
+                        </span>
+
+                        <span class="rs-preview-duplicate">
+
+                            {{ $duplicates }} duplikat
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <nav class="rs-preview-pagination" aria-label="Navigasi preview import" x-show="totalPages > 1" x-cloak>
+
+                    <button type="button" class="rs-preview-page-btn" title="Halaman pertama"
+                        aria-label="Halaman pertama" x-bind:disabled="page === 1" x-on:click="setPage(1)">
+
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m11 17-5-5 5-5" />
+                            <path d="m18 17-5-5 5-5" />
+                        </svg>
+
+                    </button>
+
+                    <button type="button" class="rs-preview-page-btn" title="Halaman sebelumnya"
+                        aria-label="Halaman sebelumnya" x-bind:disabled="page === 1" x-on:click="setPage(page - 1)">
+
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m15 18-6-6 6-6" />
+                        </svg>
+
+                    </button>
+
+                    <label class="rs-preview-page-select">
+
+                        <span>Halaman</span>
+
+                        <select aria-label="Pilih halaman" x-bind:value="page"
+                            x-on:change="setPage($event.target.value)">
+
+                            <template x-for="number in totalPages" x-bind:key="number">
+
+                                <option x-bind:value="number" x-bind:selected="number === page" x-text="number">
+                                </option>
+
+                            </template>
+
+                        </select>
+
+                        <span>
+
+                            dari
+
+                            <strong x-text="totalPages"></strong>
+
+                        </span>
+
+                    </label>
+
+                    <button type="button" class="rs-preview-page-btn" title="Halaman berikutnya"
+                        aria-label="Halaman berikutnya" x-bind:disabled="page === totalPages"
+                        x-on:click="setPage(page + 1)">
+
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m9 18 6-6-6-6" />
+                        </svg>
+
+                    </button>
+
+                    <button type="button" class="rs-preview-page-btn" title="Halaman terakhir"
+                        aria-label="Halaman terakhir" x-bind:disabled="page === totalPages"
+                        x-on:click="setPage(totalPages)">
+
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m6 17 5-5-5-5" />
+                            <path d="m13 17 5-5-5-5" />
+                        </svg>
+
+                    </button>
+
+                </nav>
 
             </div>
 
