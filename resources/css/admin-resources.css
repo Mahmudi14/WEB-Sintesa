@@ -448,7 +448,7 @@
     box-sizing: border-box;
     max-height: var(--rs-preview-height, 800px);
     overflow: auto;
-    overscroll-behavior: contain;
+    overscroll-behavior: auto;
 }
 
 .rs-preview-scroll::-webkit-scrollbar {
@@ -662,4 +662,37 @@
         gap: 5px;
         padding: 0 3px;
     }
+}
+/* =====================================================
+   RESOURCE IMPORT - PAGE SIZE DROPDOWN
+   ===================================================== */
+
+.rs-preview-page-size .st-dropdown {
+    flex: 0 0 82px;
+    width: 82px;
+    min-width: 82px;
+}
+
+.rs-preview-page-size .st-trigger {
+    width: 100%;
+    min-height: 34px;
+    font-size: 12px;
+}
+
+.rs-preview-page-size .st-menu {
+    min-width: 82px;
+    z-index: 30;
+}
+
+.rs-preview-page-size .st-option {
+    font-size: 12px;
+}
+
+.rs-preview-page-size .st-value {
+    font-variant-numeric: tabular-nums;
+}
+
+.rs-preview-heading:has(.st-dropdown[data-open="true"]) {
+    position: relative;
+    z-index: 40;
 }

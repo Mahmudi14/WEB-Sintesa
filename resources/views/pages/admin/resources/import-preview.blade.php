@@ -61,7 +61,13 @@ $newRows = count($rows) - $duplicates;
 
         <div class="ai-import-content rs-import-preview" x-data="{
         page: 1,
-        perPage: 20,
+perPage: 20,
+
+pageSizeOptions: [
+    { value: '20', label: '20' },
+    { value: '50', label: '50' },
+    { value: '100', label: '100' }
+],
         total: {{ count($rows) }},
 
         get totalPages() {
@@ -105,9 +111,56 @@ $newRows = count($rows) - $duplicates;
             });
         },
 
-        changePerPage() {
-            this.setPage(1);
-        }
+       changePerPage(value) {
+    const size = Number(value);
+
+    if (![10, 20, 50, 100].includes(size)) {
+        return;
+    }
+
+    this.perPage = size;
+
+    this.setPage(1);
+},
+
+fitPreviewHeight() {
+    this.$nextTick(() => {
+        const container = this.$refs.previewTable;
+
+        if (!container) return;
+
+        const table = container.querySelector('table');
+
+        if (!table) return;
+
+        const rows = Array.from(
+            table.querySelectorAll('tbody tr')
+        ).filter(
+            row => row.getClientRects().length > 0
+        );
+
+        const visibleRows = rows.slice(0, 10);
+
+        const headerHeight =
+            table.tHead?.getBoundingClientRect().height ?? 0;
+
+        const rowsHeight = visibleRows.reduce(
+            (total, row) =>
+                total + row.getBoundingClientRect().height,
+            0
+        );
+
+        const extraHeight =
+            container.offsetHeight - container.clientHeight;
+
+        container.style.setProperty(
+            '--rs-preview-height',
+            Math.ceil(
+                headerHeight + rowsHeight + extraHeight
+            ) + 'px'
+        );
+    });
+},
 
         fitPreviewHeight() {
     this.$nextTick(() => {
@@ -160,23 +213,16 @@ $newRows = count($rows) - $duplicates;
 
                 </div>
 
-                <label class="rs-preview-page-size" x-cloak>
+                <div class="rs-preview-page-size" x-cloak>
 
                     <span>Tampilkan</span>
 
-                    <select x-model.number="perPage" x-on:change="changePerPage()"
-                        aria-label="Jumlah resource per halaman">
-
-                        <option value="10">10</option>
-                        <option value="20">20</option>
-                        <option value="50">50</option>
-                        <option value="100">100</option>
-
-                    </select>
+                    <x-stat-dropdown options="pageSizeOptions" value="perPage" select="changePerPage"
+                        label="Jumlah resource per halaman" initial="20" :compact="true" />
 
                     <span>data</span>
 
-                </label>
+                </div>
 
             </div>
 
@@ -345,31 +391,17 @@ $newRows = count($rows) - $duplicates;
 
                     </button>
 
-                    <label class="rs-preview-page-select">
+                    <div class="rs-preview-page-select">
 
                         <span>Halaman</span>
 
-                        <select aria-label="Pilih halaman" x-bind:value="page"
-                            x-on:change="setPage($event.target.value)">
+                        <strong x-text="page"></strong>
 
-                            <template x-for="number in totalPages" x-bind:key="number">
+                        <span>dari</span>
 
-                                <option x-bind:value="number" x-bind:selected="number === page" x-text="number">
-                                </option>
+                        <strong x-text="totalPages"></strong>
 
-                            </template>
-
-                        </select>
-
-                        <span>
-
-                            dari
-
-                            <strong x-text="totalPages"></strong>
-
-                        </span>
-
-                    </label>
+                    </div>
 
                     <button type="button" class="rs-preview-page-btn" title="Halaman berikutnya"
                         aria-label="Halaman berikutnya" x-bind:disabled="page === totalPages"
