@@ -137,7 +137,7 @@
 
                 </thead>
 
-                <template x-for="item in filtered" x-bind:key="item.id">
+                <template x-for="item in rows" x-bind:key="item.id">
 
                     <tbody>
 
@@ -230,22 +230,24 @@
 
                                         <button type="button" class="rs-detail-close" aria-label="Tutup detail"
                                             x-on:click="opened = null">
-
                                             <x-icon name="close" />
-
                                         </button>
 
                                     </div>
 
                                     <dl class="rs-detail-grid">
 
-                                        <div class="rs-detail-span">
+                                        {{-- NAMA RESOURCE --}}
+
+                                        <div class="rs-detail-span rs-detail-name">
 
                                             <dt>Nama Resource</dt>
 
                                             <dd x-text="item.name"></dd>
 
                                         </div>
+
+                                        {{-- KATEGORI --}}
 
                                         <div>
 
@@ -255,6 +257,8 @@
 
                                         </div>
 
+                                        {{-- TAHUN --}}
+
                                         <div>
 
                                             <dt>Tahun</dt>
@@ -263,16 +267,9 @@
 
                                         </div>
 
-                                        <div class="rs-detail-span">
+                                        {{-- SUMBER INFORMASI --}}
 
-                                            <dt>Deskripsi</dt>
-
-                                            <dd class="rs-description" x-text="item.description">
-                                            </dd>
-
-                                        </div>
-
-                                        <div class="rs-detail-span">
+                                        <div class="rs-detail-source">
 
                                             <dt>Sumber Informasi</dt>
 
@@ -281,20 +278,27 @@
                                                 <a class="rs-source-link" x-bind:href="item.url" target="_blank"
                                                     rel="noopener noreferrer">
 
-                                                    <span x-text="item.source_name">
-                                                    </span>
+                                                    <span x-text="item.source_name"></span>
 
                                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                                         stroke-width="1.7" stroke-linecap="round"
                                                         stroke-linejoin="round" aria-hidden="true">
-
                                                         <path d="M7 17 17 7M7 7h10v10" />
-
                                                     </svg>
 
                                                 </a>
 
                                             </dd>
+
+                                        </div>
+
+                                        {{-- DESKRIPSI --}}
+
+                                        <div class="rs-detail-span">
+
+                                            <dt>Deskripsi</dt>
+
+                                            <dd class="rs-description" x-text="item.description"></dd>
 
                                         </div>
 
@@ -367,25 +371,110 @@
 
             <span role="status" aria-live="polite">
 
-                Menampilkan
+                <template x-if="count > 0">
 
-                <strong x-text="count"></strong>
+                    <span>
 
-                dari
+                        Menampilkan
 
-                <strong x-text="catalog.length"></strong>
+                        <strong x-text="firstItem"></strong>–<strong x-text="lastItem"></strong>
 
-                resource
+                        dari
+
+                        <strong x-text="count"></strong>
+
+                        resource
+
+                    </span>
+
+                </template>
+
+                <template x-if="count === 0">
+
+                    <span>0 resource</span>
+
+                </template>
 
             </span>
 
-            <button type="button" class="rs-reset" x-show="hasFilters" x-on:click="resetFilters()">
+            <div class="rs-footer-actions">
 
-                <x-icon name="refresh" />
+                <button type="button" class="rs-reset" x-show="hasFilters" x-on:click="resetFilters()">
 
-                Reset Filter
+                    <x-icon name="refresh" />
 
-            </button>
+                    Reset Filter
+
+                </button>
+
+                <nav class="rs-pagination" aria-label="Navigasi halaman resource" x-show="totalPages > 1">
+
+                    {{-- HALAMAN PERTAMA --}}
+
+                    <button type="button" class="rs-pagination-btn" title="Halaman pertama" aria-label="Halaman pertama"
+                        x-bind:disabled="page === 1" x-on:click="setPage(1)">
+
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m11 17-5-5 5-5" />
+                            <path d="m18 17-5-5 5-5" />
+                        </svg>
+
+                    </button>
+
+                    {{-- HALAMAN SEBELUMNYA --}}
+
+                    <button type="button" class="rs-pagination-btn" title="Halaman sebelumnya"
+                        aria-label="Halaman sebelumnya" x-bind:disabled="page === 1" x-on:click="setPage(page - 1)">
+
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m15 18-6-6 6-6" />
+                        </svg>
+
+                    </button>
+
+                    {{-- INFORMASI HALAMAN --}}
+
+                    <span class="rs-pagination-info" aria-live="polite">
+
+                        Halaman
+
+                        <strong x-text="page"></strong>
+
+                        dari
+
+                        <strong x-text="totalPages"></strong>
+
+                    </span>
+
+                    {{-- HALAMAN BERIKUTNYA --}}
+
+                    <button type="button" class="rs-pagination-btn" title="Halaman berikutnya"
+                        aria-label="Halaman berikutnya" x-bind:disabled="page === totalPages"
+                        x-on:click="setPage(page + 1)">
+
+                        <x-icon name="chevron-right" />
+
+                    </button>
+
+                    {{-- HALAMAN TERAKHIR --}}
+
+                    <button type="button" class="rs-pagination-btn" title="Halaman terakhir"
+                        aria-label="Halaman terakhir" x-bind:disabled="page === totalPages"
+                        x-on:click="setPage(totalPages)">
+
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m6 17 5-5-5-5" />
+                            <path d="m13 17 5-5-5-5" />
+                        </svg>
+
+                    </button>
+
+                </nav>
+
+            </div>
 
         </div>
 

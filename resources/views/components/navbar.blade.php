@@ -29,7 +29,7 @@ $initial = $user
 
             <x-icon name="chevron-right" />
 
-            <strong>{{ $title }}</strong>
+            <strong>{{ html_entity_decode($title, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</strong>
 
         </div>
 
