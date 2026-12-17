@@ -4,6 +4,10 @@
 
 @section('content')
 
+{{-- =====================================================
+HERO / WELCOME
+===================================================== --}}
+
 <section class="sd-welcome" aria-labelledby="welcome-title">
 
     <div class="sd-welcome-copy">
@@ -99,6 +103,11 @@
 
 </section>
 
+
+{{-- =====================================================
+INDIKATOR STRATEGIS
+===================================================== --}}
+
 @if ($settings['show_featured'])
 
 <section class="sd-section" aria-labelledby="indicator-heading">
@@ -127,17 +136,19 @@
 
     </div>
 
-    @if ($featured)
+    @if (!empty($featured))
 
     <div class="sd-kpi-grid hb-kpi-grid">
 
-        @foreach ($featured as $item)
+        @foreach (array_slice($featured, 0, 4) as $item)
 
         <a class="sd-card sd-kpi hb-kpi" href="{{ $item['url'] }}">
 
             <div class="sd-kpi-label">
 
-                <span>{{ $item['label'] }}</span>
+                <span>
+                    {{ $item['label'] }}
+                </span>
 
                 <span class="sd-kpi-icon">
 
@@ -151,7 +162,9 @@
 
                 {{ $item['formatted_value'] }}
 
-                <small>{{ $item['unit'] }}</small>
+                <small>
+                    {{ $item['unit'] }}
+                </small>
 
             </div>
 
@@ -180,7 +193,252 @@
         </strong>
 
         <p>
-            Informasi indikator akan ditampilkan
+            Informasi akan ditampilkan setelah
+            indikator dikonfigurasi oleh admin.
+        </p>
+
+    </div>
+
+    @endif
+
+</section>
+
+@endif
+
+
+{{-- =====================================================
+GRAFIK TREN DASHBOARD
+===================================================== --}}
+
+@if ($settings['show_chart'])
+
+<section class="sd-section" aria-labelledby="trend-heading">
+
+    <div class="sd-section-head">
+
+        <div>
+
+            <h2 id="trend-heading">
+                Tren Statistik
+            </h2>
+
+            <p>
+                Perkembangan data dari Dashboard Statistik
+            </p>
+
+        </div>
+
+        <a href="{{ route('dashboard') }}" class="sd-text-link">
+
+            Lihat dashboard
+
+            <span aria-hidden="true">↗</span>
+
+        </a>
+
+    </div>
+
+    @if (!empty($charts))
+
+    <div class="hb-dashboard-grid">
+
+        @foreach (array_slice($charts, 0, 2) as $chart)
+
+        <article class="sd-card hb-dashboard-chart" x-data="homeTrend" data-home-trend="{{ json_encode(
+                            $chart,
+                            JSON_THROW_ON_ERROR
+                        ) }}">
+
+            {{-- CHART HEADER --}}
+
+            <header class="hb-dashboard-head">
+
+                <span class="hb-dashboard-category">
+
+                    {{ $chart['category'] ?? '' }}
+
+                </span>
+
+                <h3>
+
+                    {{ $chart['label'] ?? $chart['name'] ?? 'Grafik Statistik' }}
+
+                </h3>
+
+                <p>
+
+                    {{ implode(' · ', array_filter([
+                    $chart['region'] ?? null,
+
+                    ($chart['dimension'] ?? '') !== 'Tanpa dimensi'
+                    ? ($chart['dimension'] ?? null)
+                    : null,
+
+                    $chart['unit'] ?? null,
+                    ])) }}
+
+                </p>
+
+            </header>
+
+
+            {{-- ECHARTS CANVAS --}}
+
+            <div class="hb-dashboard-canvas" x-ref="canvas" role="img"
+                aria-label="{{ $chart['label'] ?? 'Grafik tren statistik' }}"></div>
+
+
+            {{-- CHART ERROR --}}
+
+            <p class="hb-chart-error" x-show="error" x-text="error" x-cloak></p>
+
+
+            {{-- SOURCE & DASHBOARD LINK --}}
+
+            <footer class="hb-dashboard-footer">
+
+                <span>
+
+                    Sumber:
+
+                    <strong>
+
+                        {{ ($chart['source'] ?? '') ?: '—' }}
+
+                    </strong>
+
+                </span>
+
+                <a class="sd-text-link" href="{{ $chart['url'] ?? route('dashboard') }}">
+
+                    Eksplorasi Data
+
+                    <span aria-hidden="true">↗</span>
+
+                </a>
+
+            </footer>
+
+
+            {{-- ACCESSIBLE DATA TABLE --}}
+
+            <details class="hb-chart-details">
+
+                <summary>
+                    Lihat nilai grafik
+                </summary>
+
+                <div class="hb-dashboard-table-wrap">
+
+                    <table class="hb-chart-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th scope="col">
+                                    Periode
+                                </th>
+
+                                @foreach ($chart['frame']['series'] ?? [] as $series)
+
+                                <th scope="col">
+
+                                    {{ $series['name'] ?? 'Nilai' }}
+
+                                </th>
+
+                                @endforeach
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach ($chart['frame']['labels'] ?? [] as $index => $period)
+
+                            <tr>
+
+                                <th scope="row">
+
+                                    {{ $period }}
+
+                                </th>
+
+                                @foreach ($chart['frame']['series'] ?? [] as $series)
+
+                                @php
+                                $value = $series['values'][$index] ?? null;
+
+                                $formattedValue = $value === null
+                                ? '—'
+                                : rtrim(
+                                rtrim(
+                                number_format(
+                                (float) $value,
+                                6,
+                                ',',
+                                '.'
+                                ),
+                                '0'
+                                ),
+                                ','
+                                );
+                                @endphp
+
+                                <td>
+
+                                    {{ $formattedValue }}
+
+                                </td>
+
+                                @endforeach
+
+                            </tr>
+
+                            @endforeach
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </details>
+
+
+            {{-- JAVASCRIPT FALLBACK --}}
+
+            <noscript>
+
+                <p class="hb-chart-error">
+
+                    Aktifkan JavaScript untuk
+                    menampilkan grafik interaktif.
+
+                </p>
+
+            </noscript>
+
+        </article>
+
+        @endforeach
+
+    </div>
+
+    @else
+
+    <div class="sd-card hb-empty">
+
+        <x-icon name="dashboard" />
+
+        <strong>
+            Grafik tren belum tersedia.
+        </strong>
+
+        <p>
+            Visualisasi statistik akan ditampilkan
             setelah dikonfigurasi oleh admin.
         </p>
 
@@ -192,172 +450,10 @@
 
 @endif
 
-@if ($settings['show_chart'])
 
-<section class="sd-section" aria-labelledby="trend-heading">
-
-    <div class="sd-section-head">
-
-        <div>
-
-            <h2 id="trend-heading">
-                Tren Indikator Strategis
-            </h2>
-
-            <p>
-                Perkembangan statistik Provinsi Sulawesi Barat
-            </p>
-
-        </div>
-
-        <a href="{{ route('indikator') }}" class="sd-text-link">
-
-            Lihat indikator
-
-            <span aria-hidden="true">↗</span>
-
-        </a>
-
-    </div>
-
-    @if ($charts)
-
-    <div class="sd-card hb-trend" x-data="homeTrend" data-home-trend="{{ json_encode([
-            'charts' => $charts,
-            'defaultSeries' => $defaultSeries,
-            'chartYears' => $settings['chart_years'],
-        ], JSON_THROW_ON_ERROR) }}">
-
-        <div class="hb-trend-toolbar">
-
-            <div class="hb-trend-copy">
-
-                <h3 x-text="active?.label ?? ''"></h3>
-
-                <p x-text="[
-                    'Provinsi Sulawesi Barat',
-                    active?.series_name,
-                    active?.unit
-                ].filter(Boolean).join(' · ')"></p>
-
-            </div>
-
-            <div class="hb-trend-filter">
-
-                <x-stat-dropdown options="chartOptions" value="selected" select="setChart" label="Pilih indikator tren"
-                    :initial="collect($charts)->firstWhere('id', $defaultSeries)['label'] ?? 'Pilih indikator'" />
-
-            </div>
-
-        </div>
-
-        <div class="hb-trend-value" x-cloak>
-
-            <strong x-text="
-                active?.formatted_value ?? '—'
-            "></strong>
-
-            <span x-text="active?.unit ?? ''"></span>
-
-        </div>
-
-        <p class="hb-trend-period" x-text="active?.period_label ?? ''">
-
-        </p>
-
-        <div class="hb-chart-canvas" x-ref="canvas" role="img" aria-label="Grafik perkembangan indikator strategis">
-
-        </div>
-
-        <p class="hb-chart-error" x-show="error" x-text="error" x-cloak>
-
-        </p>
-
-        <div class="hb-trend-footer" x-cloak>
-
-            <span>
-
-                Sumber:
-
-                <strong x-text="active?.source ?? '—'"></strong>
-
-            </span>
-
-            <a class="sd-text-link" x-bind:href="active?.url">
-
-                Lihat tabel data
-
-                <span aria-hidden="true">↗</span>
-
-            </a>
-
-        </div>
-
-        <details class="hb-chart-details">
-
-            <summary>Lihat nilai grafik</summary>
-
-            <table class="hb-chart-table">
-
-                <thead>
-
-                    <tr>
-
-                        <th scope="col">Tahun</th>
-
-                        <th scope="col">Nilai</th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    <template x-for="(year, index) in active?.years ?? []" x-bind:key="year">
-
-                        <tr>
-
-                            <td x-text="year"></td>
-
-                            <td x-text="format(active.values[index])"></td>
-
-                        </tr>
-
-                    </template>
-
-                </tbody>
-
-            </table>
-
-        </details>
-
-        <noscript>
-
-            <p class="hb-chart-error">
-                Aktifkan JavaScript untuk menampilkan grafik tren.
-            </p>
-
-        </noscript>
-
-    </div>
-
-    @else
-
-    <div class="sd-card hb-empty">
-
-        <x-icon name="indicator" />
-
-        <strong>
-            Grafik tren belum tersedia.
-        </strong>
-
-    </div>
-
-    @endif
-
-</section>
-
-@endif
+{{-- =====================================================
+RUANG EKSPLORASI
+===================================================== --}}
 
 @if ($settings['show_modules'])
 
@@ -382,34 +478,34 @@
     @php
     $modules = [
     [
-    'indikator',
-    'Indikator Strategis',
-    'Bandingkan capaian statistik antarwilayah.',
-    'indicator',
+    'route' => 'indikator',
+    'title' => 'Indikator Strategis',
+    'description' => 'Bandingkan capaian statistik antarwilayah.',
+    'icon' => 'indicator',
     ],
     [
-    'dashboard',
-    'Dashboard Statistik',
-    'Eksplorasi visualisasi statistik sosial.',
-    'dashboard',
+    'route' => 'dashboard',
+    'title' => 'Dashboard Statistik',
+    'description' => 'Eksplorasi visualisasi statistik sosial.',
+    'icon' => 'dashboard',
     ],
     [
-    'kalender',
-    'Kalender Kegiatan',
-    'Pantau jadwal kegiatan dan tahapan survei.',
-    'calendar',
+    'route' => 'kalender',
+    'title' => 'Kalender Kegiatan',
+    'description' => 'Pantau agenda dan tahapan kegiatan survei.',
+    'icon' => 'calendar',
     ],
     [
-    'fenomena',
-    'Fenomena Sosial',
-    'Telusuri catatan dan konteks perubahan sosial.',
-    'phenomenon',
+    'route' => 'fenomena',
+    'title' => 'Fenomena Sosial',
+    'description' => 'Pahami konteks perubahan statistik sosial.',
+    'icon' => 'phenomenon',
     ],
     [
-    'resources',
-    'Data & Resources',
-    'Akses publikasi, dataset, dan referensi.',
-    'folder',
+    'route' => 'resources',
+    'title' => 'Data & Resources',
+    'description' => 'Akses publikasi, dataset, dan referensi.',
+    'icon' => 'folder',
     ],
     ];
     @endphp
@@ -418,19 +514,27 @@
 
         @foreach ($modules as $module)
 
-        <a href="{{ route($module[0]) }}" class="sd-card sd-module">
+        <a href="{{ route($module['route']) }}" class="sd-card sd-module">
 
             <span class="sd-module-icon">
 
-                <x-icon :name="$module[3]" />
+                <x-icon :name="$module['icon']" />
 
             </span>
 
             <span class="sd-module-copy">
 
-                <strong>{{ $module[1] }}</strong>
+                <strong>
 
-                <small>{{ $module[2] }}</small>
+                    {{ $module['title'] }}
+
+                </strong>
+
+                <small>
+
+                    {{ $module['description'] }}
+
+                </small>
 
             </span>
 
@@ -450,9 +554,19 @@
 
 @endif
 
+
+{{-- =====================================================
+AGENDA & FENOMENA
+===================================================== --}}
+
 @if ($settings['show_calendar'] || $settings['show_phenomena'])
 
 <div class="hb-information-grid">
+
+
+    {{-- =============================================
+    AGENDA MENDATANG
+    ============================================= --}}
 
     @if ($settings['show_calendar'])
 
@@ -463,11 +577,15 @@
             <div>
 
                 <h2 id="calendar-heading">
+
                     Agenda Mendatang
+
                 </h2>
 
                 <p>
+
                     Jadwal kegiatan statistik sosial
+
                 </p>
 
             </div>
@@ -491,26 +609,43 @@
                 <div class="hb-event-date">
 
                     <strong>
+
                         {{ $event->start_date->day }}
+
                     </strong>
 
                     <span>
+
                         {{ $event->start_date
                         ->locale('id')
-                        ->translatedFormat('M') }}
+                        ->translatedFormat('M')
+                        }}
+
                     </span>
 
                 </div>
 
                 <div class="hb-item-copy">
 
-                    <strong>{{ $event->title }}</strong>
+                    <strong>
 
-                    <small>{{ $event->dateLabel() }}</small>
+                        {{ $event->title }}
+
+                    </strong>
+
+                    <small>
+
+                        {{ $event->dateLabel() }}
+
+                    </small>
 
                     @if ($event->location)
 
-                    <p>{{ $event->location }}</p>
+                    <p>
+
+                        {{ $event->location }}
+
+                    </p>
 
                     @endif
 
@@ -525,7 +660,9 @@
                 <x-icon name="calendar" />
 
                 <strong>
+
                     Belum ada agenda mendatang.
+
                 </strong>
 
             </div>
@@ -538,6 +675,11 @@
 
     @endif
 
+
+    {{-- =============================================
+    FENOMENA TERBARU
+    ============================================= --}}
+
     @if ($settings['show_phenomena'])
 
     <section class="sd-section" aria-labelledby="phenomena-heading">
@@ -547,11 +689,15 @@
             <div>
 
                 <h2 id="phenomena-heading">
+
                     Fenomena Terbaru
+
                 </h2>
 
                 <p>
+
                     Konteks perubahan statistik sosial
+
                 </p>
 
             </div>
@@ -574,24 +720,36 @@
 
                 <div class="hb-item-meta">
 
-                    @if ($item['categories'])
+                    @if (!empty($item['categories']))
 
                     <span class="hb-topic">
+
                         {{ $item['categories'][0] }}
+
                     </span>
 
                     @endif
 
-                    <small>{{ $item['period'] }}</small>
+                    <small>
+
+                        {{ $item['period'] }}
+
+                    </small>
 
                 </div>
 
                 <div class="hb-item-copy">
 
-                    <strong>{{ $item['title'] }}</strong>
+                    <strong>
+
+                        {{ $item['title'] }}
+
+                    </strong>
 
                     <small>
-                        {{ implode(', ', $item['regions']) }}
+
+                        {{ implode(', ', $item['regions'] ?? []) }}
+
                     </small>
 
                 </div>
@@ -605,7 +763,9 @@
                 <x-icon name="phenomenon" />
 
                 <strong>
+
                     Belum ada fenomena terbaru.
+
                 </strong>
 
             </div>
@@ -622,6 +782,11 @@
 
 @endif
 
+
+{{-- =====================================================
+RESOURCES TERBARU
+===================================================== --}}
+
 @if ($settings['show_resources'])
 
 <section class="sd-section" aria-labelledby="resources-heading">
@@ -631,11 +796,15 @@
         <div>
 
             <h2 id="resources-heading">
+
                 Resources Terbaru
+
             </h2>
 
             <p>
+
                 Sumber data dan referensi yang terakhir ditambahkan
+
             </p>
 
         </div>
@@ -670,7 +839,11 @@
 
             <span class="hb-item-copy">
 
-                <strong>{{ $resource->title }}</strong>
+                <strong>
+
+                    {{ $resource->title }}
+
+                </strong>
 
                 <small>
 
@@ -699,7 +872,9 @@
             <x-icon name="folder" />
 
             <strong>
+
                 Belum ada resource terbaru.
+
             </strong>
 
         </div>
