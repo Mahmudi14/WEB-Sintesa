@@ -1,15 +1,13 @@
 import { buildOption } from "../utils/chart-builder.js";
 
+/* =====================================================
+   CONSTANTS & HELPERS
+   ===================================================== */
+
 const LIMITS = {
     featured: 4,
     charts: 2,
 };
-
-const YEAR_OPTIONS = [
-    { value: "5", label: "5 tahun terakhir" },
-    { value: "10", label: "10 tahun terakhir" },
-    { value: "0", label: "Semua tahun" },
-];
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
@@ -59,31 +57,39 @@ async function readResponse(response) {
 function chartRenderer() {
     let instance = null;
     let observer = null;
+    let element = null;
+    let currentItem = null;
     let revision = 0;
     let destroyed = false;
-    let currentItem = null;
-    let element = null;
+    let needsRender = false;
+    let reportError = () => {};
 
     async function render() {
-        const current = ++revision;
+        const current = revision;
 
-        if (destroyed || !element || !element.clientWidth) {
-            return;
-        }
-
-        if (!currentItem) {
-            instance?.clear();
+        if (
+            destroyed ||
+            !element ||
+            !currentItem ||
+            !element.clientWidth ||
+            !element.clientHeight
+        ) {
             return;
         }
 
         if (!instance) {
             const echarts = await import("echarts");
 
-            if (destroyed || current !== revision) {
+            if (
+                destroyed ||
+                current !== revision ||
+                !element.clientWidth ||
+                !element.clientHeight
+            ) {
                 return;
             }
 
-            instance = echarts.init(element);
+            instance ??= echarts.init(element);
         }
 
         if (destroyed || current !== revision) {
@@ -92,6 +98,14 @@ function chartRenderer() {
 
         const item = currentItem;
 
+        if (
+            !item.config ||
+            !Array.isArray(item.frame?.labels) ||
+            !Array.isArray(item.frame?.series)
+        ) {
+            throw new Error("Struktur data grafik tidak valid.");
+        }
+
         const chartOption = buildOption(
             item.config,
             item.frame,
@@ -99,8 +113,18 @@ function chartRenderer() {
             item.palette?.length ? item.palette : ["#5F9598"],
         );
 
+        /*
+         * Menghindari label periode yang bertumpuk
+         * pada grafik dengan rentang panjang.
+         */
+
         chartOption.xAxis.axisLabel.interval = "auto";
+
         chartOption.xAxis.axisLabel.hideOverlap = true;
+
+        /*
+         * Mendukung data dengan nilai negatif.
+         */
 
         const hasNegativeValue = item.frame.series.some((series) =>
             series.values.some((value) => Number.isFinite(value) && value < 0),
@@ -117,28 +141,88 @@ function chartRenderer() {
                 ? "—"
                 : `${formatNumber(value)} ${item.unit ?? ""}`.trim();
 
+        /*
+         * Menyesuaikan label nilai seluruh seri.
+         */
+
+        for (const series of chartOption.series) {
+            if (series.label) {
+                series.label.formatter = (point) => formatNumber(point.value);
+            }
+        }
+
         instance.setOption(chartOption, {
             notMerge: true,
         });
 
         instance.resize();
+
+        needsRender = false;
+
+        reportError("");
+    }
+
+    async function safeRender() {
+        const current = revision;
+
+        try {
+            await render();
+        } catch (error) {
+            if (destroyed || current !== revision) {
+                return;
+            }
+
+            console.error(error);
+
+            needsRender = false;
+
+            reportError("Grafik tidak dapat ditampilkan.");
+        }
     }
 
     return {
-        async draw(target, item) {
-            if (destroyed || !target) return;
+        async draw(target, item, onError = () => {}) {
+            if (destroyed || !target) {
+                return;
+            }
+
+            revision++;
+
+            reportError = onError;
+
+            /*
+             * Menangani canvas yang berubah
+             * ketika modal atau tab dirender ulang.
+             */
+
+            if (element !== target) {
+                observer?.disconnect();
+
+                instance?.dispose();
+
+                observer = null;
+
+                instance = null;
+
+                element = target;
+            }
 
             currentItem = item;
-            element = target;
 
             if (!observer) {
                 observer = new ResizeObserver(() => {
-                    if (!element?.clientWidth) return;
+                    if (
+                        destroyed ||
+                        !element?.clientWidth ||
+                        !element?.clientHeight
+                    ) {
+                        return;
+                    }
 
-                    if (instance) {
-                        instance.resize();
-                    } else if (currentItem) {
-                        render().catch(console.error);
+                    if (needsRender || (!instance && currentItem)) {
+                        safeRender();
+                    } else {
+                        instance?.resize();
                     }
                 });
 
@@ -146,25 +230,38 @@ function chartRenderer() {
             }
 
             if (!item) {
-                revision++;
+                needsRender = false;
+
                 instance?.clear();
+
+                reportError("");
+
                 return;
             }
 
-            await render();
+            needsRender = true;
+
+            await safeRender();
         },
 
         destroy() {
             destroyed = true;
+
             revision++;
 
             observer?.disconnect();
+
             instance?.dispose();
 
             observer = null;
+
             instance = null;
+
             element = null;
+
             currentItem = null;
+
+            needsRender = false;
         },
     };
 }
@@ -175,15 +272,32 @@ function chartRenderer() {
 
 export function homeSettings() {
     let nextKey = 0;
+
     let editorRevision = 0;
 
+    let previewController = null;
+
+    let destroyed = false;
+
     return {
+        /* =============================================
+           STATE
+           ============================================= */
+
         activeTab: "featured",
 
+        updateUrl: "",
+
+        previewUrl: "",
+
+        csrf: "",
+
         catalog: [],
+
         dashboardCatalog: [],
 
         featured: [],
+
         charts: [],
 
         settings: {},
@@ -221,6 +335,12 @@ export function homeSettings() {
            ============================================= */
 
         init() {
+            this.updateUrl = this.$el.dataset.updateUrl;
+
+            this.previewUrl = this.$el.dataset.previewUrl;
+
+            this.csrf = this.$el.dataset.csrf;
+
             const data = JSON.parse(this.$el.dataset.homeSettings);
 
             this.catalog = data.catalog ?? [];
@@ -239,6 +359,11 @@ export function homeSettings() {
 
             this.ready = true;
 
+            /*
+             * Peringatan ketika halaman ditutup
+             * sebelum perubahan disimpan.
+             */
+
             this.leaveHandler = (event) => {
                 if (
                     this.isDirty("featured") ||
@@ -248,6 +373,7 @@ export function homeSettings() {
                     this.editor
                 ) {
                     event.preventDefault();
+
                     event.returnValue = "";
                 }
             };
@@ -258,10 +384,18 @@ export function homeSettings() {
         },
 
         destroy() {
+            destroyed = true;
+
             editorRevision++;
+
+            previewController?.abort();
 
             window.removeEventListener("beforeunload", this.leaveHandler);
         },
+
+        /* =============================================
+           NORMALIZE DATA
+           ============================================= */
 
         normalize(type, rows = []) {
             return (Array.isArray(rows) ? rows : [])
@@ -273,7 +407,7 @@ export function homeSettings() {
                         return {
                             key: ++nextKey,
 
-                            indicator_id: item?.indicator_id ?? "",
+                            indicator_id: String(item?.indicator_id ?? ""),
 
                             series_id: String(row.series_id ?? ""),
 
@@ -290,7 +424,9 @@ export function homeSettings() {
 
                         region_id: String(row.region_id ?? ""),
 
-                        chart_years: String(row.chart_years ?? 5),
+                        start_year: String(row.start_year ?? ""),
+
+                        end_year: String(row.end_year ?? ""),
 
                         label: row.label ?? "",
 
@@ -302,6 +438,10 @@ export function homeSettings() {
                     };
                 });
         },
+
+        /* =============================================
+           TAB NAVIGATION
+           ============================================= */
 
         limit(type) {
             return LIMITS[type];
@@ -343,29 +483,34 @@ export function homeSettings() {
             );
         },
 
-        yearLabel(value) {
-            return (
-                YEAR_OPTIONS.find((item) => same(item.value, value))?.label ??
-                "Semua tahun"
-            );
-        },
+        yearRangeLabel(row) {
+            const start = row.start_year;
 
-        get chartYearOptions() {
-            return YEAR_OPTIONS;
+            const end = row.end_year;
+
+            if (!start || !end) {
+                return "Rentang belum tersedia";
+            }
+
+            return same(start, end) ? String(start) : `${start}–${end}`;
         },
 
         /* =============================================
-           INDICATOR OPTIONS
+           FEATURED INDICATOR OPTIONS
            ============================================= */
 
         get indicatorOptions() {
             const indicators = new Map();
 
             for (const item of this.catalog) {
-                if (!indicators.has(item.indicator_id)) {
-                    indicators.set(item.indicator_id, {
-                        value: String(item.indicator_id),
+                const id = String(item.indicator_id);
+
+                if (!indicators.has(id)) {
+                    indicators.set(id, {
+                        value: id,
+
                         label: item.name,
+
                         note: item.short,
                     });
                 }
@@ -375,7 +520,9 @@ export function homeSettings() {
         },
 
         get editorSeriesOptions() {
-            if (!this.editor) return [];
+            if (!this.editor || this.editor.type !== "featured") {
+                return [];
+            }
 
             const row = this.editor.row;
 
@@ -391,24 +538,30 @@ export function homeSettings() {
                 )
                 .map((item) => ({
                     value: String(item.id),
+
                     label: item.series_name,
+
                     note: `Data terbaru ${item.latest_year}`,
                 }));
         },
 
         setIndicator(value) {
-            if (!this.editor) return;
+            if (!this.editor || this.editor.type !== "featured") {
+                return;
+            }
 
             const row = this.editor.row;
 
             row.indicator_id = String(value);
+
+            row.series_id = "";
 
             row.label = "";
 
             const options = this.editorSeriesOptions;
 
             const total = options.find(
-                (item) => item.label.toLowerCase() === "total",
+                (item) => String(item.label).toLowerCase() === "total",
             );
 
             row.series_id = total?.value ?? options[0]?.value ?? "";
@@ -417,15 +570,21 @@ export function homeSettings() {
         },
 
         setSeries(value) {
-            if (!this.editor) return;
+            if (!this.editor) {
+                return;
+            }
 
             const valid = this.editorSeriesOptions.some((item) =>
                 same(item.value, value),
             );
 
-            if (valid) {
-                this.editor.row.series_id = String(value);
+            if (!valid) {
+                return;
             }
+
+            this.editor.row.series_id = String(value);
+
+            this.editor.error = "";
         },
 
         /* =============================================
@@ -433,9 +592,15 @@ export function homeSettings() {
            ============================================= */
 
         get categoryOptions() {
-            return [
-                ...new Set(this.dashboardCatalog.map((item) => item.category)),
-            ].map((category) => option(category, category));
+            const categories = [
+                ...new Set(
+                    this.dashboardCatalog
+                        .map((item) => item.category)
+                        .filter(Boolean),
+                ),
+            ];
+
+            return categories.map((category) => option(category, category));
         },
 
         get datasetOptions() {
@@ -445,21 +610,27 @@ export function homeSettings() {
                 .filter((item) => item.category === category)
                 .map((item) => ({
                     value: String(item.id),
+
                     label: item.name,
+
                     note: item.unit,
                 }));
         },
 
         setCategory(value) {
-            if (!this.editor) return;
+            if (!this.editor) {
+                return;
+            }
 
-            this.editor.category = value;
+            this.editor.category = String(value);
 
             this.setDataset(this.datasetOptions[0]?.value ?? "");
         },
 
         setDataset(value) {
-            if (!this.editor) return;
+            if (!this.editor) {
+                return;
+            }
 
             const row = this.editor.row;
 
@@ -469,56 +640,167 @@ export function homeSettings() {
 
             row.region_id = "";
 
+            row.start_year = "";
+
+            row.end_year = "";
+
             row.label = "";
 
             this.editor.dimensions = [];
 
             this.editor.regions = [];
 
+            this.editor.years = [];
+
+            this.editor.preview = null;
+
+            this.editor.error = "";
+
             this.loadEditorPreview();
         },
 
         setDimension(value) {
-            if (!this.editor) return;
+            if (!this.editor) {
+                return;
+            }
 
             this.editor.row.dimension_key = String(value);
 
             this.editor.row.region_id = "";
 
+            this.editor.row.start_year = "";
+
+            this.editor.row.end_year = "";
+
+            this.editor.regions = [];
+
+            this.editor.years = [];
+
             this.loadEditorPreview();
         },
 
         setRegion(value) {
-            if (!this.editor) return;
+            if (!this.editor) {
+                return;
+            }
 
             this.editor.row.region_id = String(value);
 
-            this.loadEditorPreview();
-        },
+            this.editor.row.start_year = "";
 
-        setChartYears(value) {
-            if (!this.editor) return;
+            this.editor.row.end_year = "";
 
-            this.editor.row.chart_years = String(value);
+            this.editor.years = [];
 
             this.loadEditorPreview();
         },
 
         /* =============================================
-           PREVIEW REQUEST
+           DYNAMIC YEAR RANGE
            ============================================= */
 
-        async requestPreview(row) {
-            const url = new URL(
-                this.$root.dataset.previewUrl,
-                window.location.origin,
+        get startYearOptions() {
+            if (!this.editor || this.editor.type !== "charts") {
+                return [];
+            }
+
+            const end = Number(this.editor.row.end_year);
+
+            return this.editor.years.filter(
+                (item) => !end || Number(item.value) <= end,
             );
+        },
+
+        get endYearOptions() {
+            if (!this.editor || this.editor.type !== "charts") {
+                return [];
+            }
+
+            const start = Number(this.editor.row.start_year);
+
+            return this.editor.years.filter(
+                (item) => !start || Number(item.value) >= start,
+            );
+        },
+
+        get availableYearRange() {
+            const years = this.editor?.years ?? [];
+
+            if (!years.length) {
+                return "";
+            }
+
+            const first = years[0].value;
+
+            const last = years[years.length - 1].value;
+
+            return same(first, last) ? String(first) : `${first}–${last}`;
+        },
+
+        setStartYear(value) {
+            if (!this.editor || this.editor.loading) {
+                return;
+            }
+
+            const valid = this.startYearOptions.some((item) =>
+                same(item.value, value),
+            );
+
+            if (!valid) {
+                return;
+            }
+
+            this.editor.row.start_year = String(value);
+
+            this.loadEditorPreview();
+        },
+
+        setEndYear(value) {
+            if (!this.editor || this.editor.loading) {
+                return;
+            }
+
+            const valid = this.endYearOptions.some((item) =>
+                same(item.value, value),
+            );
+
+            if (!valid) {
+                return;
+            }
+
+            this.editor.row.end_year = String(value);
+
+            this.loadEditorPreview();
+        },
+
+        useAllYears() {
+            if (
+                !this.editor ||
+                this.editor.loading ||
+                !this.editor.years.length
+            ) {
+                return;
+            }
+
+            const years = this.editor.years;
+
+            this.editor.row.start_year = String(years[0].value);
+
+            this.editor.row.end_year = String(years[years.length - 1].value);
+
+            this.loadEditorPreview();
+        },
+
+        /* =============================================
+           DASHBOARD PREVIEW REQUEST
+           ============================================= */
+
+        async requestPreview(row, signal = undefined) {
+            const url = new URL(this.previewUrl, window.location.origin);
 
             url.searchParams.set("preview", "1");
 
             url.searchParams.set("dataset_id", row.dataset_id);
-
-            url.searchParams.set("chart_years", row.chart_years);
 
             if (row.dimension_key) {
                 url.searchParams.set("dimension_key", row.dimension_key);
@@ -528,8 +810,26 @@ export function homeSettings() {
                 url.searchParams.set("region_id", row.region_id);
             }
 
+            if (row.start_year) {
+                url.searchParams.set("start_year", row.start_year);
+            }
+
+            if (row.end_year) {
+                url.searchParams.set("end_year", row.end_year);
+            }
+
+            if (row.label) {
+                url.searchParams.set("label", row.label);
+            }
+
             const response = await fetch(url, {
+                method: "GET",
+
                 credentials: "same-origin",
+
+                cache: "no-store",
+
+                signal,
 
                 headers: {
                     Accept: "application/json",
@@ -539,10 +839,21 @@ export function homeSettings() {
             return readResponse(response);
         },
 
+        /* =============================================
+           LOAD EDITOR PREVIEW
+           ============================================= */
+
         async loadEditorPreview() {
             if (!this.editor || this.editor.type !== "charts") {
                 return;
             }
+
+            /*
+             * Batalkan request sebelumnya agar respons
+             * lama tidak menimpa pilihan terbaru.
+             */
+
+            previewController?.abort();
 
             const current = ++editorRevision;
 
@@ -556,37 +867,82 @@ export function homeSettings() {
 
             if (!editor.row.dataset_id) {
                 editor.loading = false;
+
                 return;
             }
 
-            try {
-                const result = await this.requestPreview(editor.row);
+            const controller = new AbortController();
 
-                if (current !== editorRevision || !this.editor) {
+            previewController = controller;
+
+            try {
+                const result = await this.requestPreview(
+                    editor.row,
+                    controller.signal,
+                );
+
+                if (destroyed || current !== editorRevision || !this.editor) {
                     return;
+                }
+
+                if (!result.selection) {
+                    throw new Error("Konfigurasi grafik tidak valid.");
                 }
 
                 editor.dimensions = result.dimensions ?? [];
 
                 editor.regions = result.regions ?? [];
 
-                editor.row.dimension_key = result.selection.dimension_key;
+                /*
+                 * Daftar tahun berasal dari backend,
+                 * bukan tahun yang ditentukan manual.
+                 */
 
-                editor.row.region_id = result.selection.region_id;
+                editor.years = (result.years ?? [])
+                    .map((item) => ({
+                        value: String(item.value),
+
+                        label: String(item.label ?? item.value),
+                    }))
+                    .sort((a, b) => Number(a.value) - Number(b.value));
+
+                editor.row.dimension_key = String(
+                    result.selection.dimension_key ?? "",
+                );
+
+                editor.row.region_id = String(result.selection.region_id ?? "");
+
+                editor.row.start_year = String(
+                    result.selection.start_year ?? "",
+                );
+
+                editor.row.end_year = String(result.selection.end_year ?? "");
 
                 editor.preview = result.chart ?? null;
 
                 editor.error = result.message ?? "";
             } catch (error) {
-                if (current === editorRevision && this.editor) {
-                    editor.error = error.message;
+                if (error.name === "AbortError") {
+                    return;
+                }
+
+                if (!destroyed && current === editorRevision && this.editor) {
+                    editor.error = error.message || "Data grafik gagal dimuat.";
                 }
             } finally {
-                if (current === editorRevision && this.editor) {
+                if (!destroyed && current === editorRevision && this.editor) {
                     editor.loading = false;
+                }
+
+                if (previewController === controller) {
+                    previewController = null;
                 }
             }
         },
+
+        /* =============================================
+           REFRESH SAVED CHARTS
+           ============================================= */
 
         async refreshChart(row) {
             row.loading = true;
@@ -598,9 +954,23 @@ export function homeSettings() {
             try {
                 const result = await this.requestPreview(row);
 
+                if (destroyed) {
+                    return;
+                }
+
+                const selection = result.selection ?? {};
+
+                /*
+                 * Jangan mengubah konfigurasi grafik
+                 * tersimpan secara diam-diam apabila
+                 * data aslinya sudah tidak tersedia.
+                 */
+
                 if (
-                    !same(result.selection.dimension_key, row.dimension_key) ||
-                    !same(result.selection.region_id, row.region_id)
+                    !same(selection.dimension_key, row.dimension_key) ||
+                    !same(selection.region_id, row.region_id) ||
+                    !same(selection.start_year, row.start_year) ||
+                    !same(selection.end_year, row.end_year)
                 ) {
                     row.error =
                         "Konfigurasi tidak lagi tersedia. Silakan edit grafik.";
@@ -618,9 +988,13 @@ export function homeSettings() {
 
                 row.error = result.message ?? "";
             } catch (error) {
-                row.error = error.message;
+                if (!destroyed) {
+                    row.error = error.message || "Grafik gagal dimuat.";
+                }
             } finally {
-                row.loading = false;
+                if (!destroyed) {
+                    row.loading = false;
+                }
             }
         },
 
@@ -631,17 +1005,25 @@ export function homeSettings() {
         },
 
         /* =============================================
-           MODAL
+           OPEN EDITOR MODAL
            ============================================= */
 
         openEditor(type, index = null) {
-            if (this.editor || this.pending[type]) {
+            if (
+                !Object.hasOwn(LIMITS, type) ||
+                this.editor ||
+                this.pending[type]
+            ) {
                 return;
             }
 
             const isNew = index === null;
 
             if (isNew && this[type].length >= LIMITS[type]) {
+                return;
+            }
+
+            if (!isNew && !this[type][index]) {
                 return;
             }
 
@@ -652,26 +1034,51 @@ export function homeSettings() {
                     type === "featured"
                         ? {
                               key: ++nextKey,
+
                               indicator_id: "",
+
                               series_id: "",
+
                               label: "",
                           }
                         : {
                               key: ++nextKey,
+
                               dataset_id: "",
+
                               dimension_key: "",
+
                               region_id: "",
-                              chart_years: "5",
+
+                              start_year: "",
+
+                              end_year: "",
+
                               label: "",
+
+                              preview: null,
+
+                              loading: false,
+
+                              error: "",
                           };
             } else {
                 row = clone(this[type][index]);
             }
 
+            /*
+             * Modal menggunakan salinan data.
+             * Perubahan tidak memengaruhi card
+             * sebelum tombol Terapkan ditekan.
+             */
+
             this.editor = {
                 type,
+
                 index,
+
                 isNew,
+
                 row,
 
                 category: this.findDataset(row.dataset_id)?.category ?? "",
@@ -680,6 +1087,8 @@ export function homeSettings() {
 
                 regions: [],
 
+                years: [],
+
                 preview: null,
 
                 loading: false,
@@ -687,26 +1096,38 @@ export function homeSettings() {
                 error: "",
             };
 
-            if (type === "charts") {
-                if (row.dataset_id) {
-                    this.loadEditorPreview();
-                }
+            if (type === "charts" && row.dataset_id) {
+                this.loadEditorPreview();
             }
 
             this.$nextTick(() => {
-                if (!this.$refs.editorDialog.open) {
-                    this.$refs.editorDialog.showModal();
+                const dialog = this.$refs.editorDialog;
+
+                if (this.editor && dialog && !dialog.open) {
+                    dialog.showModal();
                 }
             });
         },
 
+        /* =============================================
+           CLOSE EDITOR
+           ============================================= */
+
         closeEditor() {
             editorRevision++;
+
+            previewController?.abort();
+
+            previewController = null;
 
             this.$refs.editorDialog?.close();
 
             this.editor = null;
         },
+
+        /* =============================================
+           APPLY EDITOR
+           ============================================= */
 
         applyEditor() {
             if (!this.editor || this.editor.loading) {
@@ -722,6 +1143,20 @@ export function homeSettings() {
 
                 return;
             }
+
+            /*
+             * Validasi batas jumlah pilihan.
+             */
+
+            if (isNew && this[type].length >= LIMITS[type]) {
+                this.editor.error = `Maksimal ${LIMITS[type]} pilihan.`;
+
+                return;
+            }
+
+            /*
+             * Validasi indikator unggulan.
+             */
 
             if (type === "featured") {
                 if (
@@ -747,15 +1182,50 @@ export function homeSettings() {
                 }
             }
 
+            /*
+             * Validasi grafik dashboard.
+             */
+
             if (type === "charts") {
-                if (
-                    !row.dataset_id ||
-                    !row.dimension_key ||
-                    !row.region_id ||
-                    !preview
-                ) {
+                if (!row.dataset_id || !row.dimension_key || !row.region_id) {
+                    this.editor.error = "Pilih dataset, dimensi, dan wilayah.";
+
+                    return;
+                }
+
+                if (!row.start_year || !row.end_year) {
+                    this.editor.error = "Pilih tahun awal dan tahun akhir.";
+
+                    return;
+                }
+
+                if (Number(row.start_year) > Number(row.end_year)) {
                     this.editor.error =
-                        "Pilih dataset, dimensi, dan wilayah yang memiliki data tren.";
+                        "Tahun akhir tidak boleh lebih kecil dari tahun awal.";
+
+                    return;
+                }
+
+                const years = this.editor.years;
+
+                const validStart = years.some((item) =>
+                    same(item.value, row.start_year),
+                );
+
+                const validEnd = years.some((item) =>
+                    same(item.value, row.end_year),
+                );
+
+                if (!validStart || !validEnd) {
+                    this.editor.error =
+                        "Rentang tahun tidak tersedia pada dataset ini.";
+
+                    return;
+                }
+
+                if (!preview) {
+                    this.editor.error =
+                        "Rentang pilihan belum memiliki data tren yang memadai.";
 
                     return;
                 }
@@ -771,10 +1241,15 @@ export function homeSettings() {
                 row.error = "";
             }
 
+            /*
+             * Terapkan perubahan pada draft tab.
+             * Belum melakukan penyimpanan database.
+             */
+
             if (isNew) {
-                this[type].push(row);
+                this[type].push(clone(row));
             } else {
-                this[type].splice(index, 1, row);
+                this[type].splice(index, 1, clone(row));
             }
 
             this.messages[type] = null;
@@ -785,15 +1260,22 @@ export function homeSettings() {
         },
 
         /* =============================================
-           REMOVE & REORDER
+           REMOVE ROW
            ============================================= */
 
         removeRow(type, index) {
-            if (this.pending[type] || this.editor) {
+            if (this.pending[type] || this.editor || !this[type][index]) {
                 return;
             }
 
-            if (!window.confirm("Hapus pilihan ini?")) {
+            const row = this[type][index];
+
+            const title =
+                type === "featured"
+                    ? this.featuredTitle(row)
+                    : this.chartTitle(row);
+
+            if (!window.confirm(`Hapus "${title}" dari beranda?`)) {
                 return;
             }
 
@@ -804,6 +1286,10 @@ export function homeSettings() {
             this.errors[type] = {};
         },
 
+        /* =============================================
+           REORDER ROW
+           ============================================= */
+
         moveRow(type, index, direction) {
             if (this.pending[type] || this.editor) {
                 return;
@@ -813,7 +1299,12 @@ export function homeSettings() {
 
             const target = index + direction;
 
-            if (target < 0 || target >= rows.length) {
+            if (
+                index < 0 ||
+                index >= rows.length ||
+                target < 0 ||
+                target >= rows.length
+            ) {
                 return;
             }
 
@@ -822,15 +1313,33 @@ export function homeSettings() {
             rows.splice(target, 0, row);
 
             this.messages[type] = null;
+
+            this.errors[type] = {};
         },
 
+        /* =============================================
+           DRAG AND DROP
+           ============================================= */
+
         startDrag(type, index, event) {
-            if (this.pending[type] || this.editor) {
+            if (
+                this.pending[type] ||
+                this.editor ||
+                !this[type][index] ||
+                !event.dataTransfer
+            ) {
                 event.preventDefault();
+
                 return;
             }
 
-            this.dragItem = { type, index };
+            this.dragItem = {
+                type,
+
+                index,
+
+                key: this[type][index].key,
+            };
 
             event.dataTransfer.effectAllowed = "move";
 
@@ -851,24 +1360,30 @@ export function homeSettings() {
                 return;
             }
 
+            const rows = this[type];
+
+            const source = rows.findIndex((row) => row.key === drag.key);
+
             if (
-                drag.index < 0 ||
-                drag.index >= this[type].length ||
+                source < 0 ||
                 index < 0 ||
-                index >= this[type].length
+                index >= rows.length ||
+                source === index
             ) {
                 return;
             }
 
-            const [row] = this[type].splice(drag.index, 1);
+            const [row] = rows.splice(source, 1);
 
-            this[type].splice(index, 0, row);
+            rows.splice(index, 0, row);
 
             this.messages[type] = null;
+
+            this.errors[type] = {};
         },
 
         /* =============================================
-           PAYLOAD & DIRTY STATE
+           BUILD PAYLOAD
            ============================================= */
 
         payload(type) {
@@ -881,32 +1396,45 @@ export function homeSettings() {
             }
 
             return this.charts.map((row) => ({
-                dataset_id: String(row.dataset_id),
+                dataset_id: String(row.dataset_id ?? ""),
 
-                dimension_key: row.dimension_key,
+                dimension_key: row.dimension_key ?? "",
 
-                region_id: String(row.region_id),
+                region_id: String(row.region_id ?? ""),
 
-                chart_years: Number(row.chart_years),
+                start_year: row.start_year ? Number(row.start_year) : null,
+
+                end_year: row.end_year ? Number(row.end_year) : null,
 
                 label: String(row.label ?? "").trim(),
             }));
         },
 
+        /* =============================================
+           DIRTY STATE
+           ============================================= */
+
         isDirty(type) {
+            if (!this.ready) {
+                return false;
+            }
+
             return (
-                this.ready &&
                 JSON.stringify(this.payload(type)) !==
-                    JSON.stringify(this.saved[type])
+                JSON.stringify(this.saved[type])
             );
         },
+
+        /* =============================================
+           RESET TAB
+           ============================================= */
 
         resetTab(type) {
             if (!this.isDirty(type) || this.pending[type] || this.editor) {
                 return;
             }
 
-            if (!window.confirm("Batalkan perubahan pada tab ini?")) {
+            if (!window.confirm("Batalkan seluruh perubahan pada tab ini?")) {
                 return;
             }
 
@@ -915,6 +1443,8 @@ export function homeSettings() {
             this.messages[type] = null;
 
             this.errors[type] = {};
+
+            this.dragItem = null;
 
             if (type === "charts") {
                 this.refreshCharts();
@@ -926,7 +1456,12 @@ export function homeSettings() {
            ============================================= */
 
         async saveTab(type) {
-            if (!this.isDirty(type) || this.pending[type] || this.editor) {
+            if (
+                !Object.hasOwn(LIMITS, type) ||
+                !this.isDirty(type) ||
+                this.pending[type] ||
+                this.editor
+            ) {
                 return;
             }
 
@@ -939,7 +1474,7 @@ export function homeSettings() {
             this.errors[type] = {};
 
             try {
-                const response = await fetch(this.$root.dataset.updateUrl, {
+                const response = await fetch(this.updateUrl, {
                     method: "PATCH",
 
                     credentials: "same-origin",
@@ -949,7 +1484,7 @@ export function homeSettings() {
 
                         "Content-Type": "application/json",
 
-                        "X-CSRF-TOKEN": this.$root.dataset.csrf,
+                        "X-CSRF-TOKEN": this.csrf,
                     },
 
                     body: JSON.stringify({
@@ -964,6 +1499,11 @@ export function homeSettings() {
                 if (result.ok !== true) {
                     throw new Error("Pengaturan gagal disimpan.");
                 }
+
+                /*
+                 * Hanya memperbarui snapshot tab
+                 * yang berhasil disimpan.
+                 */
 
                 this.saved[type] = snapshot;
 
@@ -988,46 +1528,80 @@ export function homeSettings() {
 }
 
 /* =====================================================
-   PUBLIC & ADMIN CHART COMPONENT
+   PUBLIC & ADMIN HOME TREND COMPONENT
    ===================================================== */
 
 export default function homeTrend() {
     const renderer = chartRenderer();
 
+    let destroyed = false;
+
     return {
         error: "",
+
+        /* =============================================
+           INITIALIZATION
+           ============================================= */
 
         init() {
             const data = this.$el.dataset.homeTrend;
 
-            if (data) {
-                try {
-                    this.draw(JSON.parse(data));
-                } catch {
-                    this.error = "Data grafik tidak valid.";
-                }
+            if (!data) {
+                return;
+            }
+
+            try {
+                const item = JSON.parse(data);
+
+                this.draw(item);
+            } catch (error) {
+                console.error(error);
+
+                this.error = "Data grafik tidak valid.";
             }
         },
 
+        /* =============================================
+           DRAW CHART
+           ============================================= */
+
         draw(item) {
             this.$nextTick(async () => {
-                try {
-                    await renderer.draw(this.$refs.canvas, item);
+                if (destroyed) {
+                    return;
+                }
 
-                    this.error = "";
+                try {
+                    await renderer.draw(this.$refs.canvas, item, (message) => {
+                        if (!destroyed) {
+                            this.error = message;
+                        }
+                    });
                 } catch (error) {
                     console.error(error);
 
-                    this.error = "Grafik tidak dapat ditampilkan.";
+                    if (!destroyed) {
+                        this.error = "Grafik tidak dapat ditampilkan.";
+                    }
                 }
             });
         },
+
+        /* =============================================
+           FORMAT NUMBER
+           ============================================= */
 
         format(value) {
             return formatNumber(value);
         },
 
+        /* =============================================
+           CLEANUP
+           ============================================= */
+
         destroy() {
+            destroyed = true;
+
             renderer.destroy();
         },
     };

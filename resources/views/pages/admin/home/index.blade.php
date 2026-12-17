@@ -421,9 +421,7 @@
 
                             <span>Line Chart</span>
 
-                            <span x-text="
-                                            yearLabel(row.chart_years)
-                                        "></span>
+                            <span x-text="yearRangeLabel(row)"></span>
 
                         </div>
 
@@ -828,19 +826,93 @@
 
                             </div>
 
-                            {{-- YEAR RANGE --}}
+                            {{-- DYNAMIC YEAR RANGE --}}
 
-                            <div class="ai-field ai-field-dropdown">
+                            <div class="hm-year-section" x-show="editor.row.dataset_id">
 
-                                <span>Rentang Tahun</span>
+                                <div class="hm-year-heading">
 
-                                <div x-bind:inert="editor.loading">
+                                    <span>Rentang Tahun *</span>
 
-                                    <x-stat-dropdown options="chartYearOptions" value="editor.row.chart_years"
-                                        select="setChartYears" label="Rentang tahun" initial="5 tahun terakhir"
-                                        :calendar="true" />
+                                    <button type="button" class="hm-year-reset" x-on:click="useAllYears()"
+                                        x-bind:disabled="
+                editor.loading
+                || !editor.years.length
+            ">
+                                        Semua tahun
+                                    </button>
 
                                 </div>
+
+                                <div class="hm-year-grid">
+
+                                    <div class="ai-field ai-field-dropdown">
+
+                                        <span>Tahun Awal</span>
+
+                                        <div x-bind:inert="
+                    editor.loading
+                    || !editor.years.length
+                ">
+
+                                            <x-stat-dropdown options="startYearOptions" value="editor.row.start_year"
+                                                select="setStartYear" label="Tahun awal" initial="Pilih tahun awal"
+                                                :calendar="true" />
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="ai-field ai-field-dropdown">
+
+                                        <span>Tahun Akhir</span>
+
+                                        <div x-bind:inert="
+                    editor.loading
+                    || !editor.years.length
+                ">
+
+                                            <x-stat-dropdown options="endYearOptions" value="editor.row.end_year"
+                                                select="setEndYear" label="Tahun akhir" initial="Pilih tahun akhir"
+                                                :calendar="true" />
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <p class="hm-year-hint" x-show="editor.years.length > 0">
+
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                        aria-hidden="true">
+
+                                        <circle cx="12" cy="12" r="9" />
+
+                                        <path d="M12 11v5" />
+
+                                        <path d="M12 7h.01" />
+
+                                    </svg>
+
+                                    <span x-text="
+                'Data tersedia: '
+                + availableYearRange
+                + ' ('
+                + editor.years.length
+                + ' tahun)'
+            "></span>
+
+                                </p>
+
+                                <p class="hm-year-hint" x-show="
+            !editor.loading
+            && !editor.years.length
+        ">
+
+                                    Belum tersedia tahun data untuk pilihan ini.
+
+                                </p>
 
                             </div>
 

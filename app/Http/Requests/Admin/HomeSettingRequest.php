@@ -42,7 +42,8 @@ class HomeSettingRequest extends FormRequest
         return [
             'featured' => 'present|array|list|max:4',
 
-            'featured.*' => 'required|array:series_id,label',
+            'featured.*' =>
+            'required|array:series_id,label',
 
             'featured.*.series_id' => [
                 'required',
@@ -51,7 +52,8 @@ class HomeSettingRequest extends FormRequest
                 Rule::exists('indicator_series', 'id'),
             ],
 
-            'featured.*.label' => 'nullable|string|max:255',
+            'featured.*.label' =>
+            'nullable|string|max:255',
         ];
     }
 
@@ -62,7 +64,7 @@ class HomeSettingRequest extends FormRequest
 
             'charts.*' => [
                 'required',
-                'array:dataset_id,dimension_key,region_id,label,chart_years',
+                'array:dataset_id,dimension_key,region_id,label,start_year,end_year',
             ],
 
             'charts.*.dataset_id' => [
@@ -85,12 +87,20 @@ class HomeSettingRequest extends FormRequest
                 Rule::exists('stat_regions', 'id'),
             ],
 
-            'charts.*.label' => 'nullable|string|max:255',
+            'charts.*.label' =>
+            'nullable|string|max:255',
 
-            'charts.*.chart_years' => [
+            'charts.*.start_year' => [
                 'required',
                 'integer',
-                Rule::in([0, 5, 10]),
+                'between:1,9999',
+            ],
+
+            'charts.*.end_year' => [
+                'required',
+                'integer',
+                'between:1,9999',
+                'gte:charts.*.start_year',
             ],
         ];
     }
@@ -109,7 +119,8 @@ class HomeSettingRequest extends FormRequest
             'charts.*.dimension_key' => 'dimensi statistik',
             'charts.*.region_id' => 'wilayah',
             'charts.*.label' => 'judul grafik',
-            'charts.*.chart_years' => 'rentang tahun',
+            'charts.*.start_year' => 'tahun awal',
+            'charts.*.end_year' => 'tahun akhir',
         ];
     }
 
@@ -128,8 +139,14 @@ class HomeSettingRequest extends FormRequest
             'charts.*.dataset_id.exists' =>
             'Dataset tidak ditemukan atau belum dipublikasikan.',
 
-            'charts.*.chart_years.in' =>
-            'Rentang tahun grafik tidak valid.',
+            'charts.*.start_year.required' =>
+            'Tahun awal wajib dipilih.',
+
+            'charts.*.end_year.required' =>
+            'Tahun akhir wajib dipilih.',
+
+            'charts.*.end_year.gte' =>
+            'Tahun akhir tidak boleh lebih kecil dari tahun awal.',
         ];
     }
 }

@@ -275,6 +275,14 @@ GRAFIK TREN DASHBOARD
                     : null,
 
                     $chart['unit'] ?? null,
+
+                    isset($chart['start_year'], $chart['end_year'])
+                    ? (
+                    $chart['start_year'] === $chart['end_year']
+                    ? (string) $chart['start_year']
+                    : $chart['start_year'] . '–' . $chart['end_year']
+                    )
+                    : null,
                     ])) }}
 
                 </p>

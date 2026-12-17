@@ -44,12 +44,19 @@ class HomeController extends Controller
                 'region_id' => [
                     'nullable',
                     'integer',
+                    Rule::exists('stat_regions', 'id'),
                 ],
 
-                'chart_years' => [
-                    'required',
+                'start_year' => [
+                    'nullable',
                     'integer',
-                    Rule::in([0, 5, 10]),
+                    'between:1,9999',
+                ],
+
+                'end_year' => [
+                    'nullable',
+                    'integer',
+                    'between:1,9999',
                 ],
 
                 'label' => [
